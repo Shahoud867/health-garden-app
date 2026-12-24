@@ -11,7 +11,7 @@
  * founders' manual review queue from a single account.
  *
  * The rate-limit check-and-insert is one atomic call
- * (`submit_payment_intent_if_under_limit`, migration 0014), not a separate
+ * (`submit_payment_intent`, migration 0016), not a separate
  * count-then-insert in this handler — two concurrent submissions could
  * otherwise both read "still under the limit" before either committed,
  * bypassing MAX_PENDING_PER_24H. Found during the Phase 8 security review;
@@ -24,13 +24,14 @@ import { z } from '../_shared/deps.ts';
 import { Errors } from '../_shared/http/errors.ts';
 import { createServiceRoleClient } from '../_shared/auth/context.ts';
 import { verifyTurnstileToken } from '../_shared/security/turnstile.ts';
+import { allowedOrigins } from '../_shared/http/cors.ts';
 
-const MAX_PENDING_PER_24H = 3;
-
+// The amount is never taken from the browser: the database stores the
+// current premium price (migration 0016). Older clients may still send
+// `amountPkr`; zod drops unknown keys, so it is ignored.
 const bodySchema = z.object({
-  amountPkr: z.number().int().positive(),
   method: z.enum(['jazzcash_manual', 'easypaisa_manual']),
-  reference: z.string().min(1).max(255),
+  reference: z.string().trim().min(4).max(64),
   turnstileToken: z.string().min(1),
 });
 
@@ -60,7 +61,7 @@ export interface AtomicSubmitClient {
   rpc(
     fn: string,
     args: Record<string, unknown>,
-  ): PromiseLike<{ data: number | null; error: { message: string } | null }>;
+  ): PromiseLike<{ data: number | null; error: { message: string; code?: string } | null }>;
 }
 
 export async function submitPaymentIntent(deps: {
@@ -69,6 +70,8 @@ export async function submitPaymentIntent(deps: {
   readonly turnstileSecretKey: string;
   readonly fetchImpl?: typeof fetch;
   readonly body: z.infer<typeof bodySchema>;
+  readonly expectedHostnames?: readonly string[];
+  readonly remoteIp?: string;
 }): Promise<SubmitIntentResponse> {
   const { userDb, serviceDb, turnstileSecretKey, fetchImpl, body } = deps;
 
@@ -76,6 +79,8 @@ export async function submitPaymentIntent(deps: {
     secretKey: turnstileSecretKey,
     token: body.turnstileToken,
     fetchImpl,
+    expectedHostnames: deps.expectedHostnames,
+    remoteIp: deps.remoteIp,
   });
   if (!verification.success) {
     throw Errors.forbidden({
@@ -91,15 +96,15 @@ export async function submitPaymentIntent(deps: {
   }
 
   const { data: newIntentId, error: submitError } = await serviceDb.rpc(
-    'submit_payment_intent_if_under_limit',
-    {
-      p_user_id: profile.id,
-      p_amount_pkr: body.amountPkr,
-      p_method: body.method,
-      p_reference: body.reference,
-      p_max_pending: MAX_PENDING_PER_24H,
-    },
+    'submit_payment_intent',
+    { p_user_id: profile.id, p_method: body.method, p_reference: body.reference },
   );
+  if (submitError?.code === '23505') {
+    throw Errors.invalidPayload({
+      userMessage:
+        'This transaction reference was already submitted. Please check it and try again.',
+    });
+  }
   if (submitError !== null) {
     throw Errors.internal({ details: { step: 'submit_intent', message: submitError.message } });
   }
@@ -131,6 +136,13 @@ export const handlePaymentsSubmitIntent = defineEndpoint<
       serviceDb: createServiceRoleClient(ctx.config) as unknown as AtomicSubmitClient,
       turnstileSecretKey,
       body: ctx.body,
+      // Hostnames our widget is served from; empty in local development.
+      expectedHostnames: Deno.env.get('ALLOWED_ORIGINS')
+        ? allowedOrigins().map((origin) => new URL(origin).hostname)
+        : undefined,
+      remoteIp: ctx.req.headers.get('cf-connecting-ip') ??
+        ctx.req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+        undefined,
     });
   },
 });

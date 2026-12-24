@@ -1,7 +1,12 @@
 import { assertEquals, assertRejects } from '@std/assert';
 import { AppError } from '../_shared/http/errors.ts';
 import type { PostHogClient } from '../_shared/observability/posthog.ts';
-import { type ApproveIntentClient, approvePaymentIntent, isAdminEmail } from './handler.ts';
+import {
+  adminRefusal,
+  type ApproveIntentClient,
+  approvePaymentIntent,
+  isAdminEmail,
+} from './handler.ts';
 
 Deno.test('isAdminEmail', async (t) => {
   await t.step('matches an email in the allowlist case-insensitively', () => {
@@ -25,136 +30,124 @@ Deno.test('isAdminEmail', async (t) => {
   });
 });
 
-interface Options {
-  intent?: { id: number; user_id: string; amount_pkr: number; status: string } | null;
+Deno.test('adminRefusal', async (t) => {
+  const env = 'founder@example.com';
+  const confirmed = { email: 'founder@example.com', email_confirmed_at: '2026-01-01T00:00:00Z' };
+
+  await t.step('allows a listed, confirmed admin with two-step login', () => {
+    assertEquals(adminRefusal(confirmed, 'aal2', env), null);
+  });
+
+  await t.step('refuses without a second factor', () => {
+    assertEquals(adminRefusal(confirmed, 'aal1', env), 'mfa_required');
+  });
+
+  await t.step('refuses an unconfirmed email even if listed', () => {
+    assertEquals(
+      adminRefusal({ email: 'founder@example.com', email_confirmed_at: null }, 'aal2', env),
+      'email_unconfirmed',
+    );
+  });
+
+  await t.step('refuses anyone not on the list', () => {
+    assertEquals(adminRefusal({ ...confirmed, email: 'x@example.com' }, 'aal2', env), 'not_admin');
+  });
+});
+
+interface Calls {
+  fn?: string;
+  args?: Record<string, unknown>;
+  captured: string[];
 }
 
-interface Writes {
-  intentUpdates: Record<string, unknown>[];
-  subscriptionInserts: Record<string, unknown>[];
-  auditInserts: Record<string, unknown>[];
-}
-
-function fakeServiceDb(options: Options, writes: Writes): ApproveIntentClient {
+function fakeDb(
+  result: { data?: Record<string, unknown> | null; error?: { message: string } | null },
+  calls: Calls,
+): ApproveIntentClient {
   return {
-    from: (table: string) => ({
-      select: (_columns: string) => ({
-        eq: (_column: string, _value: unknown) =>
-          Promise.resolve({
-            data: (table === 'payment_intents' && options.intent
-              ? [options.intent]
-              : []) as readonly Record<string, unknown>[],
-            error: null,
-          }),
-      }),
-      update: (row: Record<string, unknown>) => ({
-        eq: (_column: string, _value: unknown) => {
-          writes.intentUpdates.push(row);
-          return Promise.resolve({ error: null });
-        },
-      }),
-      insert: (row: Record<string, unknown>) => {
-        if (table === 'subscriptions') writes.subscriptionInserts.push(row);
-        if (table === 'audit_log') writes.auditInserts.push(row);
-        return Promise.resolve({ error: null });
-      },
-    }),
-  };
-}
-
-const defaultIntent = { id: 1, user_id: 'user-1', amount_pkr: 500, status: 'pending_review' };
-
-interface AnalyticsCalls {
-  captured: { event: string; distinctId: string; properties?: Record<string, unknown> }[];
-}
-
-function fakeAnalytics(calls: AnalyticsCalls): PostHogClient {
-  return {
-    capture: (event, distinctId, properties) => {
-      calls.captured.push({ event, distinctId, properties });
+    rpc: (fn: string, args: Record<string, unknown>) => {
+      calls.fn = fn;
+      calls.args = args;
+      return Promise.resolve({ data: result.data ?? null, error: result.error ?? null });
     },
   };
+}
+
+function fakeAnalytics(calls: Calls): PostHogClient {
+  return {
+    capture: (event: string) => {
+      calls.captured.push(event);
+    },
+  } as unknown as PostHogClient;
+}
+
+function run(
+  outcome: Record<string, unknown> | null,
+  decision: 'approved' | 'rejected',
+  calls: Calls,
+): Promise<{ status: 'approved' | 'rejected' }> {
+  return approvePaymentIntent({
+    serviceDb: fakeDb({ data: outcome }, calls),
+    reviewerUserId: 'reviewer-1',
+    intentId: 7,
+    decision,
+    analytics: fakeAnalytics(calls),
+  });
 }
 
 Deno.test('approvePaymentIntent', async (t) => {
-  await t.step(
-    'approving activates a subscription and syncs is_premium via the DB trigger',
-    async () => {
-      const writes: Writes = { intentUpdates: [], subscriptionInserts: [], auditInserts: [] };
-      const analyticsCalls: AnalyticsCalls = { captured: [] };
-      const result = await approvePaymentIntent({
-        serviceDb: fakeServiceDb({ intent: defaultIntent }, writes),
-        reviewerUserId: 'admin-1',
-        intentId: 1,
-        decision: 'approved',
-        analytics: fakeAnalytics(analyticsCalls),
-      });
-
-      assertEquals(result, { status: 'approved' });
-      assertEquals(writes.intentUpdates[0]?.status, 'approved');
-      assertEquals(writes.intentUpdates[0]?.reviewed_by, 'admin-1');
-      assertEquals(writes.subscriptionInserts.length, 1);
-      assertEquals(writes.subscriptionInserts[0]?.user_id, 'user-1');
-      assertEquals(writes.subscriptionInserts[0]?.amount_pkr, 500);
-      assertEquals(writes.subscriptionInserts[0]?.status, 'active');
-      assertEquals(writes.auditInserts[0]?.event_type, 'payment_intent_approved');
-      assertEquals(analyticsCalls.captured, [
-        { event: 'subscription_activated', distinctId: 'user-1', properties: { amount_pkr: 500 } },
-      ]);
-    },
-  );
-
-  await t.step(
-    'rejecting never creates a subscription, and captures no analytics event',
-    async () => {
-      const writes: Writes = { intentUpdates: [], subscriptionInserts: [], auditInserts: [] };
-      const analyticsCalls: AnalyticsCalls = { captured: [] };
-      const result = await approvePaymentIntent({
-        serviceDb: fakeServiceDb({ intent: defaultIntent }, writes),
-        reviewerUserId: 'admin-1',
-        intentId: 1,
-        decision: 'rejected',
-        analytics: fakeAnalytics(analyticsCalls),
-      });
-
-      assertEquals(result, { status: 'rejected' });
-      assertEquals(writes.intentUpdates[0]?.status, 'rejected');
-      assertEquals(writes.subscriptionInserts.length, 0);
-      assertEquals(writes.auditInserts[0]?.event_type, 'payment_intent_rejected');
-      assertEquals(analyticsCalls.captured.length, 0);
-    },
-  );
-
-  await t.step('throws not_found for a nonexistent intent', async () => {
-    const writes: Writes = { intentUpdates: [], subscriptionInserts: [], auditInserts: [] };
-    const error = await assertRejects(
-      () =>
-        approvePaymentIntent({
-          serviceDb: fakeServiceDb({ intent: null }, writes),
-          reviewerUserId: 'admin-1',
-          intentId: 999,
-          decision: 'approved',
-          analytics: fakeAnalytics({ captured: [] }),
-        }),
-      AppError,
-    );
-    assertEquals((error as AppError).code, 'not_found');
+  await t.step('runs the whole review as one atomic database call', async () => {
+    const calls: Calls = { captured: [] };
+    const res = await run({ outcome: 'approved', user_id: 'u-1' }, 'approved', calls);
+    assertEquals(res, { status: 'approved' });
+    assertEquals(calls.fn, 'review_payment_intent');
+    assertEquals(calls.args, { p_intent_id: 7, p_reviewer: 'reviewer-1', p_decision: 'approve' });
+    assertEquals(calls.captured, ['subscription_activated']);
   });
 
-  await t.step('refuses to re-review an already-reviewed intent', async () => {
-    const writes: Writes = { intentUpdates: [], subscriptionInserts: [], auditInserts: [] };
+  await t.step('repeating the same approval is a harmless success (idempotent)', async () => {
+    const calls: Calls = { captured: [] };
+    const res = await run({ outcome: 'already_approved', user_id: 'u-1' }, 'approved', calls);
+    assertEquals(res, { status: 'approved' });
+    assertEquals(calls.captured, []); // no second activation event
+  });
+
+  await t.step('rejects', async () => {
+    const calls: Calls = { captured: [] };
+    assertEquals(await run({ outcome: 'rejected' }, 'rejected', calls), { status: 'rejected' });
+    assertEquals(calls.args?.p_decision, 'reject');
+  });
+
+  for (
+    const [outcome, code] of [
+      ['not_found', 'not_found'],
+      ['already_rejected', 'invalid_payload'],
+      ['amount_mismatch', 'invalid_payload'],
+      ['self_review', 'forbidden'],
+    ] as const
+  ) {
+    // deno-lint-ignore no-await-in-loop -- test steps must run one at a time
+    await t.step(`maps ${outcome} to ${code}`, async () => {
+      const error = await assertRejects(
+        () => run({ outcome }, 'approved', { captured: [] }),
+        AppError,
+      );
+      assertEquals((error as AppError).code, code);
+    });
+  }
+
+  await t.step('a database error is internal, never a false success', async () => {
     const error = await assertRejects(
       () =>
         approvePaymentIntent({
-          serviceDb: fakeServiceDb({ intent: { ...defaultIntent, status: 'approved' } }, writes),
-          reviewerUserId: 'admin-1',
+          serviceDb: fakeDb({ error: { message: 'boom' } }, { captured: [] }),
+          reviewerUserId: 'r',
           intentId: 1,
           decision: 'approved',
           analytics: fakeAnalytics({ captured: [] }),
         }),
       AppError,
     );
-    assertEquals((error as AppError).code, 'invalid_payload');
-    assertEquals(writes.intentUpdates.length, 0);
+    assertEquals((error as AppError).code, 'internal_error');
   });
 });

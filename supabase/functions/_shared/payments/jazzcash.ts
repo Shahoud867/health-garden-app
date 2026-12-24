@@ -62,19 +62,27 @@ async function hmacSha256Hex(message: string, key: string): Promise<string> {
  * examples don't specify a timezone requirement beyond consistency between
  * pp_TxnDateTime and pp_TxnExpiryDateTime, so this app's usual
  * Asia/Karachi-local convention is deliberately not applied here). */
+/** Pakistan Standard Time is UTC+5 all year (no daylight saving). */
+const PKT_OFFSET_MS = 5 * 60 * 60 * 1000;
+
+/** `YYYYMMDDHHmmss` in Pakistan time, the format and clock JazzCash expects. */
 function formatJazzCashDateTime(date: Date): string {
+  const pkt = new Date(date.getTime() + PKT_OFFSET_MS);
   const pad = (n: number, len = 2) => String(n).padStart(len, '0');
   return (
-    `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
-    `${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}`
+    `${pkt.getUTCFullYear()}${pad(pkt.getUTCMonth() + 1)}${pad(pkt.getUTCDate())}` +
+    `${pad(pkt.getUTCHours())}${pad(pkt.getUTCMinutes())}${pad(pkt.getUTCSeconds())}`
   );
 }
 
-/** A real, unique transaction reference per checkout attempt -- how the
- * webhook callback is matched back to a payment_gateway_transactions row. */
+/**
+ * `T` + 14-digit Pakistan timestamp + 5 random hex characters = 20
+ * characters, JazzCash's maximum for pp_TxnRefNo. Uniqueness is enforced by
+ * the database (payment_gateway_transactions.txn_ref_no UNIQUE).
+ */
 export function generateTxnRefNo(now: Date = new Date()): string {
   const compact = formatJazzCashDateTime(now);
-  const suffix = crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase();
+  const suffix = crypto.randomUUID().replace(/-/g, '').slice(0, 5).toUpperCase();
   return `T${compact}${suffix}`;
 }
 
@@ -230,16 +238,32 @@ export async function verifyResponseHash(
   const received = fields.pp_SecureHash;
   if (received === undefined || received.trim() === '') return false;
 
+  // A real result names its transaction, its amount and a 3-digit result
+  // code. The signed request the browser holds has none of these shapes, so
+  // replaying it with renamed pp_ keys fails here (audit L1).
+  const ref = fields.pp_TxnRefNo ?? '';
+  if (!/^\d{3}$/.test(fields.pp_ResponseCode ?? '')) return false;
+  if (!/^\d+$/.test(fields.pp_Amount ?? '')) return false;
+  if (!/^[A-Za-z0-9]{1,40}$/.test(ref)) return false;
+
+  // Only JazzCash's own fields (pp_* and the optional ppmpf_*), sorted in
+  // plain character order -- locale-aware sorting can order '_' differently.
   const order = Object.keys(fields)
-    .filter((key) => key !== 'pp_SecureHash')
-    .sort((a, b) => a.localeCompare(b));
+    .filter((key) => key.startsWith('pp') && key !== 'pp_SecureHash')
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
   const computed = await computeHash(fields, order, integritySalt);
-  return computed.toUpperCase() === received.toUpperCase();
+  return constantTimeEqual(computed.toUpperCase(), received.trim().toUpperCase());
 }
 
-/** JazzCash's own convention: "000" is success, everything else is a
- * decline/error (Resources.html's response-code table). */
+/** Compares two strings without returning early on the first difference. */
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 export function isSuccessResponseCode(code: string | undefined): boolean {
   return code === '000';
 }

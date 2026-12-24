@@ -39,8 +39,6 @@ import {
  * named constant here rather than read from a table: changing the real
  * price is a product decision that should touch this line under review,
  * not a runtime toggle a compromised config row could silently alter. */
-export const PREMIUM_PRICE_PKR = 299;
-
 export interface CreateCheckoutResponse {
   readonly checkoutUrl: string;
   readonly fields: CheckoutRequestFields;
@@ -59,10 +57,12 @@ export interface ProfileLookupClient {
   };
 }
 
-export interface InsertTransactionClient {
-  from(table: string): {
-    insert(row: Record<string, unknown>): PromiseLike<{ error: { message: string } | null }>;
-  };
+/** Generic `fn: string` signature (deno check depth limit, as elsewhere). */
+export interface CreateTransactionClient {
+  rpc(
+    fn: string,
+    args: Record<string, unknown>,
+  ): PromiseLike<{ data: unknown; error: { message: string } | null }>;
 }
 
 /** Reads and validates the four JazzCash secrets directly from the
@@ -106,7 +106,7 @@ export function readJazzCashCredentials(env: (key: string) => string | undefined
 
 export async function createJazzCashCheckout(deps: {
   readonly userDb: ProfileLookupClient;
-  readonly serviceDb: InsertTransactionClient;
+  readonly serviceDb: CreateTransactionClient;
   readonly credentials: JazzCashCredentials;
   readonly returnUrl: string;
 }): Promise<CreateCheckoutResponse> {
@@ -120,22 +120,32 @@ export async function createJazzCashCheckout(deps: {
 
   const txnRefNo = generateTxnRefNo();
 
-  const { error: insertError } = await serviceDb.from('payment_gateway_transactions').insert({
-    user_id: profile.id,
-    provider: 'jazzcash',
-    txn_ref_no: txnRefNo,
-    amount_pkr: PREMIUM_PRICE_PKR,
-    status: 'initiated',
+  // Switch, rate limit, price and insert are one database call (0018).
+  const { data, error: createError } = await serviceDb.rpc('create_gateway_transaction', {
+    p_user_id: profile.id,
+    p_txn_ref: txnRefNo,
   });
-  if (insertError !== null) {
+  if (createError !== null) {
     throw Errors.internal({
-      details: { step: 'insert_transaction', message: insertError.message },
+      details: { step: 'create_transaction', message: createError.message },
     });
+  }
+  const created = (data ?? {}) as { outcome?: string; amount_pkr?: number };
+  if (created.outcome === 'disabled') {
+    throw Errors.featureDisabled({
+      userMessage: 'Instant JazzCash payment is not available yet.',
+    });
+  }
+  if (created.outcome === 'rate_limited') {
+    throw Errors.rateLimited();
+  }
+  if (created.outcome !== 'created' || typeof created.amount_pkr !== 'number') {
+    throw Errors.internal({ details: { step: 'create_transaction', outcome: created.outcome } });
   }
 
   const fields = await buildCheckoutFields({
     credentials,
-    amountPkr: PREMIUM_PRICE_PKR,
+    amountPkr: created.amount_pkr,
     txnRefNo,
     billReference: txnRefNo,
     description: 'Health Garden Premium — 30 days',
@@ -153,7 +163,7 @@ export const handlePaymentsJazzCashCreate = defineEndpoint<undefined, CreateChec
     const { credentials, returnUrl } = readJazzCashCredentials((key) => Deno.env.get(key));
     return createJazzCashCheckout({
       userDb: ctx.auth!.db as unknown as ProfileLookupClient,
-      serviceDb: createServiceRoleClient(ctx.config) as unknown as InsertTransactionClient,
+      serviceDb: createServiceRoleClient(ctx.config) as unknown as CreateTransactionClient,
       credentials,
       returnUrl,
     });

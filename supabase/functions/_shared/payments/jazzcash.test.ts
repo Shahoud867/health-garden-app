@@ -29,9 +29,15 @@ Deno.test('generateTxnRefNo', async (t) => {
     assertNotEquals(first, second);
   });
 
-  await t.step('embeds a compact YYYYMMDDHHmmss timestamp', () => {
+  await t.step('embeds a compact YYYYMMDDHHmmss timestamp in Pakistan time', () => {
+    // JazzCash reads pp_TxnDateTime as Pakistan local time (UTC+5); UTC
+    // would make every checkout look 5 hours old.
     const ref = generateTxnRefNo(new Date('2026-08-13T10:05:07.000Z'));
-    assertEquals(ref.startsWith('T20260813100507'), true);
+    assertEquals(ref.startsWith('T20260813150507'), true);
+  });
+
+  await t.step('fits the 20-character pp_TxnRefNo limit', () => {
+    assertEquals(generateTxnRefNo().length <= 20, true);
   });
 });
 
@@ -94,8 +100,9 @@ Deno.test('buildCheckoutFields', async (t) => {
       now,
       expiryMinutes: 30,
     });
-    assertEquals(fields.pp_TxnDateTime, '20260813100000');
-    assertEquals(fields.pp_TxnExpiryDateTime, '20260813103000');
+    // 10:00 UTC is 15:00 in Pakistan, the clock JazzCash reads.
+    assertEquals(fields.pp_TxnDateTime, '20260813150000');
+    assertEquals(fields.pp_TxnExpiryDateTime, '20260813153000');
   });
 });
 
@@ -115,7 +122,7 @@ Deno.test('verifyResponseHash', async (t) => {
       pp_ResponseMessage: 'Success',
       pp_TxnCurrency: 'PKR',
     };
-    const order = Object.keys(unsigned).sort((a, b) => a.localeCompare(b));
+    const order = Object.keys(unsigned).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     const key = await crypto.subtle.importKey(
       'raw',
       new TextEncoder().encode(salt),
@@ -191,6 +198,46 @@ Deno.test('verifyResponseHash', async (t) => {
   });
 });
 
+async function signOrdinal(fields: Record<string, string>, salt: string): Promise<string> {
+  const order = Object.keys(fields)
+    .filter((k) => k.startsWith('pp'))
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(salt),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const message = [salt, ...order.map((k) => fields[k]).filter((v) => v !== '')].join('&');
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
+  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, '0')).join('')
+    .toUpperCase();
+}
+
+Deno.test('verifyResponseHash field selection and order', async (t) => {
+  const salt = 'saltsalt1234';
+  const signed = {
+    pp_Amount: '29900',
+    pp_ResponseCode: '000',
+    pp_TxnRefNo: 'T2026081315050712345',
+    ppmpf_1: 'extra',
+  };
+
+  await t.step('signs pp_ and ppmpf_ fields in plain character order', async () => {
+    const hash = await signOrdinal(signed, salt);
+    assertEquals(await verifyResponseHash({ ...signed, pp_SecureHash: hash }, salt), true);
+  });
+
+  await t.step('ignores fields that are not part of the JazzCash response', async () => {
+    const hash = await signOrdinal(signed, salt);
+    assertEquals(
+      await verifyResponseHash({ ...signed, pp_SecureHash: hash, utm_source: 'x' }, salt),
+      true,
+    );
+  });
+});
+
 Deno.test('isSuccessResponseCode', async (t) => {
   await t.step('treats exactly "000" as success', () => {
     assertEquals(isSuccessResponseCode('000'), true);
@@ -201,4 +248,24 @@ Deno.test('isSuccessResponseCode', async (t) => {
     assertEquals(isSuccessResponseCode(''), false);
     assertEquals(isSuccessResponseCode(undefined), false);
   });
+});
+
+Deno.test('verifyResponseHash refuses a result without a code, amount and reference (audit L1)', async () => {
+  const salt = 'saltsalt1234';
+  // Correctly signed, but shaped like the request the browser already holds.
+  const unsigned = { pp_Language: 'EN', pp_MerchantID: 'MC1', pp_Version: '1.1' };
+  const order = Object.keys(unsigned).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(salt),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const message = [salt, ...order.map((k) => (unsigned as Record<string, string>)[k])].join('&');
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
+  const hash = Array.from(new Uint8Array(signature))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  assertEquals(await verifyResponseHash({ ...unsigned, pp_SecureHash: hash }, salt), false);
 });

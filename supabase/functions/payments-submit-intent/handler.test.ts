@@ -10,9 +10,11 @@ interface Options {
   /** `null` simulates the atomic RPC finding the caller already at the
    * limit (migration 0014's NULL-means-rate-limited contract). */
   rpcResult?: number | null;
+  rpcError?: { message: string; code?: string };
 }
 
 interface Calls {
+  rpcFn?: string;
   rpcArgs: Record<string, unknown> | undefined;
 }
 
@@ -31,9 +33,12 @@ function fakeServiceDb(options: Options, calls: Calls): AtomicSubmitClient {
   // `null` apart from an absent property.
   const data = 'rpcResult' in options ? options.rpcResult! : 42;
   return {
-    rpc: (_fn: string, args: Record<string, unknown>) => {
+    rpc: (fn: string, args: Record<string, unknown>) => {
+      calls.rpcFn = fn;
       calls.rpcArgs = args;
-      return Promise.resolve({ data, error: null });
+      return Promise.resolve(
+        options.rpcError ? { data: null, error: options.rpcError } : { data, error: null },
+      );
     },
   };
 }
@@ -114,13 +119,33 @@ Deno.test('submitPaymentIntent', async (t) => {
       assertEquals(result, { intentId: 42, status: 'pending_review' });
       // The check-and-write happens inside one RPC call, not a separate
       // count-then-insert -- this is the whole point of the fix (module doc).
+      // The browser's amountPkr (500 here) is never forwarded: the database
+      // stores the real price (migration 0016, N6).
+      assertEquals(calls.rpcFn, 'submit_payment_intent');
       assertEquals(calls.rpcArgs, {
         p_user_id: 'user-1',
-        p_amount_pkr: 500,
         p_method: 'jazzcash_manual',
         p_reference: 'TXN123',
-        p_max_pending: 3,
       });
     },
   );
+
+  await t.step('a wallet reference that was already submitted is refused clearly', async () => {
+    const calls: Calls = { rpcArgs: undefined };
+    const error = await assertRejects(
+      () =>
+        submitPaymentIntent({
+          userDb: fakeUserDb(),
+          serviceDb: fakeServiceDb(
+            { rpcError: { message: 'duplicate key', code: '23505' } },
+            calls,
+          ),
+          turnstileSecretKey: 'secret',
+          fetchImpl: fetchAlwaysSucceeds(),
+          body: validBody,
+        }),
+      AppError,
+    );
+    assertEquals((error as AppError).code, 'invalid_payload');
+  });
 });

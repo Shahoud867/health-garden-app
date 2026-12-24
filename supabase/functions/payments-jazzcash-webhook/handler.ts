@@ -8,14 +8,11 @@
  * `pp_SecureHash` — the same model Stripe/most gateways use for webhooks,
  * where a shared-secret signature substitutes for a session.
  *
- * Fails closed without exception: a missing/unknown txn ref, a hash
- * mismatch, or any write failure all resolve to a `failed`-flavoured
- * redirect and never touch `subscriptions`. The one asymmetric case is
- * "payment verified, but the subscription insert itself then failed" —
- * that's surfaced loudly to Sentry (a real "we took the money and didn't
- * deliver" defect worth paging a human for, not something to silently
- * swallow) but still redirects the customer to a success page, since the
- * charge itself is not in question at that point, only our own bookkeeping.
+ * Fails closed: a missing/unknown txn ref, a hash mismatch or an amount
+ * mismatch never touches `subscriptions`. Activation and the transaction's
+ * status change are one database transaction (migration 0016), so "paid
+ * but not activated" cannot happen; a database error leaves the
+ * transaction 'initiated' for reconciliation and a retried callback.
  *
  * Every terminal state returns a real HTTP redirect (303, POST→GET) back
  * into the web app rather than a JSON error body — unlike every other
@@ -30,38 +27,14 @@ import { createServiceRoleClient } from '../_shared/auth/context.ts';
 import { createPostHogClient, type PostHogClient } from '../_shared/observability/posthog.ts';
 import { createSentryReporter, type SentryReporter } from '../_shared/observability/sentry.ts';
 import type { Logger } from '../_shared/observability/logger.ts';
-import {
-  type CheckoutCallbackFields,
-  isSuccessResponseCode,
-  verifyResponseHash,
-} from '../_shared/payments/jazzcash.ts';
+import { type CheckoutCallbackFields, verifyResponseHash } from '../_shared/payments/jazzcash.ts';
 
-// Mirrors `payments-approve-intent`'s own constant of the same name and
-// value -- kept as a separate local definition rather than a shared import,
-// matching that pair's existing precedent of two independent handlers under
-// different trust models, not one shared activation module.
-const SUBSCRIPTION_PERIOD_DAYS = 30;
-
-interface TransactionRow {
-  readonly id: number;
-  readonly user_id: string;
-  readonly amount_pkr: number;
-  readonly status: string;
-}
-
+/** Generic `fn: string` signature (deno check depth limit, as elsewhere). */
 export interface WebhookDbClient {
-  from(table: string): {
-    select(columns: string): {
-      eq(column: string, value: unknown): PromiseLike<{
-        data: readonly Record<string, unknown>[] | null;
-        error: { message: string } | null;
-      }>;
-    };
-    update(row: Record<string, unknown>): {
-      eq(column: string, value: unknown): PromiseLike<{ error: { message: string } | null }>;
-    };
-    insert(row: Record<string, unknown>): PromiseLike<{ error: { message: string } | null }>;
-  };
+  rpc(
+    fn: string,
+    args: Record<string, unknown>,
+  ): PromiseLike<{ data: unknown; error: { message: string } | null }>;
 }
 
 function formDataToFields(formData: FormData): CheckoutCallbackFields {
@@ -72,6 +45,27 @@ function formDataToFields(formData: FormData): CheckoutCallbackFields {
   return fields;
 }
 
+/**
+ * JazzCash sends pp_Amount in paisa as a digit string. Returns whole rupees,
+ * or null when the value is malformed or not a whole number of rupees (the
+ * database then reports an amount mismatch instead of activating).
+ */
+export function paisaToPkr(raw: string | undefined): number | null {
+  if (raw === undefined || !/^\d{1,9}$/.test(raw.trim())) return null;
+  const paisa = Number(raw.trim());
+  return paisa % 100 === 0 ? paisa / 100 : null;
+}
+
+/**
+ * Handles one browser-posted JazzCash callback and returns where to send the
+ * customer. Order matters:
+ *  1. The hash is checked first, with no database access, so a forged or
+ *     replayed-with-edits POST can neither probe nor change any row (and
+ *     never poisons a real transaction, N21).
+ *  2. Everything else (amount check, status change, subscription, audit) is
+ *     one database transaction: `complete_gateway_payment` (migration 0016).
+ *     Repeats and concurrent callbacks are idempotent there.
+ */
 export async function processJazzCashCallback(deps: {
   readonly serviceDb: WebhookDbClient;
   readonly fields: CheckoutCallbackFields;
@@ -84,120 +78,59 @@ export async function processJazzCashCallback(deps: {
   const { serviceDb, fields, integritySalt, appUrl, analytics, sentry, logger } = deps;
   const failureRedirect = `${appUrl}/premium?payment=failed`;
   const successRedirect = `${appUrl}/premium?payment=success`;
+  const pendingRedirect = `${appUrl}/premium?payment=pending`;
 
-  const txnRefNo = fields.pp_TxnRefNo;
-  if (txnRefNo === undefined || txnRefNo.trim() === '') {
+  const txnRefNo = fields.pp_TxnRefNo?.trim() ?? '';
+  if (txnRefNo === '' || txnRefNo.length > 50) {
     logger.warn('jazzcash_webhook_missing_txn_ref', { receivedKeys: Object.keys(fields) });
     return failureRedirect;
   }
 
-  const { data: txnRows, error: txnError } = await serviceDb
-    .from('payment_gateway_transactions')
-    .select('id, user_id, amount_pkr, status')
-    .eq('txn_ref_no', txnRefNo);
-  const txn = (txnRows?.[0] as unknown as TransactionRow | undefined) ?? null;
-  if (txnError !== null || txn === null) {
-    logger.warn('jazzcash_webhook_unknown_txn', { txnRefNo, message: txnError?.message });
+  if (!(await verifyResponseHash(fields, integritySalt))) {
+    // Logged only: unauthenticated POSTs must not fill Sentry or the database.
+    logger.warn('jazzcash_webhook_hash_mismatch', { txnRefNo });
     return failureRedirect;
   }
 
-  // Idempotency: a gateway callback can be delivered more than once. A
-  // transaction already resolved replays its existing outcome rather than
-  // re-verifying or double-activating a subscription.
-  if (txn.status !== 'initiated') {
-    return txn.status === 'completed' ? successRedirect : failureRedirect;
-  }
-
-  const hashValid = await verifyResponseHash(fields, integritySalt);
-  if (!hashValid) {
-    logger.error('jazzcash_webhook_hash_mismatch', { txnRefNo, userId: txn.user_id });
-    sentry.captureException(new Error(`JazzCash callback hash mismatch for txn ${txnRefNo}`), {
-      txnRefNo,
-      userId: txn.user_id,
-    });
-
-    await serviceDb
-      .from('payment_gateway_transactions')
-      .update({
-        status: 'verification_failed',
-        provider_response_code: fields.pp_ResponseCode ?? null,
-        provider_response_message: fields.pp_ResponseMessage ?? null,
-        completed_at: new Date().toISOString(),
-      })
-      .eq('id', txn.id);
-
-    return failureRedirect;
-  }
-
-  const success = isSuccessResponseCode(fields.pp_ResponseCode);
-  const { error: updateError } = await serviceDb
-    .from('payment_gateway_transactions')
-    .update({
-      status: success ? 'completed' : 'failed',
-      provider_response_code: fields.pp_ResponseCode ?? null,
-      provider_response_message: fields.pp_ResponseMessage ?? null,
-      completed_at: new Date().toISOString(),
-    })
-    .eq('id', txn.id);
-  if (updateError !== null) {
-    logger.error('jazzcash_webhook_update_failed', { txnRefNo, message: updateError.message });
-    sentry.captureException(new Error('Failed to update payment_gateway_transactions'), {
-      txnRefNo,
-      message: updateError.message,
-    });
-    return failureRedirect;
-  }
-
-  if (!success) {
-    return failureRedirect;
-  }
-
-  const periodStart = new Date();
-  const periodEnd = new Date(
-    periodStart.getTime() + SUBSCRIPTION_PERIOD_DAYS * 24 * 60 * 60 * 1000,
-  );
-
-  const { error: subscriptionError } = await serviceDb.from('subscriptions').insert({
-    user_id: txn.user_id,
-    provider: 'jazzcash',
-    provider_reference: txnRefNo,
-    status: 'active',
-    amount_pkr: txn.amount_pkr,
-    current_period_start: periodStart.toISOString().slice(0, 10),
-    current_period_end: periodEnd.toISOString().slice(0, 10),
+  const amountPkr = paisaToPkr(fields.pp_Amount);
+  const { data, error } = await serviceDb.rpc('complete_gateway_payment', {
+    p_txn_ref: txnRefNo,
+    p_amount_pkr: amountPkr ?? -1,
+    p_response_code: (fields.pp_ResponseCode ?? '').slice(0, 10),
+    p_response_message: (fields.pp_ResponseMessage ?? '').slice(0, 255),
+    p_hash_ok: true,
   });
-  if (subscriptionError !== null) {
-    logger.error('jazzcash_webhook_subscription_insert_failed', {
+  if (error !== null) {
+    logger.error('jazzcash_webhook_rpc_failed', { txnRefNo, message: error.message });
+    sentry.captureException(new Error('complete_gateway_payment failed'), {
       txnRefNo,
-      message: subscriptionError.message,
+      message: error.message,
     });
-    sentry.captureException(
-      new Error('JazzCash payment verified but subscription activation failed'),
-      { txnRefNo, userId: txn.user_id, message: subscriptionError.message },
-    );
-    // See module doc: the charge itself genuinely succeeded here, so the
-    // customer is not shown a failure -- only our own write is broken, and
-    // that is now a paged, human-followed-up defect, not a silent one.
-    return successRedirect;
+    // The transaction stays 'initiated'; reconciliation flags it and a
+    // retried callback can still complete it.
+    return pendingRedirect;
   }
 
-  // Fire-and-forget, after the write that actually matters has already
-  // succeeded -- matches `payments-approve-intent`'s own ordering.
-  analytics.capture('subscription_activated', txn.user_id, {
-    amount_pkr: txn.amount_pkr,
-    provider: 'jazzcash',
-  });
-
-  const { error: auditError } = await serviceDb.from('audit_log').insert({
-    user_id: txn.user_id,
-    event_type: 'jazzcash_subscription_activated',
-    event_payload: { txn_ref_no: txnRefNo, amount_pkr: txn.amount_pkr },
-  });
-  if (auditError !== null) {
-    logger.error('jazzcash_webhook_audit_log_failed', { txnRefNo, message: auditError.message });
+  const result = (data ?? {}) as { outcome?: string; user_id?: string };
+  switch (result.outcome) {
+    case 'activated':
+      if (result.user_id) {
+        analytics.capture('subscription_activated', result.user_id, { provider: 'jazzcash' });
+      }
+      return successRedirect;
+    case 'already_completed':
+      return successRedirect;
+    case 'pending':
+      return pendingRedirect;
+    case 'amount_mismatch':
+      sentry.captureException(new Error('JazzCash callback amount mismatch'), { txnRefNo });
+      return failureRedirect;
+    case 'unknown_reference':
+      logger.warn('jazzcash_webhook_unknown_txn', { txnRefNo });
+      return failureRedirect;
+    default:
+      return failureRedirect;
   }
-
-  return successRedirect;
 }
 
 export const handlePaymentsJazzCashWebhook = defineEndpoint<undefined, void>({

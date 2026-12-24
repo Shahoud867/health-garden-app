@@ -7,11 +7,21 @@ interface Calls {
   ltCutoffs: string[];
 }
 
+const CLEAN = {
+  stale_pending_intents: 0,
+  stuck_gateway_transactions: 0,
+  completed_without_subscription: 0,
+  approved_without_subscription: 0,
+  verification_failed: 0,
+};
+
 function fakeServiceDb(
   rows: readonly Record<string, unknown>[],
   calls: Calls,
+  report: Record<string, number> = CLEAN,
 ): StaleIntentsClient {
   return {
+    rpc: (_fn: string) => Promise.resolve({ data: report, error: null }),
     from: (_table: string) => ({
       select: (_columns: string) => ({
         eq: (_column: string, _value: unknown) => ({
@@ -46,7 +56,7 @@ Deno.test('reconcileStalePaymentIntents', async (t) => {
       logger: fakeLogger(calls),
     });
 
-    assertEquals(result, { staleCount: 2 });
+    assertEquals(result, { staleCount: 2, issues: { ...CLEAN } });
     assertEquals(calls.warnings.length, 2);
   });
 
@@ -57,7 +67,7 @@ Deno.test('reconcileStalePaymentIntents', async (t) => {
       logger: fakeLogger(calls),
     });
 
-    assertEquals(result, { staleCount: 0 });
+    assertEquals(result, { staleCount: 0, issues: { ...CLEAN } });
     assertEquals(calls.warnings.length, 0);
   });
 
@@ -76,6 +86,7 @@ Deno.test('reconcileStalePaymentIntents', async (t) => {
 
   await t.step('surfaces a query failure as an AppError', async () => {
     const serviceDb: StaleIntentsClient = {
+      rpc: () => Promise.resolve({ data: CLEAN, error: null }),
       from: (_table: string) => ({
         select: (_columns: string) => ({
           eq: (_column: string, _value: unknown) => ({
@@ -91,5 +102,19 @@ Deno.test('reconcileStalePaymentIntents', async (t) => {
       AppError,
     );
     assertEquals((error as AppError).code, 'internal_error');
+  });
+
+  await t.step('warns about every other broken payment state', async () => {
+    const calls: Calls = { warnings: [], ltCutoffs: [] };
+    const report = { ...CLEAN, completed_without_subscription: 1, stuck_gateway_transactions: 2 };
+    const result = await reconcileStalePaymentIntents({
+      serviceDb: fakeServiceDb([], calls, report),
+      logger: fakeLogger(calls),
+    });
+    assertEquals(result.issues, report);
+    assertEquals(calls.warnings, [
+      { issue: 'stuck_gateway_transactions', count: 2 },
+      { issue: 'completed_without_subscription', count: 1 },
+    ]);
   });
 });
