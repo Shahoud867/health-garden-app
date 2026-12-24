@@ -1,0 +1,118 @@
+# Nightly database backup with a restore test.
+#
+# Privacy: artifacts of a public repository can be downloaded by any signed-in
+# GitHub user, so only an age-encrypted archive is uploaded. CI holds the
+# PUBLIC key (repository variable BACKUP_AGE_RECIPIENT); the private key stays
+# with the owner, offline. A backup nobody has restored is a hope, not a
+# backup, so every run restores the dump into a throwaway local Supabase
+# stack and compares row counts before encrypting it.
+#
+# Needs (MANUAL_STEPS ★M5): secret SUPABASE_DB_URL (session pooler URL) and
+# variable BACKUP_AGE_RECIPIENT. Without them the job skips itself.
+name: Backup
+
+on:
+  schedule:
+    - cron: '0 21 * * *' # 02:00 Pakistan time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump, restore-test, encrypt
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+    steps:
+      - name: Skip unless configured
+        id: gate
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$AGE_RECIPIENT" ]; then
+            echo "Backup not configured (see MANUAL_STEPS ★M5); skipping."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - if: steps.gate.outputs.run == 'true'
+        name: Install tooling
+        run: |
+          npm ci --no-audit --no-fund
+          sudo apt-get update -qq && sudo apt-get install -y -qq age postgresql-client
+
+      - if: steps.gate.outputs.run == 'true'
+        name: Dump roles, schema and data
+        run: |
+          mkdir -p backup
+          npx supabase db dump --db-url "$DB_URL" --role-only -f backup/roles.sql
+          npx supabase db dump --db-url "$DB_URL" -f backup/schema.sql
+          npx supabase db dump --db-url "$DB_URL" --data-only --use-copy -f backup/data.sql
+
+      - if: steps.gate.outputs.run == 'true'
+        name: Count production rows
+        run: |
+          psql "$DB_URL" -At -F ' ' -c "
+            SELECT relname, n_live_tup FROM pg_stat_user_tables
+            WHERE schemaname = 'public' ORDER BY relname" > backup/source-counts.txt
+          psql "$DB_URL" -At -c "
+            SELECT string_agg(format('SELECT %L, count(*) FROM public.%I', c.relname, c.relname), ' UNION ALL ' ORDER BY c.relname)
+            FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'public' AND c.relkind = 'r'" > count.sql
+          psql "$DB_URL" -At -F ' ' -f count.sql > backup/exact-counts.txt
+
+      - if: steps.gate.outputs.run == 'true'
+        name: Restore into a throwaway stack and compare counts
+        run: |
+          npx supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor
+          LOCAL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+          # Wipe the migrated local schema so the dump is the only source.
+          psql "$LOCAL" -q -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+          psql "$LOCAL" -q -f backup/roles.sql 2>/dev/null || true # roles may pre-exist
+          psql "$LOCAL" -q -v ON_ERROR_STOP=1 -f backup/schema.sql
+          psql "$LOCAL" -q -v ON_ERROR_STOP=1 -c "SET session_replication_role = replica" -f backup/data.sql
+          psql "$LOCAL" -At -F ' ' -f count.sql > restored-counts.txt
+          if diff -u backup/exact-counts.txt restored-counts.txt; then
+            echo "Restore test passed: every public table has the same row count."
+          else
+            echo "::error::Restore test failed: row counts differ."
+            exit 1
+          fi
+
+      - if: steps.gate.outputs.run == 'true'
+        name: Encrypt (plaintext never leaves the runner)
+        run: |
+          stamp=$(date -u +%Y%m%dT%H%MZ)
+          tar -czf - backup | age -r "$AGE_RECIPIENT" -o "health-garden-$stamp.tar.gz.age"
+          rm -rf backup restored-counts.txt count.sql
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: db-backup-${{ env.STAMP }}
+          path: health-garden-*.tar.gz.age
+          retention-days: 30
+          if-no-files-found: error
+
+      - if: always() && steps.gate.outputs.run == 'true'
+        name: Stop local stack
+        run: npx supabase stop --no-backup
