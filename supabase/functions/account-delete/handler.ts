@@ -19,6 +19,7 @@
  * describes is gone.
  */
 
+import { signedInRecently } from '../_shared/auth/reauth.ts';
 import { defineEndpoint } from '../_shared/http/endpoint.ts';
 import { z } from '../_shared/deps.ts';
 import { Errors } from '../_shared/http/errors.ts';
@@ -71,21 +72,22 @@ export async function deleteAccount(deps: {
   readonly serviceDb: AuditLogClient & AdminAuthClient;
   readonly authId: string;
   readonly analytics: PostHogClient;
+  /** `auth.users.last_sign_in_at` (refreshing a token does not change it). */
+  readonly lastSignInAt?: string | null;
+  readonly now?: Date;
+  readonly logger?: { warn(event: string, data?: Record<string, unknown>): void };
 }): Promise<AccountDeleteResponse> {
-  const { userDb, serviceDb, authId, analytics } = deps;
+  const { userDb, serviceDb, authId, analytics, logger } = deps;
+
+  // A stolen or left-open session must not be enough to erase an account:
+  // the user must have signed in with their password in the last 10 minutes.
+  if (!signedInRecently(deps.lastSignInAt, deps.now ?? new Date())) {
+    throw Errors.reauthRequired();
+  }
 
   const { data: profile, error: profileError } = await userDb.from('users').select('id').single();
   if (profileError !== null || profile === null) {
     throw Errors.internal({ details: { step: 'resolve_profile', message: profileError?.message } });
-  }
-
-  const { error: auditError } = await serviceDb.from('audit_log').insert({
-    user_id: profile.id,
-    event_type: 'account_deletion_requested',
-    event_payload: { requested_at: new Date().toISOString() },
-  });
-  if (auditError !== null) {
-    throw Errors.internal({ details: { step: 'write_audit_log', message: auditError.message } });
   }
 
   const { error: deleteError } = await serviceDb.auth.admin.deleteUser(authId);
@@ -93,13 +95,23 @@ export async function deleteAccount(deps: {
     throw Errors.internal({ details: { step: 'delete_auth_user', message: deleteError.message } });
   }
 
-  // After the fact, on the id that -- unlike authId -- audit_log itself
-  // still references post-cascade (see module doc). Fire-and-forget: never
-  // the reason a real deletion fails.
+  // Written after the erasure, so failed attempts leave nothing behind, and
+  // with no identifier, so the record cannot be tied back to the person.
+  const { error: auditError } = await serviceDb.from('audit_log').insert({
+    user_id: null,
+    event_type: 'account_deleted',
+    event_payload: { deleted_at: new Date().toISOString() },
+  });
+  if (auditError !== null) {
+    logger?.warn('account_delete_audit_failed', { message: auditError.message });
+  }
+
   analytics.capture('account_deleted', profile.id);
 
   return { deleted: true };
 }
+
+export { REAUTH_WINDOW_MS, signedInRecently } from '../_shared/auth/reauth.ts';
 
 export const handleAccountDelete = defineEndpoint<
   z.infer<typeof bodySchema>,
@@ -115,6 +127,8 @@ export const handleAccountDelete = defineEndpoint<
       userDb: ctx.auth!.db,
       serviceDb,
       authId: ctx.auth!.authId,
+      lastSignInAt: ctx.auth!.user.last_sign_in_at,
+      logger: ctx.logger,
       analytics: createPostHogClient(ctx.config.posthogApiKey, { host: ctx.config.posthogHost }),
     });
   },
