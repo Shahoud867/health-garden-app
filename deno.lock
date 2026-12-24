@@ -5,6 +5,7 @@
     "jsr:@std/internal@^1.0.12": "1.0.14",
     "npm:@commitlint/cli@^19.6.1": "19.8.1_@types+node@22.20.1",
     "npm:@commitlint/config-conventional@^19.6.0": "19.8.1",
+    "npm:@electric-sql/pglite@~0.6.4": "0.6.4",
     "npm:@eslint/js@^9.18.0": "9.39.5",
     "npm:@supabase/supabase-js@^2.47.10": "2.110.9",
     "npm:@supabase/supabase-js@^2.48.1": "2.110.9",
@@ -219,6 +220,9 @@
       "dependencies": [
         "@noble/ciphers"
       ]
+    },
+    "@electric-sql/pglite@0.6.4": {
+      "integrity": "sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ=="
     },
     "@esbuild/aix-ppc64@0.28.1": {
       "integrity": "sha512-Svl7tq8k/08+p6CXPpRjQ1fKX+1odH/BQbb48fV6fj3CWHhsoIOoY87w1oHXm0qEpkIK3ZfVgp0hed3XBXzXMQ==",
@@ -1249,6 +1253,7 @@
         "natural-compare",
         "optionator"
       ],
+      "deprecated": true,
       "bin": true
     },
     "espree@10.4.0": {
@@ -2285,6 +2290,7 @@
       "dependencies": [
         "npm:@commitlint/cli@^19.6.1",
         "npm:@commitlint/config-conventional@^19.6.0",
+        "npm:@electric-sql/pglite@~0.6.4",
         "npm:@eslint/js@^9.18.0",
         "npm:@supabase/supabase-js@^2.48.1",
         "npm:@types/node@^22.10.7",
