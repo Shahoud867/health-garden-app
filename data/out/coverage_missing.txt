@@ -1,0 +1,224 @@
+Garma Melon
+Camel Milk
+Mung Dal Khichri
+Kasturi Boti
+Taftan Bread
+Sajji Rice (Stuffed Chicken Sajji)
+Chicken BBQ Pizza Slice
+Hummus with Pita
+Shawarma Rice Bowl
+French Onion Soup
+Sattu Sharbat
+Milk and Dates (Breakfast)
+Paratha with Lassi
+Aloo Tikka Masala
+Spaghetti Carbonara (Halal)
+BLT Sandwich (Halal)
+Mutton Shawarma (Wrap Only)
+Lamb Kebab Platter
+Baba Ganoush
+Fattoush Salad
+Kibbeh (Baked)
+Kofta Tagine
+Mansaf (Jordanian Lamb Rice)
+Maqluba (Upside Down Rice)
+Thai Green Curry (Chicken)
+Thai Fried Rice
+Korean Bibimbap
+Japanese Gyoza
+Whole Wheat Semolina (Suji)
+Beef Ribs (Raw)
+Bihari Dal Puri
+Goat Paya
+Chicken Siri Paya
+Kolachi Biryani
+Grilled Pomfret
+Fish and Chips
+Calamari Rings
+Shrimp Scampi
+Beef Shawarma Sub
+Chicken Pesto Wrap
+Waldorf Salad
+Chicken Nicoise Salad
+Mango Salad (Thai)
+New York Cheesecake
+Mango Smoothie
+Strawberry Banana Smoothie
+Green Detox Smoothie
+Matcha Latte
+Lychee Juice
+Chia Pudding
+French Crepes
+Belgian Waffles with Berries
+Loaded Nachos
+Lamb Rack (Grilled)
+Pasta Primavera
+Vegetarian Lasagna
+Moussaka
+Chicken Marsala
+Mooli Ki Roti
+Besan Ki Roti (Missi Roti)
+Beef Roll (Paratha Roll)
+Turmeric Powder (Haldi)
+Red Chili Powder (Lal Mirch)
+Hakka Noodles
+Beef Chili Dry
+Kung Pao Chicken
+Margarita Pizza Slice
+Pepperoni Pizza (Halal Beef)
+Apple, Raw with Skin
+Cherry, Sweet, Raw
+Coconut Meat, Raw
+Tomato, Red, Ripe, Raw
+Potato, Raw, Flesh and Skin
+Cucumber, Raw, With Peel
+Lettuce, Romaine, Raw
+Green Bell Pepper, Raw
+Mushroom, White, Raw
+Corn, Yellow, Raw
+Taro Root (Arvi), Raw
+Milk, Whole, 3.25% Milkfat
+Milk, Reduced Fat, 2%
+Butter, Unsalted
+Cream, Heavy Whipping
+Oats, Rolled, Cooked
+Beef, Ground, 85% Lean, Cooked
+Salmon, Atlantic, Baked
+Tilapia, Baked
+Tea, Green, Brewed
+Rooh Afza Sherbet
+Water, Plain, Still
+Waffles, Plain, Frozen
+Wrap, Chicken Caesar
+Tom Yum Soup
+Dal Soup (Desi Style)
+Sushi Platter (Mixed, Halal)
+Beef Rendang
+Nasi Goreng (Indonesian Fried Rice)
+Beef Tacos (2 pieces)
+Crème Brûlée
+Peshwari Namkeen Karahi
+Kapura (Kidney)
+Chakli (Rice Flour)
+Gond Katira Sherbet
+Mithai Box (Assorted)
+Jaggery (Gur)
+All-Purpose Flour (Maida)
+Cornstarch (Makai Ka Atta)
+Vinegar, White
+Chili Garlic Sauce
+Plov (Central Asian Pilaf)
+Tah-dig (Persian Rice)
+Maqluba (Palestinian)
+Samosa, Meat
+Popcorn, Buttered
+Crackers, Whole Wheat
+Clam Chowder (New England)
+Muesli, Dry (No Sugar Added)
+Granola, Honey & Oat
+Breakfast Cereal, Whole Grain (e.g. Weetabix style)
+Egg Benedict (Halal)
+Ful Medames
+Duck Breast, Roasted
+Veal Chop, Braised
+Crab Stick (Imitation, Halal)
+Peshwari Chicken Tikka
+Afghan Kebab (Seekh, Lamb)
+Sorbet, Lemon
+Pakistani Desi Thali (Full)
+English Breakfast (Full, Halal)
+Continental Breakfast
+Sehri Meal (Pre-Dawn)
+Iftar Combo (Light)
+Kids Meal (Nuggets + Fries + Juice)
+Tzatziki Sauce
+Espresso, Single Shot
+Apple Cider, Fresh
+Mutton Achari
+Kunna Gosht (Clay Pot)
+Chole Bhature
+Vada Pav
+Lamb Shawarma (Wrap)
+Mezze Platter (Mixed)
+Mansaf (Jordan Rice Dish)
+Mujaddara
+Maqluba (Chicken)
+Lentil Kibbeh (Vegan)
+Muhammara (Roasted Pepper Dip)
+Beef Bulgogi
+Mapo Tofu (Halal)
+Laksa (Coconut Noodle Soup)
+Satay Chicken (with Peanut Sauce)
+Pho Bo (Beef Noodle Soup, Halal)
+Banh Mi (Chicken, Halal)
+Som Tum (Green Papaya Salad)
+Quiche Lorraine (Halal)
+Beef Wellington (Mini)
+Duck Confit
+Acai Bowl
+Lentil Salad
+Caprese Salad
+Nicoise Salad (Halal)
+Oatmeal, Instant (Plain, Prepared)
+Breadcrumbs, Dry
+Oat Milk, Unsweetened
+Marmite (Yeast Extract)
+Creatine Monohydrate
+BCAA Powder
+Balochi Lamb Pulao
+Tawa Roti (Tandoor, Butter)
+Sag Makki (Corn Roti+Mustard Greens)
+Kachri Ki Sabzi
+Tosha (Sweet Paratha)
+Grilled Swordfish
+Lobster, Steamed
+Scallops, Seared
+Duck Biryani
+Behari Boti Roll
+Panner Ki Roti
+Chicken Daal (Combo)
+Corn on the Cob (Boiled)
+Edamame, Shelled
+Hummus, Roasted Red Pepper
+Beet Hummus
+Cinnamon Powder
+Cardamom (Elaichi), Ground
+Cloves, Ground
+Nigella Seeds (Kalonji)
+Carom Seeds (Ajwain)
+Asafoetida (Hing)
+Dry Mango Powder (Amchur)
+Pomegranate Molasses (Anardana)
+Kokum (Dried)
+Walnut, Kashmiri (Akhrot)
+Dried Mulberry (Toot)
+Hemp Seeds (Bhang Ke Beej)
+Nutritional Yeast
+Matcha Powder (Green Tea)
+Elderflower Cordial
+Doogh (Iranian Yogurt Drink)
+Jallab (Rose Water Drink)
+Ayran (Yogurt Drink)
+Crispy Fried Wings
+Bhuna Chana Chicken
+Creamy Garlic Prawns
+Stuffed Chicken Breast
+Aloo Kay Pakore
+Tarragon Chicken
+Diet Grilled Chicken
+Steamed Vegetable Medley
+Singaporean Rice
+Beef Bihari Boti
+Fish Florentine
+Creamy Cold Salad
+Chicken Mushroom Crepes
+Steamed Fish with Herbs
+Quinoa Chicken Bowl
+Kabab Masala
+Beef Carpaccio (Halal)
+Fusion Chicken Sliders
+Smoky BBQ Beef Ribs
+Shahi Haleem
+Pan-Seared Salmon with Capers
+Desi Ghee Panjiari
+Potato Cheese Balls

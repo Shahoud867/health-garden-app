@@ -15,4 +15,6 @@ frontend/
 
 # Generated artifacts
 supabase/functions/_shared/database.types.ts
+# Food-data pipeline outputs: written byte-for-byte by data/pipeline, reviewed as generated.
+data/out/
 package-lock.json

@@ -1,0 +1,1003 @@
+# Food names from the previous dataset (foods_clean.csv, 1,302 rows), excluding
+# packaged products. Names only: used by build.py to report coverage.
+Chicken Biryani
+Beef Biryani
+Mutton Biryani
+Sindhi Biryani
+Vegetable Biryani
+Chicken Karahi
+Mutton Karahi
+Beef Nihari
+Mutton Nihari
+Haleem
+Chicken Korma
+Mutton Korma
+Aloo Gosht
+Keema Aloo
+Keema Matar
+Chicken Handi
+Chicken Achari
+Butter Chicken
+Yakhni Pulao
+Kabuli Pulao
+Chicken Pulao
+Daal Chawal
+Daal Masoor
+Daal Chana
+Daal Moong
+Daal Mash
+Chana Masala
+Mixed Daal
+Palak Gosht
+Bhindi Gosht
+Karela Gosht
+Aloo Palak
+Aloo Gobi
+Bhindi Masala
+Baingan Bharta
+Saag
+Tori Salan
+Kaddu Salan
+Roti (Chapati)
+Naan
+Paratha (Plain)
+Aloo Paratha
+Keema Paratha
+Puri
+Kulcha
+Tandoori Roti
+Sheermal
+Chapli Kebab
+Seekh Kebab
+Chicken Tikka
+Chicken Boti
+Mutton Tikka
+Malai Boti
+Reshmi Kebab
+Gola Kebab
+Sajji
+Tikka Boti (Beef)
+Samosa (Beef)
+Samosa (Vegetable)
+Pakora (Mixed Vegetable)
+Pakora (Chicken)
+Gol Gappay
+Dahi Baray
+Chaat (Fruit)
+Chana Chaat
+Aloo Chana Chaat
+Bun Kebab
+Gulab Jamun
+Jalebi
+Kheer
+Chaunsa Mango
+Sindhri Mango
+Anwar Ratol Mango
+Langra Mango
+Dussehri Mango
+Guava (Amrood)
+Kinoo (Mandarin)
+Falsa Berry
+Jamun (Black Plum)
+Shahtoot (Mulberry)
+Dried Apricot (Khabani)
+Dried Plum (Aloo Bukhara)
+Chilgoza (Pine Nuts)
+Watermelon (Tarbooz)
+Melon (Kharbooza)
+Garma Melon
+Sarda Melon
+Kishmish (Yellow Raisins)
+Munakka (Black Raisins)
+Khajoor (Aseel Dates)
+Buffalo Milk (Full Cream Raw)
+Cow Milk (Whole)
+Goat Milk
+Camel Milk
+Desi Ghee (Pure Butter Oil)
+Butter (Unsalted Desi)
+Khoya (Mawa Milk Solids)
+Paneer (Pakistani Cottage Cheese)
+Chicken White Karahi
+Mutton White Karahi
+Green Masala Chicken
+Beef Korma
+Mutton Handi
+Fish Handi
+Brain Masala (Maghaz)
+Heart Masala (Dil)
+Karela Keema
+Bhindi Keema
+Aloo Baingan
+Aloo Methi
+Aloo Matar
+Turai Masala
+Tinda Masala
+Shimla Mirch Aloo
+Kaddu Ki Sabzi
+Arbi Masala
+Chicken Yakhni Pulao
+Beef Yakhni Pulao
+Mutton Yakhni Pulao
+Chana Pulao
+Mung Dal Khichri
+Aloo Tahari
+Zarda (Sweet Rice)
+Mutanjan (Colorful Sweet Rice)
+Fish Pulao
+Bihari Kebab
+Kasturi Boti
+Tangdi Kebab
+Charcoal Chicken Tikka (Breast)
+Charcoal Chicken Tikka (Leg)
+Kakori Kebab
+Peshwari Seekh Kebab
+Taftan Bread
+Bakarkhani
+Kandahari Naan
+Tandoori Paratha
+Gobhi Paratha
+Dal Paratha
+Kachori (Dal)
+Kachori (Keema)
+Cham Cham
+Milk Barfi
+Pista Barfi
+Besan Laddu
+Motichoor Laddu
+Panjeeri
+Gajar Ka Halwa
+Suji Ka Halwa
+Lahori Murgh Cholay
+Karachi Nihari (Beef)
+Namak Mandi Karahi
+Quetta Dampukht
+Balochi Sajji Lamb
+Sindhi Seyal Mani
+Kashmiri Roghan Josh
+Hunza Chapshuro
+Hunza Dowdo Soup
+Sajji Rice (Stuffed Chicken Sajji)
+Cheeseburger (Double Beef)
+Crispy Chicken Wrap
+Beef Pizza Slice (Halal)
+Chicken BBQ Pizza Slice
+Falafel Sandwich
+Hummus with Pita
+Shawarma Rice Bowl
+Chicken Fried Rice (Chinese Style)
+Chicken Chow Mein
+Chicken Manchurian
+Hot and Sour Soup
+Mushroom Soup
+French Onion Soup
+Greek Salad
+Caesar Salad
+Coleslaw
+Garden Salad
+Dahi Bhalla
+Samosa Chaat
+Matar Kulcha
+Kahwa (Kashmiri Green Tea)
+Doodh Patti (Milk Tea)
+Noon Chai (Pink Salt Tea)
+Rooh Afza Sharbat
+Sattu Sharbat
+Sugarcane Juice
+Thandai
+Gulab Sharbat
+Lemon Soda
+Mint Lemonade
+Halwa Puri (Plate)
+Puri (Fried Bread)
+Chana Masala (Breakfast)
+Anda Bhurji
+Masala Omelet
+Anda Anda Paratha
+Boiled Egg
+French Toast (Desi Style)
+Milk and Dates (Breakfast)
+Paratha with Lassi
+Daal Mash (White Lentils)
+Daal Chana (Split Chickpeas)
+Daal Moong (Yellow)
+Mix Daal (Four Lentils)
+Moong Phalli Ki Daal
+Daal Gosht
+Chana Daal Gosht
+Sabut Moong
+Maash Daal (With Ghee)
+Sabut Masoor Daal
+Bread Pakora
+Aloo Pakora
+Pyaz Pakora
+Palak Pakora
+Corn Pakora
+Fish Pakora (Lahori)
+Chicken Pakora
+Moong Dal Halwa
+Lauki Halwa
+Naan Khatai
+Butter Chicken (Murgh Makhani)
+Paneer Tikka
+Aloo Tikka Masala
+Saag Paneer
+Matar Paneer
+Vegetable Biryani (Indian Style)
+Aloo Chaat (Indian Style)
+Dahi Puri
+Masala Dosa
+Uttapam
+Spaghetti Carbonara (Halal)
+Beef Bolognese Pasta
+Chicken Alfredo Pasta
+Margherita Pizza
+Garlic Bread
+Chicken Sandwich (Grilled)
+BLT Sandwich (Halal)
+Beef Steak (Grilled)
+Chicken Quesadilla
+Eggs Benedict
+Shawarma Chicken (Wrap Only)
+Mutton Shawarma (Wrap Only)
+Lamb Kebab Platter
+Baba Ganoush
+Fattoush Salad
+Kibbeh (Baked)
+Kofta Tagine
+Mansaf (Jordanian Lamb Rice)
+Maqluba (Upside Down Rice)
+Lentil Soup (Middle Eastern)
+Beef Noodle Soup
+Wonton Soup
+Sweet and Sour Chicken
+Spring Rolls (Beef)
+Thai Green Curry (Chicken)
+Thai Fried Rice
+Pad Thai (Chicken)
+Korean Bibimbap
+Japanese Gyoza
+Miso Soup
+Sarson (Mustard Greens)
+Palak (Raw Spinach)
+Bhindi (Okra Raw)
+Baingan (Raw Eggplant)
+Karela (Raw Bitter Gourd)
+Arvi (Raw Taro)
+Shakarkandi (Sweet Potato)
+Turnip (Shalgam)
+Beetroot (Chukandar)
+Methi Leaves (Fresh)
+Canola Oil
+Olive Oil
+Coconut Oil
+Sunflower Oil
+Soy Sauce
+Tomato Ketchup
+Mayonnaise
+Imli Chutney (Tamarind)
+Pudina Chutney (Mint)
+Hari Mirch Chutney
+Brown Rice (Raw)
+White Rice (Raw Basmati)
+Whole Wheat Semolina (Suji)
+Oats (Rolled)
+Barley (Jau Raw)
+Corn Flour (Maize Flour)
+Black Beans (Raw)
+Kidney Beans (Rajma Raw)
+Soybeans (Raw)
+Green Peas (Matar Raw)
+Chicken Thigh (Raw)
+Chicken Wings (Raw)
+Mutton/Lamb Leg (Raw)
+Goat Meat (Raw)
+Beef Ribs (Raw)
+Beef Brisket (Raw)
+Catfish (Raw)
+Trout (Raw)
+Crab (Raw)
+Squid (Raw)
+Achari Aloo
+Zeera Aloo
+Aloo Ki Bhujia
+Chana Masala (Dinner)
+Daal Fry
+Chicken Manchow Soup
+Bihari Dal Puri
+Shahi Tukray
+Kheer (Rice Pudding)
+Macaroons (Coconut)
+Chicken Keema Matar
+Chicken Karahi (Dhaba Style)
+Mutton Keema
+Beef Paya
+Goat Paya
+Chicken Siri Paya
+Gosht Ka Korma
+Chicken Qorma (Punjabi)
+Desi Mutton Raan
+Chicken Changezi
+Hyderabadi Biryani
+Kolachi Biryani
+Aloo Gosht Biryani
+Makhni Biryani
+Ghee Rice (Makhni Chawal)
+Peas Pulao (Matar Pulao)
+Chicken Biryani (Brown Rice)
+Sindhi Biryani (Mutton)
+Shadi Wali Biryani
+Kofta Pulao
+Grilled Pomfret
+Masala Rohu Fish
+Tawa Machli
+Karachi Prawn Curry
+Prawn Tikka
+Butter Garlic Prawns
+Fish and Chips
+Calamari Rings
+Grilled Sea Bass
+Shrimp Scampi
+Chicken Tikka Sandwich
+Beef Shawarma Sub
+Tuna Wrap
+Egg Salad Sandwich
+Chicken Pesto Wrap
+Waldorf Salad
+Chicken Nicoise Salad
+Pasta Salad
+Mango Salad (Thai)
+Tabouleh
+Kunafa
+Baklava
+Chocolate Mousse
+Creme Brulee
+Tiramisu
+New York Cheesecake
+Apple Pie
+Tres Leches Cake
+Lemon Tart
+Red Velvet Cake
+Mango Smoothie
+Strawberry Banana Smoothie
+Green Detox Smoothie
+Protein Shake (Whey Vanilla)
+Matcha Latte
+Cold Brew Coffee
+Lychee Juice
+Guava Juice
+Orange Juice (Fresh)
+Apple Juice (Fresh)
+Avocado Toast
+Overnight Oats
+Chia Pudding
+Granola with Yogurt
+Egg White Omelette
+Greek Yogurt Bowl
+Smoothie Bowl (Acai)
+Shakshuka
+French Crepes
+Belgian Waffles with Berries
+Chicken Hot Wings
+Onion Rings
+Loaded Nachos
+Corn Dog
+Fish Taco
+Bean Burrito
+Chicken Tacos
+Churros
+Sushi Roll (California)
+Edamame
+Chicken Shawarma (Platter)
+Lamb Rack (Grilled)
+Beef Tenderloin Steak
+Pasta Primavera
+Vegetarian Lasagna
+Moussaka
+Chicken Marsala
+Beef Stroganoff
+Chicken Pot Pie
+Shepherd's Pie
+Pasanda
+Kofta Curry (Meatball)
+Nargisi Kofta
+Aloo Keema
+Matar Keema
+Shimla Mirch Keema
+Gobi Gosht
+Tinda Gosht
+Arvi Gosht
+Lauki Gosht
+Shalgam Gosht
+Aloo Anday (Potato & Egg)
+Chicken Jalfrezi
+Mutanjan (Meat)
+Prawn Biryani
+Fish Biryani
+Bannu Beef Pulao
+Meethe Chawal (Gur Wale)
+Khichdi (Moong Dal, Plain)
+Afghani Boti
+Chapli Kebab (Mutton)
+Seekh Kebab (Chicken)
+Zinger Burger
+Club Sandwich
+Broast Chicken (Quarter)
+Loaded Fries
+Sarson Ka Saag (Cooked)
+Makki Ki Roti
+Aloo Gajar Matar
+Mix Sabzi (Mixed Veg)
+Gia Tori (Sponge Gourd)
+Karele Ki Sabzi (Dry)
+Baingan Ka Bharta
+Lauki Chana Dal
+Shalgam Chana Dal
+Mooli Ki Roti
+Besan Ki Roti (Missi Roti)
+Golgappe (Pani Puri)
+Chaat (Fruit Chaat)
+Aloo Tikki
+Bun Kebab (Daal/Aloo)
+Shami Kebab (Beef)
+Shami Kebab (Chicken)
+Chicken Roll (Paratha Roll)
+Beef Roll (Paratha Roll)
+Namak Pare
+Rasgulla
+Ras Malai
+Gajrela (Carrot Kheer)
+Sheer Khurma
+Firni (Phiri)
+Zarda (Mutanjan)
+Khoya (Unsweetened)
+Soan Papdi
+Patisa
+Fruit Cake (Bakery)
+Cake Rusk
+Baqarkhani (Sweet)
+Zeera Biscuit (Cumin)
+Almonds (Badam Raw)
+Walnuts (Akhrot Raw)
+Pistachios (Pista Raw)
+Cashews (Kaju Raw)
+Peanuts (Mungfali Raw)
+Pine Nuts (Chilgoza)
+Flax Seeds (Alsi)
+Chia Seeds (Tukhm-e-Balanga)
+Pumpkin Seeds (Kaddu Ke Beej)
+Sesame Seeds (Til)
+Garlic (Lehsan Raw)
+Ginger (Adrak Raw)
+Turmeric Powder (Haldi)
+Cumin Seeds (Zeera)
+Coriander Seeds (Dhania)
+Garam Masala
+Red Chili Powder (Lal Mirch)
+Salt (Namak)
+Chicken Corn Soup
+Hakka Noodles
+Beef Chili Dry
+Kung Pao Chicken
+Margarita Pizza Slice
+Pepperoni Pizza (Halal Beef)
+Apple, Raw with Skin
+Banana, Raw
+Orange, Raw
+Mango, Raw
+Grapes, Raw (Green/Red)
+Papaya, Raw
+Watermelon, Raw
+Pomegranate, Raw
+Guava, Raw
+Pear, Raw
+Peach, Raw
+Apricot, Raw
+Strawberry, Raw
+Blueberry, Raw
+Kiwi, Raw
+Pineapple, Raw
+Lychee, Raw
+Fig, Raw
+Cherry, Sweet, Raw
+Plum, Raw
+Coconut Meat, Raw
+Avocado, Raw
+Tomato, Red, Ripe, Raw
+Onion, Raw
+Potato, Raw, Flesh and Skin
+Cucumber, Raw, With Peel
+Carrot, Raw
+Cabbage, Raw
+Cauliflower, Raw
+Broccoli, Raw
+Spinach, Raw
+Lettuce, Romaine, Raw
+Radish, Raw
+Green Bell Pepper, Raw
+Mushroom, White, Raw
+Pumpkin, Raw
+Green Beans, Raw
+Zucchini, Raw
+Sweet Potato, Raw
+Corn, Yellow, Raw
+Peas, Green, Raw
+Eggplant (Brinjal), Raw
+Okra, Raw
+Bitter Gourd (Karela), Raw
+Bottle Gourd (Lauki), Raw
+Taro Root (Arvi), Raw
+Milk, Whole, 3.25% Milkfat
+Milk, Reduced Fat, 2%
+Yogurt, Plain, Whole Milk
+Yogurt, Greek, Plain, Whole Milk
+Cheese, Cheddar
+Cheese, Mozzarella, Whole Milk
+Butter, Unsalted
+Cream, Heavy Whipping
+Egg, Whole, Raw
+Egg, Boiled, Hard
+Egg, Fried
+Egg, Scrambled
+Tofu, Firm
+Quinoa, Cooked
+Brown Rice, Cooked
+White Rice, Short Grain, Cooked
+Oats, Rolled, Cooked
+Lentils, Cooked, Boiled
+Chickpeas (Garbanzo), Cooked
+Black Beans, Cooked
+Kidney Beans, Cooked
+Peanut Butter, Smooth
+Pasta, Spaghetti, Cooked
+Chicken Breast, Roasted, No Skin
+Chicken Thigh, Roasted, Skin-On
+Beef, Ground, 85% Lean, Cooked
+Beef, Sirloin Steak, Grilled
+Lamb, Leg, Roasted
+Salmon, Atlantic, Baked
+Tuna, Light, Canned in Water
+Shrimp/Prawn, Cooked
+Tilapia, Baked
+Tea, Black, Brewed (No Milk, No Sugar)
+Tea, Green, Brewed
+Milk Tea (Chai with Milk and Sugar)
+Lassi, Sweet (Mango)
+Lassi, Salted
+Coffee, Brewed, Black
+Orange Juice, Fresh Squeezed
+Mango Juice/Nectar, Canned
+Rooh Afza Sherbet
+Water, Plain, Still
+Anda Bhurji (Spiced Scrambled Eggs)
+Masala Omelette
+Poached Egg
+Siri Paye (Trotters)
+Nihari
+Anday Ka Paratha
+Dahi Phulki
+Dal Makhani
+Gobi Paratha
+Methi Paratha
+Chana Dal Tadka
+Moong Dal (Yellow, Cooked)
+Masoor Dal (Red Lentil)
+Urad Dal (Black Gram)
+Grilled Salmon Steak
+Caesar Salad (With Dressing, No Croutons)
+Beef Burger (Halal)
+Cheese Omelette
+Pancakes, Plain (Buttermilk)
+Waffles, Plain, Frozen
+French Toast
+Wrap, Chicken Caesar
+Tom Yum Soup
+Minestrone Soup
+Mushroom Soup, Cream of
+Tomato Soup, Cream of
+Dal Soup (Desi Style)
+Paella (Seafood, Halal)
+Sushi Platter (Mixed, Halal)
+Falafel (3 pieces)
+Kebab Wrap (Doner Style)
+Beef Rendang
+Nasi Goreng (Indonesian Fried Rice)
+Bibimbap (Korean Rice Bowl)
+Beef Tacos (2 pieces)
+Nachos with Cheese
+Baklava (Middle Eastern)
+Crème Brûlée
+Katakat
+Peshwari Namkeen Karahi
+Chicken Rice (Mandi)
+Bihari Beef Roll
+Gola Ganda (Shaved Ice)
+Chur Chur Naan
+Atta Ka Halwa
+Pinni
+Rabri
+Doodh Sawaiyan (Sweet Vermicelli)
+Jalebi (Fresh)
+Imli Ka Pani (Tamarind Drink)
+Maghaz (Goat Brain Curry)
+Kapura (Kidney)
+Fried Calamari (Halal)
+Dates (Khajoor), Dried
+Apricot, Dried (Khushk Khubani)
+Raisins (Kishmish)
+Roasted Chickpeas (Chana, Roasted)
+Murmure (Puffed Rice)
+Mathri
+Chakli (Rice Flour)
+Kheer Moong Dal
+Phirni (Ground Rice Pudding)
+Sevian Kheer (Vermicelli Kheer)
+Eid Sawaiyan (Dry)
+Karakoram Dry Fruit Mix
+Methi Ladoo
+Gond Katira Sherbet
+Shikanjvi (Lemonade Desi)
+Mango Kulfi
+Pista Kulfi
+Barfi (Plain Khoya)
+Coconut Barfi
+Mithai Box (Assorted)
+Olive Oil, Extra Virgin
+Desi Ghee (Clarified Butter)
+Mustard Oil (Sarson Ka Tel)
+Honey
+Sugar, White Granulated
+Brown Sugar
+Jaggery (Gur)
+Wheat Flour, Whole (Atta)
+All-Purpose Flour (Maida)
+Cornstarch (Makai Ka Atta)
+Semolina (Suji)
+Gram Flour (Besan)
+Basmati Rice, Raw (Uncooked)
+Vinegar, White
+Ketchup (Tomato)
+Mayonnaise (Full Fat)
+Chili Garlic Sauce
+Green Chutney (Hari Chutney)
+Tamarind Chutney (Imli)
+Bhatura
+Roomali Roti
+Garlic Naan
+Cheese Naan
+Keema Naan
+Kulcha (Plain)
+Kabuli Pulao (Afghan)
+Biryani, Vegetable
+Khichdi, Masala (Spiced)
+Egg Fried Rice
+Plov (Central Asian Pilaf)
+Tah-dig (Persian Rice)
+Maqluba (Palestinian)
+Spring Rolls (Vegetable, Fried)
+Samosa, Meat
+Fish Fingers (Fried)
+Chicken Strips (Crispy)
+Onion Rings (Fried)
+Popcorn, Air-Popped
+Popcorn, Buttered
+Granola Bar
+Protein Bar (Chocolate)
+Rice Cake, Plain
+Crackers, Whole Wheat
+Trail Mix (Nuts and Raisins)
+Chicken Broth (Clear)
+Lentil Soup (Red Lentil, Turkish)
+Clam Chowder (New England)
+Gazpacho (Cold Tomato Soup)
+Shorba (Pakistani Broth)
+Yakhni (Plain Broth)
+Muesli, Dry (No Sugar Added)
+Granola, Honey & Oat
+Cornflakes (Plain)
+Breakfast Cereal, Whole Grain (e.g. Weetabix style)
+Smoothie Bowl (Acai/Berry)
+Egg Benedict (Halal)
+Ful Medames
+Chocolate, Dark (70-85%)
+Chocolate, Milk
+Chocolate, White
+Candy, Hard (Generic)
+Chewing Gum (Sugarless)
+Chicken Liver, Cooked
+Beef Liver, Fried
+Turkey Breast, Roasted, No Skin
+Duck Breast, Roasted
+Veal Chop, Braised
+Goat Meat, Cooked, Roasted
+Cod Fish, Baked
+Sardines, Canned in Oil
+Mackerel, Atlantic, Baked
+Crab Stick (Imitation, Halal)
+Beef Karahi (Restaurant Style)
+Paya (Goat Feet Curry)
+Kunna (Clay Pot Mutton)
+Sajji (Whole Roasted Lamb)
+Dumpukht (Sealed Dum Dish)
+Murgh Musallam
+Peshwari Chicken Tikka
+Afghan Kebab (Seekh, Lamb)
+Shish Tawook (Chicken)
+Cheesecake, Plain
+Apple Pie Slice
+Doughnut, Glazed
+Cinnamon Roll
+Eclair, Chocolate
+Pudding, Vanilla (Cup)
+Jello (Gelatin Dessert)
+Sorbet, Lemon
+Frozen Yogurt, Vanilla
+Pakistani Desi Thali (Full)
+English Breakfast (Full, Halal)
+Continental Breakfast
+Sehri Meal (Pre-Dawn)
+Iftar Combo (Light)
+Kids Meal (Nuggets + Fries + Juice)
+BBQ Sauce
+Ranch Dressing
+Thousand Island Dressing
+Hummus (Plain)
+Tzatziki Sauce
+Pesto Sauce
+Espresso, Single Shot
+Latte (Whole Milk)
+Cappuccino (Whole Milk)
+Hot Chocolate (With Milk)
+Iced Tea, Sweetened
+Lemonade, Homemade
+Coconut Water, Pure
+Sports Drink (Electrolyte)
+Whole Milk Shake, Chocolate
+Apple Cider, Fresh
+Chargha (Whole Fried Chicken)
+Dahi Gosht
+Nihari Gosht (Beef Shank)
+Mutton Achari
+Chicken Tikka Masala
+Afghani Chicken Karahi
+Lamb Biryani (Sindhi Style)
+Chicken Biryani (KPK Style)
+Shami Kebab Roll
+Kunna Gosht (Clay Pot)
+Chanay Ki Daal Fry
+Bhuna Gosht (Dry Mutton)
+Kata Kat (Lahori)
+Murgh Cholay
+Rajma Chawal
+Chole Bhature
+Idli (x3)
+Dosa (Plain Crispy)
+Sambar (South Indian Dal)
+Pani Puri (Golgappa)
+Vada Pav
+Pav Bhaji
+Bhel Puri
+Dal Tadka (Restaurant Style)
+Chicken Tikka (Restaurant)
+Palak Paneer
+Lamb Shawarma (Wrap)
+Mezze Platter (Mixed)
+Mansaf (Jordan Rice Dish)
+Tabbouleh (Lebanese)
+Mujaddara
+Maqluba (Chicken)
+Lentil Kibbeh (Vegan)
+Muhammara (Roasted Pepper Dip)
+Beef Bulgogi
+Ramen (Chicken, Halal)
+Dim Sum (Pork-Free, Mixed)
+General Tso's Chicken (Halal)
+Mapo Tofu (Halal)
+Laksa (Coconut Noodle Soup)
+Satay Chicken (with Peanut Sauce)
+Pho Bo (Beef Noodle Soup, Halal)
+Banh Mi (Chicken, Halal)
+Som Tum (Green Papaya Salad)
+Beef Stew
+Chicken Stew
+Meatloaf (Beef)
+Quiche Lorraine (Halal)
+Beef Wellington (Mini)
+Spaghetti Bolognese
+Fettuccine Alfredo
+Penne Arrabbiata
+Lamb Chops (Grilled)
+Roast Chicken (Whole)
+Duck Confit
+Acai Bowl
+Kale Salad (with Lemon Dressing)
+Lentil Salad
+Caprese Salad
+Egg Salad
+Tuna Salad
+Chicken Salad
+Nicoise Salad (Halal)
+Oatmeal, Instant (Plain, Prepared)
+Barley, Cooked (Pearl)
+Buckwheat, Cooked
+Millet, Cooked (Bajra)
+Sorghum, Cooked (Jowar)
+Breadcrumbs, Dry
+Coconut Milk (Canned, Full Fat)
+Soy Milk, Unsweetened
+Almond Milk, Unsweetened
+Oat Milk, Unsweetened
+Tahini (Sesame Paste)
+Marmite (Yeast Extract)
+Protein Powder (Whey, Vanilla)
+Creatine Monohydrate
+BCAA Powder
+Peshwari Chapli Kebab
+Kadhi Pakora
+Dhaba Dal (Mixed)
+Malai Chicken Tikka
+Lahori Fish Fry
+Chicken Qeema Matar
+Beef Nihari Naan (Set)
+Aloo Gosht (Classic)
+Chicken Saag
+Daal Mash (White Lentil)
+Bihari Kebab (Marinated Beef)
+Kaleji Masala (Liver Curry)
+Chicken Masala (Dry)
+Balochi Lamb Pulao
+Tawa Roti (Tandoor, Butter)
+Phulka (Small Thin Roti)
+Siri (Goat Head Curry)
+Sag Makki (Corn Roti+Mustard Greens)
+Kachri Ki Sabzi
+Tosha (Sweet Paratha)
+Grilled Swordfish
+Lobster, Steamed
+Scallops, Seared
+Duck Biryani
+Lamb Rogan Josh
+Chicken Korma (White)
+Aloo Tikki Chaat
+Hara Bhara Kebab
+Keema Samosa
+Behari Boti Roll
+Fish Pakora
+Panner Ki Roti
+Achari Gosht (Pickled Mutton)
+Chicken Daal (Combo)
+Dahi Vada
+Seekh Paratha
+Haleem (Chicken)
+Kachori
+Cholay Pulao
+Corn on the Cob (Boiled)
+Edamame, Shelled
+Hummus, Roasted Red Pepper
+Beet Hummus
+Guacamole (Avocado Dip)
+Cream Cheese
+Sour Cream
+Evaporated Milk (Canned)
+Condensed Milk, Sweetened
+Baking Powder
+Baking Soda
+Vanilla Extract
+Cinnamon Powder
+Black Pepper, Ground
+Cardamom (Elaichi), Ground
+Cloves, Ground
+Fenugreek Seeds (Methi Dana)
+Nigella Seeds (Kalonji)
+Fennel Seeds (Saunf)
+Carom Seeds (Ajwain)
+Asafoetida (Hing)
+Dry Mango Powder (Amchur)
+Pomegranate Molasses (Anardana)
+Kokum (Dried)
+Tapioca Pearls (Sabudana)
+Lotus Root (Kamal Kakdi)
+Water Chestnut (Singhara)
+Dried Apricot (Hunza, Unsulfured)
+Walnut, Kashmiri (Akhrot)
+Dry Fig (Anjeer)
+Dried Mulberry (Toot)
+Sunflower Seeds (Suraj Mukhi Ke Beej)
+Hemp Seeds (Bhang Ke Beej)
+Seaweed (Nori, Dried)
+Spirulina (Dry Powder)
+Nutritional Yeast
+Matcha Powder (Green Tea)
+Elderflower Cordial
+Bubble Tea (Milk, Taro)
+Mango Lassi
+Doogh (Iranian Yogurt Drink)
+Jallab (Rose Water Drink)
+Ayran (Yogurt Drink)
+Karak Chai (Emirati/Gulf Tea)
+Crispy Fried Wings
+Reshmi Handi
+Chicken Shashlik with Rice
+Khoya Kheer
+Mutton Champ Fry
+Dum Ka Qeema
+Bhuna Chana Chicken
+Khagina (Spiced Egg Scramble)
+Aloo Methi (Dry)
+Hyderabadi Baghara Baingan
+Creamy Garlic Prawns
+Beef Lasagna
+Lemon Tart with Meringue
+Stuffed Chicken Breast
+Quick Chicken Karahi
+Meethi Lassi
+Aloo Kay Pakore
+Tarragon Chicken
+Diet Grilled Chicken
+Steamed Vegetable Medley
+Keto Mutton Karahi
+Chicken Broast (Karachi Style)
+Singaporean Rice
+Beef Bihari Boti
+Fish Florentine
+Beef Steak with Mushroom Sauce
+Chicken Malai Boti
+Beef White Karahi
+Shahi Tukda
+Creamy Cold Salad
+Aloo Keema Matar
+Mirch Ka Salan
+Tala Hua Gosht
+Besan Ki Kadhi
+Shepherd's Pie (Beef)
+Chocolate Lava Cake
+Chicken Mushroom Crepes
+Tandoori Naan Pizza
+Daal Chawal Platter
+Chicken Macaroni
+Steamed Fish with Herbs
+Quinoa Chicken Bowl
+Malai Tikka Roll
+Kabab Masala
+Chicken Parmesan
+Beef Carpaccio (Halal)
+Baked Fish Tacos
+Chicken Teriyaki Bowl
+Chicken Handi Lazeez
+Sindhi Fish Curry
+Fusion Chicken Sliders
+High Protein Egg White Omelette
+Nutella Stuffed French Toast
+Smoky BBQ Beef Ribs
+Shahi Haleem
+Balochi Sajji Chicken
+Pan-Seared Salmon with Capers
+Chicken Shashlik Skewers
+Lahori Chargha (Steamed & Fried)
+White Chicken Karahi
+Beef Haleem (Special)
+Creamy Pasta Salad
+Tandoori Chicken Wings
+Fish Tikka
+Chicken Mayo Roll
+Zafrani Kheer
+Chicken Handi Laziz
+Creamy Chicken Soup
+Beef Seekh Kebab Roll
+Desi Ghee Panjiari
+Vegetable Manchurian
+Chicken Cheese Ball
+Mutton Karahi (Dhaba Style)
+Chicken Makhni Handi
+Potato Cheese Balls
+White Mutton Pulao
+Chicken Corn Soup (Thick)
+Reshmi Kebab (Chicken)
+Keema Paratha (Desi)
+Mango Mousse
+Beef Seekh Kebab
+Strawberry Milkshake
+Mutton Kunna (Chinioti)
+Cold Coffee with Ice Cream
+Chicken Tempura
+Tandoori Fish
