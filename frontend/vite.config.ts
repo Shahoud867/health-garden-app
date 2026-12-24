@@ -2,6 +2,8 @@ import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import path from "node:path"
+import { createHash } from "node:crypto"
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
 
 import siteConfiguration from "./.figma/make/site.json"
 
@@ -25,6 +27,7 @@ export default defineConfig(({ mode }) => {
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: "/src/**/*.stories.{ts,tsx,js,jsx}" }),
+      precacheManifest(),
     ],
     resolve: {
       alias: {
@@ -40,6 +43,9 @@ export default defineConfig(({ mode }) => {
     preview: {
       host: "0.0.0.0",
       port: parseInt(process.env.PORT || "8443"),
+      // Serve the same security headers as production, so a CSP that breaks
+      // the app fails here instead of only on the live site.
+      headers: productionHeaders(),
     },
   }
 })
@@ -282,9 +288,9 @@ function figmaErrorOverlayReplay(): Plugin {
       let lastError: object | null = null
 
       const origSend = server.ws.send.bind(server.ws) as (
-        ...args: any[]
+        ...args: unknown[]
       ) => void
-      server.ws.send = (((...args: any[]) => {
+      server.ws.send = (((...args: unknown[]) => {
         const payload = args[0]
         if (payload && typeof payload === "object" && !Array.isArray(payload)) {
           const type = (payload as { type?: string }).type
@@ -407,6 +413,86 @@ function figmaMakeKitPlugin(options: {
           next(err as Error)
         }
       })
+    },
+  }
+}
+
+/** Reads the site-wide block of public/_headers (the deploy source of truth). */
+function productionHeaders(): Record<string, string> {
+  const text = readFileSync(path.resolve(__dirname, "public/_headers"), "utf8")
+  const block = text.split(/\r?\n\s*\r?\n/).find((b) => /^\/\*\s*$/m.test(b)) ?? ""
+  const headers: Record<string, string> = {}
+  for (const line of block.split(/\r?\n/)) {
+    const match = /^\s+([\w-]+):\s*(.+)$/.exec(line)
+    if (match) headers[match[1]!] = match[2]!.trim()
+  }
+  return headers
+}
+
+/**
+ * Writes the offline precache list into dist/sw.js at build time (audit 17):
+ * the app shell, every hashed JS/CSS chunk (so screens never opened online
+ * still open offline), the manifest, icons, all plant images and the default
+ * garden theme. Other themes (about 300 KB each) are cached when first seen,
+ * to spare mobile data. VERSION changes whenever any listed file changes, so
+ * a new deploy replaces the old cache instead of mixing with it.
+ */
+const isFontFile = (f: string) => /\.woff2?$/.test(f)
+/** Fonts precached at install: only the woff2 files for the scripts the app
+ * writes in (English and Urdu). Every browser the app supports reads woff2;
+ * the old .woff copies and other alphabets would only cost data. */
+const isPrecachedFont = (f: string) =>
+  /^assets\/[a-z-]+-(latin|arabic)-\d{3}-(normal|italic)-[\w-]+\.woff2$/.test(f)
+
+function precacheManifest(): Plugin {
+  let outDir = "dist"
+  return {
+    name: "health-garden-precache",
+    apply: "build",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      const files: string[] = []
+      const walk = (dir: string) => {
+        for (const name of readdirSync(dir)) {
+          const full = path.join(dir, name)
+          if (statSync(full).isDirectory()) walk(full)
+          else files.push(path.relative(outDir, full).split(path.sep).join("/"))
+        }
+      }
+      walk(outDir)
+      const wanted = files
+        .filter(
+          (f) =>
+            f === "index.html" ||
+            f === "manifest.webmanifest" ||
+            (f.startsWith("assets/") && !isFontFile(f)) ||
+            isPrecachedFont(f) ||
+            f.startsWith("icons/") ||
+            f.startsWith("plants/") ||
+            f === "themes/main-garden/field.webp",
+        )
+        .sort()
+      const hash = createHash("sha256")
+      for (const f of wanted) hash.update(f).update(readFileSync(path.join(outDir, f)))
+      const version = hash.digest("hex").slice(0, 12)
+      const urls = wanted.map((f) => (f === "index.html" ? "/" : `/${f}`))
+
+      const swPath = path.join(outDir, "sw.js")
+      const sw = readFileSync(swPath, "utf8")
+      const listMark = "const PRECACHE_URLS = [] // filled at build"
+      const versionMark = 'const VERSION = "dev" // filled at build'
+      if (!sw.includes(listMark) || !sw.includes(versionMark)) {
+        throw new Error("sw.js is missing its precache placeholders")
+      }
+      writeFileSync(
+        swPath,
+        sw
+          .replace(listMark, `const PRECACHE_URLS = ${JSON.stringify(urls)}`)
+          .replace(versionMark, `const VERSION = "${version}"`),
+      )
+      this.info?.(`precache: ${urls.length} files, version ${version}`)
     },
   }
 }
