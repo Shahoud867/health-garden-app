@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import type { Session } from "@supabase/supabase-js"
 import type { AppState, PlantState } from "../types"
 import { getProfile } from "../lib/api/profile"
@@ -35,16 +35,17 @@ const EMPTY_STATE_DEFAULTS: Omit<AppState, "lang" | "isLoggedIn" | "onboardingCo
   {
     user: {
       name: "",
-      age: 25,
-      sex: "female",
-      heightCm: 165,
-      weightKg: 65,
+      age: null,
+      sex: null,
+      heightCm: null,
+      weightKg: null,
       activityLevel: "moderate",
       goal: "general_health",
       conditions: [],
-      calorieTarget: 2000,
-      proteinTarget: 100,
+      calorieTarget: null,
+      proteinTarget: null,
       waterTarget: 8,
+      targets: null,
     },
     today: {
       caloriesLogged: 0,
@@ -72,23 +73,23 @@ const EMPTY_STATE_DEFAULTS: Omit<AppState, "lang" | "isLoggedIn" | "onboardingCo
 function profileToUser(profile: UserRow): AppState["user"] {
   return {
     name: profile.full_name ?? "",
-    age: profile.age ?? 25,
-    sex: profile.sex ?? "female",
-    heightCm: profile.height_cm ?? 165,
-    weightKg: profile.weight_kg ?? 65,
+    age: profile.age,
+    sex: profile.sex,
+    heightCm: profile.height_cm,
+    weightKg: profile.weight_kg,
     activityLevel: profile.activity_level ?? "moderate",
     goal: profile.goal ?? "general_health",
     conditions: profile.conditions
       ? profile.conditions.split(",").filter(Boolean)
       : [],
-    calorieTarget: profile.daily_calorie_target ?? 2000,
-    proteinTarget: profile.daily_protein_target_g ?? 100,
-    // Matches the DB's own fallback (migration 0005's hydration-check
-    // trigger: COALESCE(daily_water_target_glasses, 8)) -- a user who never
-    // gets a personalized value computed for them (pre-existing accounts,
-    // or onboarding never setting it) sees the exact same number the
-    // server itself already treats as their target.
+    // Targets come from the database (0024) and are null until it has the
+    // body data it needs: the app shows "not set yet", never a made-up 2000.
+    calorieTarget: profile.daily_calorie_target,
+    proteinTarget: profile.daily_protein_target_g,
+    // The garden itself falls back to 8 glasses (0024 daily_goal_success),
+    // a general guideline rather than body data; the app shows the same.
     waterTarget: profile.daily_water_target_glasses ?? 8,
+    targets: profile.target_explanation ?? null,
   }
 }
 
@@ -132,10 +133,22 @@ export function useAppData(session: Session | null) {
     setHasLoadedOnce(true)
   }, [])
 
+  // Each load gets a number; only the latest may write state. A load that
+  // finishes after sign-out or after switching accounts is dropped, so it can
+  // never put a signed-out user back in or show one person another's data.
+  const loadSeq = useRef(0)
+  const authId = session?.user.id ?? null
+
   const load = useCallback(async () => {
-    if (!session) {
+    const seq = ++loadSeq.current
+    const current = () => seq === loadSeq.current
+
+    if (!authId) {
+      // Sign-out: forget everything the previous user had in memory.
       setStateRaw((prev) => ({
         ...prev,
+        ...EMPTY_STATE_DEFAULTS,
+        isPremium: false,
         isLoggedIn: false,
         onboardingComplete: false,
       }))
@@ -147,12 +160,12 @@ export function useAppData(session: Session | null) {
     setLoading(true)
     setLoadError(null)
     try {
-      const authId = session.user.id
       const profileRow = await withTimeout(
         getProfile(authId),
         LOAD_TIMEOUT_MS,
         "Could not load your profile — please check your connection and try again.",
       )
+      if (!current()) return
       if (!profileRow) {
         // handle_new_auth_user (migration 0005) creates this row synchronously
         // on signup -- absent here means the row genuinely hasn't landed yet
@@ -184,17 +197,11 @@ export function useAppData(session: Session | null) {
         return
       }
 
-      const [
-        calories,
-        workoutMinutes,
-        waterGlasses,
-        weightRows,
-        gardenRows,
-        aiUsage,
-        foodEntries,
-        workoutEntries,
-      ] = await withTimeout(
-        Promise.all([
+      // Each piece loads on its own (A16): one failing query no longer throws
+      // away the other seven. A failed piece keeps what was shown before, and
+      // the user is told some data could not load.
+      const results = await withTimeout(
+        Promise.allSettled([
           getTodayCalories(userId, today),
           getTodayWorkoutMinutes(userId, today),
           getTodayWaterGlasses(userId, today),
@@ -203,12 +210,32 @@ export function useAppData(session: Session | null) {
           getTodayAiChatUsage(userId),
           listFoodLogsForDate(userId, today),
           listWorkoutLogsForDate(userId, today),
-        ]),
+        ] as const),
         LOAD_TIMEOUT_MS,
         "Could not load your data — please check your connection and try again.",
       )
+      if (!current()) return
+      const value = <T,>(r: PromiseSettledResult<T>): T | undefined =>
+        r.status === "fulfilled" ? r.value : undefined
+      const failed = results.filter((r) => r.status === "rejected")
+      if (failed.length > 0) {
+        const first = (failed[0] as PromiseRejectedResult).reason
+        setLoadError(
+          failed.length === results.length
+            ? normalizeError(first).message
+            : "Some of your data could not load, so parts of this screen may be out of date. Try again in a moment.",
+        )
+      }
+      const calories = value(results[0])
+      const workoutMinutes = value(results[1])
+      const waterGlasses = value(results[2])
+      const weightRows = value(results[3])
+      const gardenRows = value(results[4])
+      const aiUsage = value(results[5])
+      const foodEntries = value(results[6])
+      const workoutEntries = value(results[7])
 
-      const garden: PlantState[] = GOAL_TYPE_ORDER.map((goalType) => {
+      const garden: PlantState[] | undefined = gardenRows && GOAL_TYPE_ORDER.map((goalType) => {
         const row = gardenRows.find((g) => g.goal_type === goalType)
         return {
           type: GOAL_TYPE_TO_PLANT[goalType],
@@ -220,8 +247,8 @@ export function useAppData(session: Session | null) {
       })
 
       const latestWeight =
-        weightRows.length > 0 ? weightRows[weightRows.length - 1] : null
-      const todayWeightRow = weightRows.find((w) => w.log_date === today)
+        weightRows && weightRows.length > 0 ? weightRows[weightRows.length - 1] : null
+      const todayWeightRow = weightRows?.find((w) => w.log_date === today)
 
       setStateRaw((prev) => ({
         ...prev,
@@ -231,50 +258,54 @@ export function useAppData(session: Session | null) {
         user: {
           ...profileToUser(profileRow),
           weightKg:
-            latestWeight?.weight_kg ?? profileToUser(profileRow).weightKg,
+            latestWeight?.weight_kg ??
+            (weightRows ? profileToUser(profileRow).weightKg : prev.user.weightKg),
         },
         today: {
-          caloriesLogged: calories,
-          waterGlasses,
-          workoutMinutes,
-          foodEntries: foodEntries.map((f) => ({
-            id: String(f.id),
-            name: f.foods?.dish_name ?? "Food",
-            nameUr: f.foods?.urdu_name ?? "",
-            slot: f.meal_slot ?? "snack",
-            unit: f.foods?.portion_unit ?? "serving",
-            qty: f.quantity,
-            calories: f.calories_snapshot,
-            protein: f.protein_g_snapshot ?? 0,
-          })),
-          workoutEntries: workoutEntries.map((w) => ({
-            id: String(w.id),
-            // exercise_id is null for the curated quick-log catalog
-            // (WorkoutScreen's WORKOUTS list isn't tied to real exercises
-            // rows) -- falls back to a generic label rather than inventing
-            // a name that was never actually recorded.
-            name: w.exercises?.exercise_name ?? "Workout",
-            nameUr: w.exercises?.urdu_name ?? "",
-            category: w.exercises?.category ?? "",
-            duration: w.duration_min,
-            caloriesBurned: w.calories_burned,
-          })),
-          weightLog: todayWeightRow?.weight_kg ?? null,
+          caloriesLogged: calories ?? prev.today.caloriesLogged,
+          waterGlasses: waterGlasses ?? prev.today.waterGlasses,
+          workoutMinutes: workoutMinutes ?? prev.today.workoutMinutes,
+          foodEntries: foodEntries
+            ? foodEntries.map((f) => ({
+                id: String(f.id),
+                name: f.foods?.dish_name ?? "Food",
+                nameUr: f.foods?.urdu_name ?? "",
+                slot: f.meal_slot ?? "snack",
+                unit: f.foods?.portion_unit ?? "serving",
+                qty: f.quantity,
+                calories: f.calories_snapshot,
+                protein: f.protein_g_snapshot ?? 0,
+              }))
+            : prev.today.foodEntries,
+          workoutEntries: workoutEntries
+            ? workoutEntries.map((w) => ({
+                id: String(w.id),
+                // exercise_id is null for the curated quick-log catalog --
+                // a generic label rather than a name never recorded.
+                name: w.exercises?.exercise_name ?? "Workout",
+                nameUr: w.exercises?.urdu_name ?? "",
+                category: w.exercises?.category ?? "",
+                duration: w.duration_min,
+                caloriesBurned: w.calories_burned,
+              }))
+            : prev.today.workoutEntries,
+          weightLog: weightRows ? (todayWeightRow?.weight_kg ?? null) : prev.today.weightLog,
         },
-        garden,
-        weightHistory: weightRows.map((w) => ({
-          date: w.log_date,
-          weight: w.weight_kg,
-        })),
-        aiChat: { ...prev.aiChat, usedToday: aiUsage },
+        garden: garden ?? prev.garden,
+        weightHistory: weightRows
+          ? weightRows.map((w) => ({ date: w.log_date, weight: w.weight_kg }))
+          : prev.weightHistory,
+        aiChat: { ...prev.aiChat, usedToday: aiUsage ?? prev.aiChat.usedToday },
         aiPlan: prev.aiPlan,
       }))
     } catch (err) {
-      setLoadError(normalizeError(err).message)
+      if (current()) setLoadError(normalizeError(err).message)
     } finally {
-      finishLoading()
+      if (current()) finishLoading()
     }
-  }, [session, finishLoading])
+    // authId, not the session object: a token refresh (about hourly) makes a
+    // new session object for the same user and must not reload everything.
+  }, [authId, finishLoading])
 
   useEffect(() => {
     load()

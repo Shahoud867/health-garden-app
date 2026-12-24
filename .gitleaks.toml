@@ -25,7 +25,15 @@ paths = [
   '''package-lock\.json$''',
   '''docs/.*\.md$''',
 ]
+# Matched against the whole line, so each entry stays tied to its context.
+regexTarget = "line"
 regexes = [
   '''replace-with-local-.*''',
   '''test-(anon|service-role)-key''',
+  # Fake JWT ({"sub":"1"}, signature "abc123def456") used to test log redaction.
+  '''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxIn0\.abc123def456''',
+  # Exercise slugs (e.g. walking_3mph) in the Compendium data and its tests.
+  '''"(source|harder|easier)_key": "[a-z0-9_]+"''',
+  '''source_key = '[a-z0-9_]+'"''',
+  '''key === '[a-z0-9_]+' \? \{ id: \d+, met: ''',
 ]

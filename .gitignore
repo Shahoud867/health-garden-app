@@ -56,3 +56,11 @@ npm-debug.log*
 
 # Vendored Claude Code skills — installed tooling, not project source.
 .claude/skills/
+
+# Food-data pipeline: raw downloads are fetched, never committed (see data/SOURCES.md).
+data/.sources/
+__pycache__/
+*.pyc
+
+# The food data build's outputs are reviewed and committed (data/SOURCES.md).
+!data/out/

@@ -13,7 +13,7 @@ export default function PricingScreen({ navigate, lang }: NavProps) {
       <div className="mx-auto max-w-[460px]">
         <button
           onClick={() => navigate("landing")}
-          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
         >
           <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
         </button>
@@ -35,10 +35,10 @@ export default function PricingScreen({ navigate, lang }: NavProps) {
         <div className="mt-7 grid gap-4">
           <Panel className="p-5">
             <SectionLabel>{t("freePlan", lang)}</SectionLabel>
-            <div className="text-[24px] font-black text-[#6c9e36]">
+            <div className="text-[24px] font-black text-hg-green">
               {lang === "ur" ? "ہمیشہ مفت" : "Free forever"}
             </div>
-            <ul className="mt-4 space-y-2 text-[14px] leading-7 text-[#5f523f]">
+            <ul className="mt-4 space-y-2 text-[14px] leading-7 text-hg-ink-soft">
               {[
                 lang === "ur"
                   ? "کھانا، پانی اور ورزش لاگ"
@@ -51,7 +51,7 @@ export default function PricingScreen({ navigate, lang }: NavProps) {
                 lang === "ur" ? "آف لائن پہلے" : "Offline-first",
               ].map((item) => (
                 <li key={item} className="flex gap-2">
-                  <span className="mt-0.5 text-[#6c9e36]">✓</span>
+                  <span className="mt-0.5 text-hg-green">✓</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -59,29 +59,29 @@ export default function PricingScreen({ navigate, lang }: NavProps) {
             <button
               type="button"
               onClick={() => navigate("signup")}
-              className="mt-5 w-full rounded-full bg-[#6c9e36] px-5 py-3.5 font-extrabold text-white"
+              className="mt-5 w-full rounded-full bg-hg-green px-5 py-3.5 font-extrabold text-white"
             >
               {t("signUpCta", lang)}
             </button>
           </Panel>
 
-          <Panel className="p-5 bg-[#2d2418] border-[#463522]">
+          <Panel className="p-5 bg-hg-ink border-hg-ink">
             <SectionLabel>{t("premiumPlan", lang)}</SectionLabel>
-            <div className="text-[24px] font-black text-[#f0b93e]">
+            <div className="text-[24px] font-black text-hg-gold">
               PKR 299{" "}
-              <span className="text-[14px] font-bold text-[#c6b097]">
+              <span className="text-[14px] font-bold text-hg-quiet">
                 {t("perMonth", lang)}
               </span>
             </div>
-            <ul className="mt-4 space-y-2 text-[14px] leading-7 text-[#f7ebda]">
+            <ul className="mt-4 space-y-2 text-[14px] leading-7 text-hg-linen">
               {[
                 lang === "ur" ? "مفت کے تمام فیچرز" : "Everything in Free",
-                lang === "ur" ? "روزانہ اے آئی چیٹ" : "Daily AI chat",
+                lang === "ur" ? "روزانہ کوچ سے بات چیت" : "Daily coach chat",
                 lang === "ur" ? "ہفتہ وار منصوبہ" : "Weekly plan",
                 lang === "ur" ? "گہری بصیرتیں" : "Deeper insights",
               ].map((item) => (
                 <li key={item} className="flex gap-2">
-                  <span className="mt-0.5 text-[#f0b93e]">✦</span>
+                  <span className="mt-0.5 text-hg-gold">✦</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -89,7 +89,7 @@ export default function PricingScreen({ navigate, lang }: NavProps) {
             <button
               type="button"
               onClick={() => navigate("signup")}
-              className="mt-5 w-full rounded-full bg-[#f0b93e] px-5 py-3.5 font-extrabold text-[#2c2418]"
+              className="mt-5 w-full rounded-full bg-hg-gold px-5 py-3.5 font-extrabold text-hg-ink"
             >
               {lang === "ur" ? "پریمیم شروع کریں" : "Start Premium"}
             </button>
@@ -98,7 +98,7 @@ export default function PricingScreen({ navigate, lang }: NavProps) {
 
         <Panel className="mt-5 p-5">
           <SectionLabel>{lang === "ur" ? "ادائیگی" : "Payment"}</SectionLabel>
-          <p className="text-[14px] leading-7 text-[#5f523f]">
+          <p className="text-[14px] leading-7 text-hg-ink-soft">
             {lang === "ur"
               ? "ادائیگی دستی ٹرانسفر کے ذریعے ہے۔ کوئی خودکار چارج نہیں۔"
               : "Payment is via manual transfer. No automatic charges."}

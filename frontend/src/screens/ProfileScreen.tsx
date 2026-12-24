@@ -1,8 +1,22 @@
-import { useState } from "react"
+import { hg } from "../design/tokens"
+import { useEffect, useState } from "react"
 import type { NavProps, AppState } from "../types"
 import { t } from "../types"
 import { updateProfile } from "../lib/api/profile"
-import { exportAccountData, deleteAccount } from "../lib/api/account"
+import {
+  exportAccountData,
+  deleteAccount,
+  hasPassword,
+  rememberPendingAction,
+  takePendingAction,
+} from "../lib/api/account"
+import { signInWithGoogle, signOutEverywhere } from "../lib/api/auth"
+import { disablePushNotifications } from "../lib/push"
+import { hasAiConsent, setAiConsent } from "../lib/api/ai"
+import { clearAiConsentDecline } from "../components/AiConsentGate"
+import { useAuth } from "../hooks/useAuth"
+import TwoStepLoginPanel from "../components/TwoStepLoginPanel"
+import ReminderSettings from "../components/ReminderSettings"
 import { useToast } from "../hooks/useToast"
 import PlantSVG from "../components/PlantSVG"
 import { Spinner } from "../components/Loading"
@@ -18,6 +32,10 @@ interface Props extends NavProps {
   setState: (p: Partial<AppState>) => void
   onLogout: () => void
   authId: string
+  /** users.id, for this device's push subscription. */
+  userId: string
+  /** Reloads app data, so recomputed targets show after a change. */
+  refetch?: () => Promise<void> | void
 }
 
 export default function ProfileScreen({
@@ -29,19 +47,53 @@ export default function ProfileScreen({
   setState,
   onLogout,
   authId,
+  userId,
+  refetch,
 }: Props) {
   const { showToast } = useToast()
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [form, setForm] = useState({
     name: state.user.name,
-    heightCm: String(state.user.heightCm),
-    weightKg: String(state.user.weightKg),
+    heightCm: state.user.heightCm != null ? String(state.user.heightCm) : "",
+    weightKg: state.user.weightKg != null ? String(state.user.weightKg) : "",
   })
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  // One password dialog guards both export and delete: the server refuses
+  // either unless the user signed in with their password minutes ago.
+  const [confirmAction, setConfirmAction] = useState<"export" | "delete" | null>(null)
+  const { session } = useAuth()
+  const needsPassword = hasPassword(session?.user)
+  // Google-only accounts confirm by signing in with Google again; when they
+  // come back here the waiting action reopens, ready to continue.
+  const [googleConfirmed, setGoogleConfirmed] = useState(false)
+  const [aiConsent, setAiConsentState] = useState(false)
+  useEffect(() => {
+    hasAiConsent().then(setAiConsentState).catch(() => {})
+  }, [])
+  const withdrawAiConsent = async () => {
+    try {
+      await setAiConsent(false)
+      setAiConsentState(false)
+      showToast(
+        lang === "ur"
+          ? "اے آئی مددگار کی اجازت واپس لے لی گئی"
+          : "The AI helper will no longer receive your information.",
+        "success",
+      )
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Could not save your choice.", "error")
+    }
+  }
+  useEffect(() => {
+    const pending = takePendingAction()
+    if (pending) {
+      setConfirmAction(pending)
+      setGoogleConfirmed(true)
+    }
+  }, [])
   const [deleting, setDeleting] = useState(false)
+  const [confirmPassword, setConfirmPassword] = useState("")
   const [exporting, setExporting] = useState(false)
-  const [notifEnabled, setNotifEnabled] = useState(false)
 
   const save = async () => {
     setSaving(true)
@@ -54,6 +106,8 @@ export default function ProfileScreen({
         weight_kg: weightKg,
       })
       setState({ user: { ...state.user, name: form.name, heightCm, weightKg } })
+      // Height and weight change the targets, which the database recomputes.
+      await refetch?.()
       setEditing(false)
     } catch (err) {
       showToast(
@@ -65,10 +119,30 @@ export default function ProfileScreen({
     }
   }
 
+  const closeConfirm = () => {
+    setConfirmAction(null)
+    setConfirmPassword("")
+    setGoogleConfirmed(false)
+  }
+  const confirmReady = needsPassword ? confirmPassword !== "" : googleConfirmed
+  const confirmCredential = needsPassword ? confirmPassword : null
+
+  const confirmWithGoogle = async () => {
+    if (!confirmAction) return
+    rememberPendingAction(confirmAction)
+    try {
+      await signInWithGoogle("/profile") // leaves the page on success
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Could not reach Google.", "error")
+    }
+  }
+
   const handleExport = async () => {
+    if (!confirmReady) return
     setExporting(true)
     try {
-      const result = await exportAccountData()
+      const result = await exportAccountData(confirmCredential)
+      closeConfirm()
       const blob = new Blob([JSON.stringify(result, null, 2)], {
         type: "application/json",
       })
@@ -95,9 +169,10 @@ export default function ProfileScreen({
   }
 
   const handleDelete = async () => {
+    if (!confirmReady) return
     setDeleting(true)
     try {
-      await deleteAccount()
+      await deleteAccount(confirmCredential)
       onLogout()
     } catch (err) {
       showToast(
@@ -111,9 +186,9 @@ export default function ProfileScreen({
   const fieldStyle = {
     width: "100%",
     borderRadius: 16,
-    border: "1.5px solid #e6d5ba",
-    background: "#fffaf1",
-    color: "#2c2418",
+    border: "1.5px solid var(--color-hg-line)",
+    background: hg.paper,
+    color: hg.ink,
     fontSize: 14,
     fontFamily: "'Nunito', sans-serif",
     outline: "none",
@@ -132,10 +207,14 @@ export default function ProfileScreen({
     <button
       type="button"
       onClick={onPress}
-      className="flex w-full items-center justify-between py-3.5 text-left"
+      className="flex min-h-12 w-full items-center justify-between py-3.5 text-start"
     >
-      <span className="text-sm font-semibold text-[#2c2418]">{label}</span>
-      <span className="text-sm text-[#6e5d4a]">{value || "›"}</span>
+      <span className="text-sm font-semibold text-hg-ink">{label}</span>
+      {/* bdi keeps "160 cm" in reading order inside Urdu; the arrow points
+          the way the page reads. */}
+      <span className="text-sm text-hg-quiet">
+        {value ? <bdi>{value}</bdi> : lang === "ur" ? "‹" : "›"}
+      </span>
     </button>
   )
 
@@ -157,7 +236,7 @@ export default function ProfileScreen({
       <div className="mx-auto max-w-[460px]">
         <button
           onClick={() => navigate("home")}
-          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
         >
           <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
         </button>
@@ -173,15 +252,15 @@ export default function ProfileScreen({
         />
 
         <div className="mt-6 flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#fff1da]">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-hg-sand">
             <PlantSVG plant="succulent" stage={2} size={42} />
           </div>
           <div>
-            <div className="font-heading text-[22px] font-semibold text-[#241f15]">
+            <div className="font-heading text-[22px] font-semibold text-hg-ink">
               {state.user.name || (lang === "ur" ? "صارف" : "User")}
             </div>
             {isPremium && (
-              <span className="mt-1 inline-flex rounded-full bg-[#f0b93e] px-3 py-1 text-xs font-extrabold text-[#2c2418]">
+              <span className="mt-1 inline-flex rounded-full bg-hg-gold px-3 py-1 text-sm font-extrabold text-hg-ink">
                 ✦ {t("premium", lang)}
               </span>
             )}
@@ -212,7 +291,7 @@ export default function ProfileScreen({
                   <div key={f.key}>
                     <label
                       htmlFor={`profile-${f.key}`}
-                      className="mb-1.5 block text-xs font-bold uppercase tracking-[0.16em] text-[#8b6f46]"
+                      className="mb-1.5 block text-sm font-bold uppercase tracking-[0.16em] text-hg-quiet"
                     >
                       {f.label}
                     </label>
@@ -231,14 +310,14 @@ export default function ProfileScreen({
                   <button
                     onClick={save}
                     disabled={saving}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#6c9e36] px-4 py-3 font-extrabold text-white disabled:opacity-70"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-hg-green px-4 py-3 font-extrabold text-white disabled:opacity-70"
                   >
-                    {saving && <Spinner size={14} color="#fff" />}
+                    {saving && <Spinner size={14} color={hg.white} />}
                     {t("save", lang)}
                   </button>
                   <button
                     onClick={() => setEditing(false)}
-                    className="flex-1 rounded-full border border-[#e6d5ba] bg-[#fff8ee] px-4 py-3 font-extrabold text-[#2c2418]"
+                    className="flex-1 rounded-full border border-hg-line bg-hg-cream px-4 py-3 font-extrabold text-hg-ink"
                   >
                     {t("cancel", lang)}
                   </button>
@@ -252,19 +331,23 @@ export default function ProfileScreen({
                 />
                 <Row
                   label={lang === "ur" ? "عمر" : "Age"}
-                  value={`${state.user.age}`}
+                  value={state.user.age != null ? `${state.user.age}` : "—"}
                 />
                 <Row
                   label={lang === "ur" ? "قد" : "Height"}
-                  value={`${state.user.heightCm} cm`}
+                  value={state.user.heightCm != null ? `${state.user.heightCm} cm` : "—"}
                 />
                 <Row
                   label={lang === "ur" ? "وزن" : "Weight"}
-                  value={`${state.user.weightKg} kg`}
+                  value={state.user.weightKg != null ? `${state.user.weightKg} kg` : "—"}
                 />
                 <Row
                   label={lang === "ur" ? "ترمیم" : "Edit profile"}
                   onPress={() => setEditing(true)}
+                />
+                <Row
+                  label={lang === "ur" ? "آپ کے بارے میں جو ہم جانتے ہیں" : "What I know about you"}
+                  onPress={() => navigate("about-me")}
                 />
               </>
             )}
@@ -278,9 +361,9 @@ export default function ProfileScreen({
                   onClick={() => setLang(l)}
                   className="rounded-[18px] border px-4 py-3 font-extrabold transition-all"
                   style={{
-                    background: lang === l ? "#6c9e36" : "#fffaf1",
-                    borderColor: lang === l ? "#6c9e36" : "#e6d5ba",
-                    color: lang === l ? "#fff" : "#2c2418",
+                    background: lang === l ? hg.green : hg.paper,
+                    borderColor: lang === l ? hg.green : hg.line,
+                    color: lang === l ? hg.white : hg.ink,
                   }}
                 >
                   {l === "en" ? "English" : "اردو"}
@@ -290,26 +373,7 @@ export default function ProfileScreen({
           </Section>
 
           <Section title={t("notifPref", lang)}>
-            <div className="flex items-center justify-between py-2">
-              <span className="text-sm font-semibold text-[#2c2418]">
-                {lang === "ur" ? "روزانہ یاددہانی" : "Daily reminders"}
-              </span>
-              <button
-                onClick={() => setNotifEnabled(!notifEnabled)}
-                role="switch"
-                aria-checked={notifEnabled}
-                aria-label={
-                  lang === "ur" ? "روزانہ یاددہانی" : "Daily reminders"
-                }
-                className="relative h-7 w-14 rounded-full transition-colors"
-                style={{ background: notifEnabled ? "#6c9e36" : "#e6d5ba" }}
-              >
-                <span
-                  className="absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-all"
-                  style={{ left: notifEnabled ? "calc(100% - 22px)" : 4 }}
-                />
-              </button>
-            </div>
+            <ReminderSettings lang={lang} userId={userId} />
           </Section>
 
           <Section title={t("billing", lang)}>
@@ -348,28 +412,55 @@ export default function ProfileScreen({
           >
             <button
               type="button"
-              onClick={handleExport}
+              onClick={() => setConfirmAction("export")}
               disabled={exporting}
               className="flex w-full items-center justify-between py-3.5 text-left disabled:opacity-60"
             >
-              <span className="text-sm font-semibold text-[#2c2418]">
+              <span className="text-sm font-semibold text-hg-ink">
                 {t("exportData", lang)}
               </span>
               {exporting ? (
                 <Spinner size={14} />
               ) : (
-                <span className="text-sm text-[#6e5d4a]">›</span>
+                <span className="text-sm text-hg-quiet">{lang === "ur" ? "‹" : "›"}</span>
               )}
             </button>
             <Row
               label={t("privacy", lang)}
               onPress={() => navigate("privacy")}
             />
+            <TwoStepLoginPanel lang={lang} />
+            {aiConsent ? (
+              <button
+                type="button"
+                onClick={withdrawAiConsent}
+                className="min-h-12 w-full py-3.5 text-start text-sm font-semibold text-hg-ink"
+              >
+                {lang === "ur"
+                  ? "اے آئی مددگار کو معلومات بھیجنا بند کریں"
+                  : "Stop sharing my information with the AI helper"}
+              </button>
+            ) : (
+              isPremium && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearAiConsentDecline(userId)
+                    navigate("ai-coach")
+                  }}
+                  className="min-h-12 w-full py-3.5 text-start text-sm font-semibold text-hg-ink"
+                >
+                  {lang === "ur"
+                    ? "اے آئی مددگار کی اجازت پر دوبارہ غور کریں"
+                    : "Review the AI helper permission"}
+                </button>
+              )
+            )}
             <button
-              onClick={() => setShowDeleteConfirm(true)}
+              onClick={() => setConfirmAction("delete")}
               className="w-full py-3.5 text-left"
             >
-              <span className="text-sm font-semibold text-[#d96d20]">
+              <span className="text-sm font-semibold text-hg-clay">
                 {t("deleteAccount", lang)}
               </span>
             </button>
@@ -382,40 +473,99 @@ export default function ProfileScreen({
 
           <button
             onClick={onLogout}
-            className="mb-4 w-full rounded-full border border-[#c95f1d] bg-[#d96d20] px-5 py-3.5 font-extrabold text-white shadow-[0_12px_26px_rgba(217,109,32,0.2)]"
+            className="mb-4 w-full rounded-full border border-hg-clay bg-hg-clay px-5 py-3.5 font-extrabold text-white shadow-[0_12px_26px_rgba(217,109,32,0.2)]"
           >
             {t("logOut", lang)}
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                // While the session still works: drop this device's push subscription.
+                await disablePushNotifications().catch(() => {})
+                await signOutEverywhere()
+                onLogout()
+              } catch (err) {
+                showToast(
+                  err instanceof Error ? err.message : "Could not sign out everywhere.",
+                  "error",
+                )
+              }
+            }}
+            className="mb-4 w-full py-2 text-sm font-bold text-hg-quiet underline"
+          >
+            {lang === "ur"
+              ? "تمام فونز اور براؤزرز سے لاگ آؤٹ کریں"
+              : "Log out on all phones and browsers"}
           </button>
         </div>
       </div>
 
-      {showDeleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2c2418]/35 px-5">
+      {confirmAction !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-hg-ink/35 px-5">
           <Panel className="w-full max-w-[420px] p-6">
             <PageTitle
-              eyebrow={lang === "ur" ? "حذف" : "Delete account"}
-              title={t("deleteAccount", lang)}
+              eyebrow={
+                confirmAction === "delete"
+                  ? lang === "ur" ? "حذف" : "Delete account"
+                  : lang === "ur" ? "ڈیٹا" : "Your data"
+              }
+              title={t(confirmAction === "delete" ? "deleteAccount" : "exportData", lang)}
               subtitle={
-                lang === "ur"
-                  ? "آپ کا تمام ڈیٹا، باغیچہ، اور لاگز مستقل طور پر حذف ہو جائیں گے۔"
-                  : "All your data, garden history, and logs will be permanently deleted."
+                confirmAction === "delete"
+                  ? lang === "ur"
+                    ? "آپ کا تمام ڈیٹا، باغیچہ، اور لاگز مستقل طور پر حذف ہو جائیں گے۔"
+                    : "All your data, garden history, and logs will be permanently deleted."
+                  : lang === "ur"
+                    ? "آپ کی صحت کی تمام معلومات ایک فائل میں ڈاؤن لوڈ ہوں گی۔ اسے محفوظ جگہ رکھیں۔"
+                    : "All your health information will download as one file. Keep it somewhere safe."
               }
             />
+            {needsPassword ? (
+              <label className="mt-5 block text-sm font-bold text-hg-ink">
+                {lang === "ur"
+                  ? "تصدیق کے لیے اپنا پاس ورڈ درج کریں"
+                  : "Enter your password to confirm"}
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="mt-2 w-full rounded-2xl border-[1.5px] border-hg-line bg-hg-paper px-4 py-3 text-base"
+                />
+              </label>
+            ) : googleConfirmed ? (
+              <p className="mt-5 text-sm font-bold text-hg-green">
+                {lang === "ur" ? "✓ گوگل سے تصدیق ہو گئی" : "✓ Confirmed with Google"}
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={confirmWithGoogle}
+                className="mt-5 w-full rounded-full border border-hg-line bg-white px-4 py-3 font-extrabold text-hg-ink"
+              >
+                {lang === "ur" ? "گوگل سے تصدیق کریں" : "Confirm with Google"}
+              </button>
+            )}
             <div className="mt-6 flex gap-3">
               <button
-                onClick={() => setShowDeleteConfirm(false)}
-                disabled={deleting}
-                className="flex-1 rounded-full border border-[#e6d5ba] bg-[#fff8ee] px-4 py-3 font-extrabold text-[#2c2418] disabled:opacity-60"
+                onClick={closeConfirm}
+                disabled={deleting || exporting}
+                className="flex-1 rounded-full border border-hg-line bg-hg-cream px-4 py-3 font-extrabold text-hg-ink disabled:opacity-60"
               >
                 {t("cancel", lang)}
               </button>
               <button
-                onClick={handleDelete}
-                disabled={deleting}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#d96d20] px-4 py-3 font-extrabold text-white disabled:opacity-70"
+                onClick={confirmAction === "delete" ? handleDelete : handleExport}
+                disabled={deleting || exporting || !confirmReady}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-3 font-extrabold text-white disabled:opacity-70 ${
+                  confirmAction === "delete" ? "bg-hg-clay" : "bg-hg-green"
+                }`}
               >
-                {deleting && <Spinner size={14} color="#fff" />}
-                {lang === "ur" ? "حذف کریں" : "Delete"}
+                {(deleting || exporting) && <Spinner size={14} color={hg.white} />}
+                {confirmAction === "delete"
+                  ? lang === "ur" ? "حذف کریں" : "Delete"
+                  : lang === "ur" ? "ڈاؤن لوڈ کریں" : "Download"}
               </button>
             </div>
           </Panel>

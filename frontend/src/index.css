@@ -1,19 +1,58 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600;1,9..144,700&family=Nunito:wght@500;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');
+/* Fonts are served from this site (no Google request): OFL-1.1, via Fontsource.
+   Each file only downloads when a page uses its characters (unicode-range). */
+@import '@fontsource/fraunces/600.css';
+@import '@fontsource/fraunces/700.css';
+@import '@fontsource/fraunces/800.css';
+@import '@fontsource/fraunces/600-italic.css';
+@import '@fontsource/fraunces/700-italic.css';
+@import '@fontsource/nunito/500.css';
+@import '@fontsource/nunito/600.css';
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/800.css';
+@import '@fontsource/nunito/900.css';
+@import '@fontsource/noto-nastaliq-urdu/400.css';
+@import '@fontsource/noto-nastaliq-urdu/600.css';
+@import '@fontsource/noto-nastaliq-urdu/700.css';
 @import 'tailwindcss';
+
+/* Generated from src/design/tokens.ts (the one colour file); a unit test
+   keeps them equal. Tailwind classes: bg-hg-green, text-hg-quiet, ... */
+@theme static {
+  --color-hg-ink: #2c2418;
+  --color-hg-ink-soft: #5f523f;
+  --color-hg-quiet: #75634a;
+  --color-hg-danger: #9b2c1c;
+  --color-hg-green: #4f7a24;
+  --color-hg-green-mid: #9fc26d;
+  --color-hg-green-light: #c8d8b0;
+  --color-hg-green-tint: #eef6e1;
+  --color-hg-clay: #b04e10;
+  --color-hg-clay-mid: #efb66c;
+  --color-hg-clay-light: #f6d9b8;
+  --color-hg-clay-tint: #fdeeea;
+  --color-hg-clay-rose: #f0b8a8;
+  --color-hg-water: #2a6f7d;
+  --color-hg-water-mid: #8fd0df;
+  --color-hg-water-light: #cfe5e8;
+  --color-hg-water-tint: #edf7fb;
+  --color-hg-gold: #f0b93e;
+  --color-hg-gold-ink: #8b5a12;
+  --color-hg-gold-light: #f1dca1;
+  --color-hg-olive: #5f6131;
+  --color-hg-cream: #fff8ee;
+  --color-hg-paper: #fffaf1;
+  --color-hg-white: #ffffff;
+  --color-hg-sand: #fff1da;
+  --color-hg-linen: #f3ead7;
+  --color-hg-line: #e6d5ba;
+  --color-hg-line-soft: #eadcc7;
+  --color-hg-line-strong: #d9c7a8;
+}
+
 
 :root {
   color-scheme: light;
   --bg: #f8f1e4;
-  --surface: #fff8ee;
-  --surface-soft: #fffdf7;
-  --ink: #2c2418;
-  --ink-soft: #6f5d49;
-  --border: #e8d8bc;
-  --primary: #d96d20;
-  --primary-soft: #f5b04a;
-  --secondary: #3b8f9f;
-  --success: #6c9e36;
-  --gold: #e3ab25;
   --shadow: rgba(58, 36, 18, 0.08);
 }
 
@@ -28,7 +67,7 @@ body {
   background:
     radial-gradient(circle at top left, rgba(255,255,255,0.72), transparent 24%),
     linear-gradient(180deg, #fbf5e9 0%, #f7eedc 100%);
-  color: var(--ink);
+  color: var(--color-hg-ink);
   font-family: 'Nunito', system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.55;
@@ -58,9 +97,10 @@ h4 {
   /* Nastaliq sits on a steep diagonal baseline with tall ascenders and deep
      descenders, so the tight Latin heading metrics above (line-height 1.04,
      negative tracking) make headings collide with the text beneath them.
-     Give Urdu headings room and drop them a step in size. Scoped to RTL, so
-     the English layout is untouched. */
-  font-size: 0.82em;
+     Give Urdu headings room. Scoped to RTL, so
+     the English layout is untouched. No font-size here: this rule sits
+     outside Tailwind's layers, so a size here overrode every heading's own
+     size class and shrank all Urdu headings to 13px. */
   line-height: 1.9;
   letter-spacing: 0;
   padding-block: 0.12em;
@@ -85,7 +125,7 @@ h4 {
 }
 
 *:focus-visible {
-  outline: 3px solid rgba(217, 109, 32, 0.38);
+  outline: 3px solid var(--color-hg-clay);
   outline-offset: 2px;
   border-radius: 10px;
 }
@@ -162,3 +202,32 @@ button:disabled {
   background-size: 28px 28px, 34px 34px, 42px 42px;
 }
 
+
+/* Urdu: Nastaliq needs tall lines and must never be letter-spaced (it breaks
+   the joins). Body copy is a step larger than English. These rules sit
+   outside Tailwind's layers, so they win over leading-* and tracking-*. */
+[dir='rtl'] * {
+  letter-spacing: 0;
+}
+[dir='rtl'] :is(p, li, label, button, a, input, textarea, span) {
+  line-height: 1.95;
+}
+[dir='rtl'] :is(.text-sm, .text-\[14px\]) {
+  font-size: 15px;
+}
+
+/* The phone's "reduce motion" setting: no entrance slides, pulses or smooth
+   scrolling. State still changes instantly, so nothing is hidden. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createSupabaseMock } from '../helpers/mockSupabase'
+import { createQueryBuilderMock, createSupabaseMock } from '../helpers/mockSupabase'
 
 const mockSupabase = vi.hoisted(() => {
   // Re-declared inline (not imported) -- vi.mock factories below run before
@@ -113,5 +113,67 @@ describe('lib/api/logs', () => {
     await expect(
       addFoodLog('u1', { mealSlot: 'lunch', quantity: 1, caloriesSnapshot: 100 }),
     ).rejects.toMatchObject({ name: 'AppError' })
+  })
+
+  describe('idempotent writes (A5)', () => {
+    const duplicate = {
+      data: null,
+      error: { code: '23505', message: 'duplicate key value violates unique constraint "food_logs_client_uuid_key"' },
+    }
+
+    it('stampLog fixes id and date once and keeps any already set', async () => {
+      const { stampLog } = await import('../../../src/lib/api/logs')
+      const a = stampLog({ quantity: 1 })
+      expect(a.clientUuid).toMatch(/^[0-9a-f-]{36}$/)
+      expect(a.logDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(stampLog(a)).toEqual(a)
+      expect(stampLog({ quantity: 1, logDate: '2026-12-20' }).logDate).toBe('2026-12-20')
+    })
+
+    it('addFoodLog sends the given client_uuid and date, not new ones', async () => {
+      const { addFoodLog } = await import('../../../src/lib/api/logs')
+      mockSupabase.instance!.setTableResult('food_logs', { data: { id: 5 }, error: null })
+      await addFoodLog('u1', {
+        mealSlot: 'lunch', quantity: 1, caloriesSnapshot: 300,
+        clientUuid: 'fixed-uuid', logDate: '2026-12-20',
+      })
+      const builder = mockSupabase.instance!.from.mock.results[0]!.value
+      const row = builder._calls.insert[0][0] as Record<string, unknown>
+      expect(row.client_uuid).toBe('fixed-uuid')
+      expect(row.log_date).toBe('2026-12-20')
+    })
+
+    it('a replay of an entry that was already saved returns that row, no error, no second row', async () => {
+      const { addFoodLog } = await import('../../../src/lib/api/logs')
+      const saved = { id: 9, client_uuid: 'fixed-uuid' }
+      mockSupabase.instance!.from
+        .mockImplementationOnce(() => createQueryBuilderMock(duplicate))
+        .mockImplementationOnce(() => createQueryBuilderMock({ data: saved, error: null }))
+      const row = await addFoodLog('u1', {
+        mealSlot: 'lunch', quantity: 1, caloriesSnapshot: 300, clientUuid: 'fixed-uuid',
+      })
+      expect(row).toEqual(saved)
+      const lookup = mockSupabase.instance!.from.mock.results[1]!.value
+      expect(lookup._calls.eq).toContainEqual(['client_uuid', 'fixed-uuid'])
+      expect(lookup._calls.insert).toBeUndefined()
+    })
+
+    it('a duplicate water glass replay is treated as saved', async () => {
+      const { addWaterGlass } = await import('../../../src/lib/api/logs')
+      mockSupabase.instance!.setTableResult('water_logs', {
+        data: null,
+        error: { code: '23505', message: 'duplicate key value violates unique constraint "water_logs_client_uuid_key"' },
+      })
+      await expect(addWaterGlass('u1', '2026-12-20', 'w-1')).resolves.toBeUndefined()
+    })
+
+    it('any other unique violation is still an error', async () => {
+      const { addWaterGlass } = await import('../../../src/lib/api/logs')
+      mockSupabase.instance!.setTableResult('water_logs', {
+        data: null,
+        error: { code: '23505', message: 'duplicate key value violates unique constraint "something_else"' },
+      })
+      await expect(addWaterGlass('u1', '2026-12-20', 'w-2')).rejects.toThrow()
+    })
   })
 })

@@ -2,20 +2,16 @@
  * Interim manual payment verification — approval side (Blueprint §6.2,
  * §12.6, ADR-008; admin-auth mechanism recorded in ADR-0025).
  *
- * "Admin JWT (Retool)" in §6.2's endpoint table has no roles table to check
- * against (§7.3 deliberately keeps authorization to just `is_premium`) --
- * the founder signs in as a real Supabase Auth user, and this handler checks
- * their email against an allowlist before permitting the action. This is why
- * `payment_intents.reviewed_by` references `users(id)`: the reviewer is a
- * real, resolvable user, not a bare shared secret.
+ * The founder signs in as a real Supabase Auth user. They may review only
+ * when their email is on the ADMIN_EMAILS allowlist, that email is
+ * confirmed, and the session passed a second factor (aal2).
  *
- * Every write here goes through the service-role client deliberately --
- * payment_intents/subscriptions/audit_log all deny direct writes to the
- * authenticated role (ADR-0024), and an admin reviewing *another* user's
- * intent has no RLS-granted access to that row via their own session either
- * way. This is exactly the "administrative action already gated by a
- * separate authorization check" case the kernel's service-role doc
- * anticipates (`_shared/auth/context.ts`).
+ * The review itself is one database call, `review_payment_intent`
+ * (migration 0016): it locks the intent, refuses an already-reviewed or
+ * self-owned intent, checks the stored amount against the current price,
+ * and writes the status, the subscription and the audit rows in a single
+ * transaction. Two reviewers clicking at once cannot both activate, and a
+ * failed insert cannot leave an "approved" intent without a subscription.
  */
 
 import { defineEndpoint } from '../_shared/http/endpoint.ts';
@@ -23,8 +19,6 @@ import { z } from '../_shared/deps.ts';
 import { Errors } from '../_shared/http/errors.ts';
 import { createServiceRoleClient } from '../_shared/auth/context.ts';
 import { createPostHogClient, type PostHogClient } from '../_shared/observability/posthog.ts';
-
-const SUBSCRIPTION_PERIOD_DAYS = 30;
 
 const bodySchema = z.object({
   intentId: z.number().int().positive(),
@@ -35,26 +29,12 @@ export interface ApproveIntentResponse {
   readonly status: 'approved' | 'rejected';
 }
 
-interface IntentRow {
-  readonly id: number;
-  readonly user_id: string;
-  readonly amount_pkr: number;
-  readonly status: string;
-}
-
+/** Generic `fn: string` signature (deno check depth limit, as elsewhere). */
 export interface ApproveIntentClient {
-  from(table: string): {
-    select(columns: string): {
-      eq(column: string, value: unknown): PromiseLike<{
-        data: readonly Record<string, unknown>[] | null;
-        error: { message: string } | null;
-      }>;
-    };
-    update(row: Record<string, unknown>): {
-      eq(column: string, value: unknown): PromiseLike<{ error: { message: string } | null }>;
-    };
-    insert(row: Record<string, unknown>): PromiseLike<{ error: { message: string } | null }>;
-  };
+  rpc(
+    fn: string,
+    args: Record<string, unknown>,
+  ): PromiseLike<{ data: unknown; error: { message: string } | null }>;
 }
 
 /** Checks the caller's email against ADMIN_EMAILS (comma-separated, case-insensitive). */
@@ -70,6 +50,23 @@ export function isAdminEmail(
   return allowlist.includes(email.trim().toLowerCase());
 }
 
+/** Why a caller may not review payments, or null when they may. */
+export function adminRefusal(
+  user: { email?: string | null; email_confirmed_at?: string | null },
+  aal: 'aal1' | 'aal2',
+  adminEmailsEnv: string | undefined,
+): 'not_admin' | 'email_unconfirmed' | 'mfa_required' | null {
+  if (!isAdminEmail(user.email, adminEmailsEnv)) return 'not_admin';
+  if (!user.email_confirmed_at) return 'email_unconfirmed';
+  if (aal !== 'aal2') return 'mfa_required';
+  return null;
+}
+
+interface ReviewOutcome {
+  readonly outcome?: string;
+  readonly user_id?: string;
+}
+
 export async function approvePaymentIntent(deps: {
   readonly serviceDb: ApproveIntentClient;
   readonly reviewerUserId: string;
@@ -79,71 +76,40 @@ export async function approvePaymentIntent(deps: {
 }): Promise<ApproveIntentResponse> {
   const { serviceDb, reviewerUserId, intentId, decision, analytics } = deps;
 
-  const { data: intentRows, error: intentError } = await serviceDb
-    .from('payment_intents')
-    .select('id, user_id, amount_pkr, status')
-    .eq('id', intentId);
-  const intent = (intentRows?.[0] as unknown as IntentRow | undefined) ?? null;
-  if (intentError !== null || intent === null) {
-    throw Errors.notFound({ userMessage: 'That payment submission could not be found.' });
-  }
-  if (intent.status !== 'pending_review') {
-    throw Errors.invalidPayload({
-      userMessage: 'This submission has already been reviewed.',
-      details: { currentStatus: intent.status },
-    });
-  }
-
-  const { error: updateError } = await serviceDb
-    .from('payment_intents')
-    .update({
-      status: decision,
-      reviewed_by: reviewerUserId,
-      reviewed_at: new Date().toISOString(),
-    })
-    .eq('id', intentId);
-  if (updateError !== null) {
-    throw Errors.internal({ details: { step: 'update_intent', message: updateError.message } });
-  }
-
-  if (decision === 'approved') {
-    const periodStart = new Date();
-    const periodEnd = new Date(
-      periodStart.getTime() + SUBSCRIPTION_PERIOD_DAYS * 24 * 60 * 60 * 1000,
-    );
-
-    const { error: subscriptionError } = await serviceDb.from('subscriptions').insert({
-      user_id: intent.user_id,
-      provider: 'manual_interim',
-      status: 'active',
-      amount_pkr: intent.amount_pkr,
-      current_period_start: periodStart.toISOString().slice(0, 10),
-      current_period_end: periodEnd.toISOString().slice(0, 10),
-    });
-    if (subscriptionError !== null) {
-      throw Errors.internal({
-        details: { step: 'insert_subscription', message: subscriptionError.message },
-      });
-    }
-
-    // Fire-and-forget, after the write that actually matters has already
-    // succeeded -- an analytics call must never be why a real approval
-    // fails (same reasoning as the kernel's Sentry wiring).
-    analytics.capture('subscription_activated', intent.user_id, {
-      amount_pkr: intent.amount_pkr,
-    });
-  }
-
-  const { error: auditError } = await serviceDb.from('audit_log').insert({
-    user_id: intent.user_id,
-    event_type: decision === 'approved' ? 'payment_intent_approved' : 'payment_intent_rejected',
-    event_payload: { intent_id: intentId, reviewed_by: reviewerUserId },
+  const { data, error } = await serviceDb.rpc('review_payment_intent', {
+    p_intent_id: intentId,
+    p_reviewer: reviewerUserId,
+    p_decision: decision === 'approved' ? 'approve' : 'reject',
   });
-  if (auditError !== null) {
-    throw Errors.internal({ details: { step: 'write_audit_log', message: auditError.message } });
+  if (error !== null) {
+    throw Errors.internal({ details: { step: 'review_payment_intent', message: error.message } });
   }
+  const result = (data ?? {}) as ReviewOutcome;
 
-  return { status: decision };
+  switch (result.outcome) {
+    case 'approved':
+      // After the commit; analytics must never be why an approval fails.
+      if (result.user_id) analytics.capture('subscription_activated', result.user_id, {});
+      return { status: 'approved' };
+    case 'rejected':
+      return { status: 'rejected' };
+    case 'already_approved':
+      if (decision === 'approved') return { status: 'approved' };
+      throw Errors.invalidPayload({ userMessage: 'This submission was already approved.' });
+    case 'already_rejected':
+      if (decision === 'rejected') return { status: 'rejected' };
+      throw Errors.invalidPayload({ userMessage: 'This submission was already rejected.' });
+    case 'not_found':
+      throw Errors.notFound({ userMessage: 'That payment submission could not be found.' });
+    case 'amount_mismatch':
+      throw Errors.invalidPayload({
+        userMessage: 'The submitted amount does not match the current price. Reject it instead.',
+      });
+    case 'self_review':
+      throw Errors.forbidden({ userMessage: 'You cannot review your own payment.' });
+    default:
+      throw Errors.internal({ details: { step: 'unexpected_outcome', outcome: result.outcome } });
+  }
 }
 
 export const handlePaymentsApproveIntent = defineEndpoint<
@@ -155,8 +121,14 @@ export const handlePaymentsApproveIntent = defineEndpoint<
   auth: 'required',
   bodySchema,
   handler: async (ctx) => {
-    if (!isAdminEmail(ctx.auth!.user.email, Deno.env.get('ADMIN_EMAILS'))) {
-      throw Errors.forbidden();
+    const refusal = adminRefusal(ctx.auth!.user, ctx.auth!.aal, Deno.env.get('ADMIN_EMAILS'));
+    if (refusal !== null) {
+      throw Errors.forbidden({
+        userMessage: refusal === 'mfa_required'
+          ? 'Sign in with your second factor to review payments.'
+          : undefined,
+        details: { reason: refusal },
+      });
     }
 
     const serviceDb = createServiceRoleClient(ctx.config);

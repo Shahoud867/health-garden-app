@@ -28,7 +28,7 @@ describe('pg_cron/pg_net background jobs (§4.6)', () => {
     }[];
 
     expect(snapshot).toEqual([
-      { jobname: 'engagement-nudge', schedule: '0 13 * * *' },
+      { jobname: 'engagement-nudge', schedule: '*/15 * * * *' },
       { jobname: 'gemini-quota-watchdog', schedule: '*/30 * * * *' },
       { jobname: 'payment-reconciliation', schedule: '0 4 * * *' },
     ]);
@@ -66,7 +66,7 @@ describe('invoke_edge_function privilege lockdown (ADR-0024)', () => {
   });
 });
 
-describe('find_inactive_users_for_nudge privilege lockdown and correctness', () => {
+describe('claim_due_reminders privilege lockdown and correctness', () => {
   let user: TestUser | undefined;
 
   afterEach(async () => {
@@ -76,7 +76,7 @@ describe('find_inactive_users_for_nudge privilege lockdown and correctness', () 
 
   it('rejects a direct call from an authenticated user', async () => {
     user = await createTestUser();
-    const { error } = await user.client.rpc('find_inactive_users_for_nudge');
+    const { error } = await user.client.rpc('claim_due_reminders');
     expect(error).not.toBeNull();
     expect(error?.message).toMatch(/permission denied/i);
   });
@@ -86,6 +86,10 @@ describe('find_inactive_users_for_nudge privilege lockdown and correctness', () 
     const activeUser = await createTestUser();
     user = inactiveUser; // ensures cleanup even if an assertion below throws
 
+    // A reminder at 07:00 is due for any run during the allowed hours (07:00-22:00).
+    for (const u of [inactiveUser, activeUser]) {
+      await u.client.rpc('set_my_reminder', { p_enabled: true, p_time: '07:00' });
+    }
     await inactiveUser.client.from('push_tokens').insert({
       user_id: inactiveUser.userId,
       endpoint: `https://push.example/${randomUUID()}`,
@@ -105,7 +109,10 @@ describe('find_inactive_users_for_nudge privilege lockdown and correctness', () 
       glasses_logged: 1,
     });
 
-    const { data, error } = await serviceRoleClient.rpc('find_inactive_users_for_nudge');
+    // Noon Karachi time today, so the check does not depend on when it runs.
+    const { data, error } = await serviceRoleClient.rpc('claim_due_reminders', {
+      p_now: `${karachiToday()}T12:00:00+05:00`,
+    });
     expect(error).toBeNull();
 
     const userIds = (data ?? []).map((row: { user_id: string }) => row.user_id);

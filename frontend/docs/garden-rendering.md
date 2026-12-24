@@ -96,14 +96,14 @@ tools/slots.json           raw capture — source of truth
 src/data/gardenThemes.ts          GENERATED — never hand-edit
 ```
 
-Only the empty field art under `public/themes/<slug>/field.png` is versioned.
+Only the empty field art under `public/themes/<slug>/field.webp` is versioned.
 The marker overlays used to capture coordinates are a design-time input with
 no runtime use, so they stay out of the repository — keep them wherever you
 keep the source art.
 
 ### Adding a theme
 
-1. Save the empty field art to `public/themes/<slug>/field.png`. Keep the
+1. Save the empty field art to `public/themes/<slug>/field.webp`. Keep the
    marker version (same art with the 25 planting spots drawn on) to hand —
    it does not belong in the repo.
 2. Open `tools/marker-picker.html` in a browser, load the marker image, and
@@ -134,7 +134,7 @@ the fifteen already approved.
 
 ## 5. Plant sprites
 
-Five plants × four growth stages, at `public/plants/<plant>/stage-<0..3>.png`.
+Five plants × four growth stages, at `public/plants/<plant>/stage-<0..3>.webp`.
 
 Folder names match this app's own `PlantState['type']` values, so a plant in
 state maps straight to its artwork. Those names differ from the database's

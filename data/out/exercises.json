@@ -1,0 +1,4561 @@
+[
+ {
+  "id": 1,
+  "source_key": "squats_bodyweight",
+  "exercise_name": "Squats (bodyweight)",
+  "urdu_name": "اسکواٹ",
+  "met_value": 3.8,
+  "kind": "strength",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "hip"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [
+   "deep_knee"
+  ],
+  "excluded_for": [
+   "knee_pain",
+   "pain_hip",
+   "pain_knee"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "chair_squat",
+  "harder_key": "goblet_squat",
+  "cue": "Feet hip-width, sit back as if into a chair, knees over toes, stand up tall."
+ },
+ {
+  "id": 2,
+  "source_key": "pushups",
+  "exercise_name": "Push-ups (standard)",
+  "urdu_name": "پش اپ",
+  "met_value": 3.8,
+  "kind": "strength",
+  "muscles": [
+   "chest",
+   "arms",
+   "shoulders",
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "shoulder",
+   "wrist",
+   "elbow"
+  ],
+  "impact": "low",
+  "position": "floor",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_elbow",
+   "pain_shoulder",
+   "pain_wrist"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "knee_pushups",
+  "harder_key": null,
+  "cue": "Hands under shoulders, body in one straight line, lower chest towards the floor and push back up."
+ },
+ {
+  "id": 3,
+  "source_key": "lunges",
+  "exercise_name": "Lunges (walking)",
+  "urdu_name": "لنجز",
+  "met_value": 3.8,
+  "kind": "strength",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "hip",
+   "ankle"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [
+   "deep_knee",
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_hip",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "reverse_lunges",
+  "harder_key": null,
+  "cue": "Step forward, lower until both knees are bent, push through the front heel to step through."
+ },
+ {
+  "id": 4,
+  "source_key": "plank",
+  "exercise_name": "Plank hold (static)",
+  "urdu_name": "پلینک",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "core",
+   "shoulders"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder",
+   "back",
+   "wrist"
+  ],
+  "impact": "none",
+  "position": "prone",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_back",
+   "pain_shoulder",
+   "pain_wrist",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "seconds",
+  "default_sets": 3,
+  "default_reps": null,
+  "default_seconds": 30,
+  "default_minutes": null,
+  "easier_key": "wall_pushups",
+  "harder_key": "side_plank",
+  "cue": "Forearms under shoulders, body straight from head to heels, breathe steadily."
+ },
+ {
+  "id": 5,
+  "source_key": "jumping_jacks",
+  "exercise_name": "Jumping jacks",
+  "urdu_name": "جمپنگ جیکس",
+  "met_value": 7.5,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "ankle",
+   "foot"
+  ],
+  "impact": "high",
+  "position": "standing",
+  "risks": [
+   "jumping",
+   "overhead"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_foot",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "seconds",
+  "default_sets": 3,
+  "default_reps": null,
+  "default_seconds": 30,
+  "default_minutes": null,
+  "easier_key": "marching_in_place",
+  "harder_key": "burpees",
+  "cue": "Jump feet apart while raising arms overhead, jump back together. Land softly."
+ },
+ {
+  "id": 6,
+  "source_key": "walking_2_5mph",
+  "exercise_name": "Walking, slow (2.5 mph)",
+  "urdu_name": "آہستہ چلنا",
+  "met_value": 3.0,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": null,
+  "harder_key": "walking_3mph",
+  "cue": "Walk at an easy pace you could keep up while chatting."
+ },
+ {
+  "id": 7,
+  "source_key": "walking_3mph",
+  "exercise_name": "Walking, 3 mph",
+  "urdu_name": "چلنا",
+  "met_value": 3.8,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 25,
+  "easier_key": "walking_2_5mph",
+  "harder_key": "walking_brisk_3_5mph",
+  "cue": "Walk at a steady pace, arms swinging naturally."
+ },
+ {
+  "id": 8,
+  "source_key": "walking_brisk_3_5mph",
+  "exercise_name": "Walking, brisk (3.5 mph)",
+  "urdu_name": "تیز چلنا",
+  "met_value": 4.8,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": "walking_3mph",
+  "harder_key": "walking_4_5mph",
+  "cue": "Walk briskly: you can talk but not sing."
+ },
+ {
+  "id": 9,
+  "source_key": "walking_4_5mph",
+  "exercise_name": "Walking, 4.5 mph",
+  "urdu_name": "چلنا (بہت تیز)",
+  "met_value": 7.0,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "intermediate",
+  "loads": [],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": "walking_brisk_3_5mph",
+  "harder_key": "jogging",
+  "cue": "Walk as fast as you can without breaking into a run."
+ },
+ {
+  "id": 10,
+  "source_key": "hill_walking",
+  "exercise_name": "Walking uphill (gentle slope)",
+  "urdu_name": "چڑھائی پر چلنا",
+  "met_value": 5.3,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease",
+   "pain_knee"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": "walking_brisk_3_5mph",
+  "harder_key": "hiking",
+  "cue": "Shorter steps on the slope, lean slightly forward from the ankles."
+ },
+ {
+  "id": 11,
+  "source_key": "stairs_slow",
+  "exercise_name": "Stair climbing (slow)",
+  "urdu_name": "سیڑھیاں چڑھنا",
+  "met_value": 4.5,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [
+   "deep_knee"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "knee_pain",
+   "pain_knee"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 10,
+  "easier_key": "walking_3mph",
+  "harder_key": "stairs_fast",
+  "cue": "Climb one step at a time, hold the rail, walk down slowly."
+ },
+ {
+  "id": 12,
+  "source_key": "jogging",
+  "exercise_name": "Jogging",
+  "urdu_name": "جاگنگ",
+  "met_value": 7.5,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "ankle",
+   "foot"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "jumping"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_foot",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "walking_4_5mph",
+  "harder_key": "running_6mph",
+  "cue": "Run gently, land under your hips, keep a pace you can breathe through."
+ },
+ {
+  "id": 13,
+  "source_key": "running_6mph",
+  "exercise_name": "Running, 6 mph",
+  "urdu_name": "دوڑنا",
+  "met_value": 9.3,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "advanced",
+  "loads": [
+   "knee",
+   "ankle",
+   "foot",
+   "hip"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "jumping"
+  ],
+  "excluded_for": [
+   "asthma",
+   "back_pain",
+   "heart_disease",
+   "hypertension",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_foot",
+   "pain_hip",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "jogging",
+  "harder_key": null,
+  "cue": "Steady run, relaxed shoulders, light quick steps."
+ },
+ {
+  "id": 14,
+  "source_key": "rope_skipping",
+  "exercise_name": "Rope skipping (moderate)",
+  "urdu_name": "رسی کودنا",
+  "met_value": 11.8,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "full_body"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "outdoor"
+  ],
+  "level": "advanced",
+  "loads": [
+   "knee",
+   "ankle",
+   "foot"
+  ],
+  "impact": "high",
+  "position": "standing",
+  "risks": [
+   "jumping"
+  ],
+  "excluded_for": [
+   "asthma",
+   "back_pain",
+   "heart_disease",
+   "hypertension",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_foot",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "seconds",
+  "default_sets": 5,
+  "default_reps": null,
+  "default_seconds": 60,
+  "default_minutes": null,
+  "easier_key": "rope_skipping_slow",
+  "harder_key": null,
+  "cue": "Small jumps on the balls of the feet, turn the rope with the wrists."
+ },
+ {
+  "id": 15,
+  "source_key": "wall_sit",
+  "exercise_name": "Wall sit",
+  "urdu_name": "وال سٹ",
+  "met_value": 3.0,
+  "kind": "strength",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [
+   "deep_knee"
+  ],
+  "excluded_for": [
+   "knee_pain",
+   "pain_knee"
+  ],
+  "dose_unit": "seconds",
+  "default_sets": 3,
+  "default_reps": null,
+  "default_seconds": 30,
+  "default_minutes": null,
+  "easier_key": "chair_squat",
+  "harder_key": null,
+  "cue": "Back flat on the wall, slide down until knees are bent, hold and breathe."
+ },
+ {
+  "id": 16,
+  "source_key": "glute_bridges",
+  "exercise_name": "Glute bridges",
+  "urdu_name": "گلوٹ برج",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "glutes",
+   "legs",
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "hip"
+  ],
+  "impact": "none",
+  "position": "supine",
+  "risks": [],
+  "excluded_for": [
+   "pain_hip",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Lie on your back, knees bent, lift your hips until your body is straight from knees to shoulders, lower slowly."
+ },
+ {
+  "id": 17,
+  "source_key": "bicycle_crunches",
+  "exercise_name": "Bicycle crunches",
+  "urdu_name": "سائیکل کرنچ",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "back",
+   "neck"
+  ],
+  "impact": "none",
+  "position": "supine",
+  "risks": [
+   "spinal_load",
+   "neck_load"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "pain_back",
+   "pain_neck",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "dead_bug",
+  "harder_key": null,
+  "cue": "Lie on your back, bring opposite elbow and knee together while the other leg stretches out. Do not pull the neck."
+ },
+ {
+  "id": 18,
+  "source_key": "leg_raises",
+  "exercise_name": "Leg raises",
+  "urdu_name": "لیگ ریزز",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "back"
+  ],
+  "impact": "none",
+  "position": "supine",
+  "risks": [
+   "spinal_load"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "pain_back",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "dead_bug",
+  "harder_key": null,
+  "cue": "Lie flat, press the lower back down, lift both legs slowly and lower without arching."
+ },
+ {
+  "id": 19,
+  "source_key": "tricep_dips",
+  "exercise_name": "Tricep dips",
+  "urdu_name": "ٹرائیسیپ ڈپس",
+  "met_value": 3.0,
+  "kind": "strength",
+  "muscles": [
+   "arms",
+   "shoulders"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "shoulder",
+   "wrist",
+   "elbow"
+  ],
+  "impact": "none",
+  "position": "seated",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_elbow",
+   "pain_shoulder",
+   "pain_wrist"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "wall_pushups",
+  "harder_key": null,
+  "cue": "Hands on a sturdy chair edge, bend the elbows to lower, press back up. Keep shoulders down."
+ },
+ {
+  "id": 20,
+  "source_key": "high_knees",
+  "exercise_name": "High knees (running in place)",
+  "urdu_name": "ہائی نیز",
+  "met_value": 4.8,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "ankle",
+   "foot"
+  ],
+  "impact": "high",
+  "position": "standing",
+  "risks": [
+   "jumping"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_foot",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "seconds",
+  "default_sets": 4,
+  "default_reps": null,
+  "default_seconds": 30,
+  "default_minutes": null,
+  "easier_key": "marching_in_place",
+  "harder_key": "mountain_climbers",
+  "cue": "Run on the spot lifting the knees to hip height, land softly."
+ },
+ {
+  "id": 21,
+  "source_key": "yoga_hatha",
+  "exercise_name": "Yoga (Hatha)",
+  "urdu_name": "یوگا",
+  "met_value": 2.3,
+  "kind": "mobility",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "floor",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "stretching",
+  "harder_key": "yoga_surya_namaskar",
+  "cue": "Slow poses held with steady breathing; never push into pain."
+ },
+ {
+  "id": 22,
+  "source_key": "stretching",
+  "exercise_name": "Stretching (light)",
+  "urdu_name": "سٹریچنگ",
+  "met_value": 2.3,
+  "kind": "mobility",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 10,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Hold each stretch 20 to 30 seconds without bouncing."
+ },
+ {
+  "id": 23,
+  "source_key": "pilates",
+  "exercise_name": "Pilates",
+  "urdu_name": "پلیٹس",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "back"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [],
+  "excluded_for": [
+   "pain_back"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "pilates_mat",
+  "harder_key": null,
+  "cue": "Slow controlled moves, breathe out on effort, keep the lower back supported."
+ },
+ {
+  "id": 24,
+  "source_key": "swimming_leisure",
+  "exercise_name": "Swimming (leisure)",
+  "urdu_name": "تیراکی",
+  "met_value": 6.0,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "pool"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder"
+  ],
+  "impact": "none",
+  "position": "water",
+  "risks": [
+   "overhead"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "pain_shoulder"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": "water_walking",
+  "harder_key": "swimming_laps_slow",
+  "cue": "Swim at an easy pace; rest at the wall whenever you need."
+ },
+ {
+  "id": 25,
+  "source_key": "cycling_stationary_light",
+  "exercise_name": "Cycling stationary (light)",
+  "urdu_name": "سائیکل (ہلکی)",
+  "met_value": 4.0,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": null,
+  "harder_key": "cycling_stationary_moderate",
+  "cue": "Seat at hip height, light resistance, steady pedalling."
+ },
+ {
+  "id": 26,
+  "source_key": "cycling_stationary_moderate",
+  "exercise_name": "Cycling stationary (moderate)",
+  "urdu_name": "سائیکل (درمیانی)",
+  "met_value": 5.0,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 25,
+  "easier_key": "cycling_stationary_light",
+  "harder_key": null,
+  "cue": "Moderate resistance; you can talk in short sentences."
+ },
+ {
+  "id": 27,
+  "source_key": "dancing",
+  "exercise_name": "Dancing (recreational)",
+  "urdu_name": "ڈانسنگ",
+  "met_value": 6.0,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease",
+   "pain_ankle",
+   "pain_knee"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "cultural_dance",
+  "harder_key": null,
+  "cue": "Move to music at a pace that warms you up."
+ },
+ {
+  "id": 28,
+  "source_key": "dumbbell_curl",
+  "exercise_name": "Dumbbell exercises (light)",
+  "urdu_name": "ڈمبل ورزش",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "arms",
+   "shoulders"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "elbow",
+   "wrist"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "pain_elbow",
+   "pain_wrist"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": "dumbbell_shoulder_press",
+  "cue": "Elbows by your sides, curl the weights up and lower slowly."
+ },
+ {
+  "id": 29,
+  "source_key": "weight_training_vigorous",
+  "exercise_name": "Weight training (vigorous)",
+  "urdu_name": "ویٹ ٹریننگ (سخت)",
+  "met_value": 6.0,
+  "kind": "strength",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "advanced",
+  "loads": [
+   "back",
+   "knee",
+   "shoulder"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [
+   "valsalva",
+   "spinal_load"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "hypertension",
+   "pain_back",
+   "pain_knee",
+   "pain_shoulder",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 5,
+  "default_reps": 5,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "weight_training_circuit",
+  "harder_key": null,
+  "cue": "Heavy sets with a spotter and coaching only. Breathe out on each lift."
+ },
+ {
+  "id": 30,
+  "source_key": "cricket",
+  "exercise_name": "Cricket (batting, bowling, fielding)",
+  "urdu_name": "کرکٹ",
+  "met_value": 4.8,
+  "kind": "sport",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder",
+   "back"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [
+   "contact"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "pain_back",
+   "pain_shoulder",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 60,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Warm up first; bowlers start with a short run-up."
+ },
+ {
+  "id": 31,
+  "source_key": "badminton",
+  "exercise_name": "Badminton (social)",
+  "urdu_name": "بیڈمنٹن",
+  "met_value": 5.5,
+  "kind": "sport",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder",
+   "ankle"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [
+   "overhead"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "pain_ankle",
+   "pain_shoulder"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 40,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Play rallies at an easy pace before scoring."
+ },
+ {
+  "id": 32,
+  "source_key": "football",
+  "exercise_name": "Football (casual)",
+  "urdu_name": "فٹ بال",
+  "met_value": 7.0,
+  "kind": "sport",
+  "muscles": [
+   "legs",
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "contact",
+   "jumping"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 45,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Warm up with jogging and leg swings first."
+ },
+ {
+  "id": 33,
+  "source_key": "mopping",
+  "exercise_name": "Mopping floors",
+  "urdu_name": "پوچا لگانا",
+  "met_value": 3.5,
+  "kind": "household",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "beginner",
+  "loads": [
+   "back"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "pain_back"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Keep the back straight and move the feet, not just the arms."
+ },
+ {
+  "id": 34,
+  "source_key": "sweeping",
+  "exercise_name": "Sweeping (brisk)",
+  "urdu_name": "جھاڑو لگانا",
+  "met_value": 3.8,
+  "kind": "household",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "beginner",
+  "loads": [
+   "back"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "pain_back"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Use a long-handled broom where you can."
+ },
+ {
+  "id": 35,
+  "source_key": "cooking",
+  "exercise_name": "Cooking (moderate effort)",
+  "urdu_name": "کھانا پکانا",
+  "met_value": 3.5,
+  "kind": "household",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": null
+ },
+ {
+  "id": 36,
+  "source_key": "washing_dishes",
+  "exercise_name": "Washing dishes",
+  "urdu_name": "برتن دھونا",
+  "met_value": 2.0,
+  "kind": "household",
+  "muscles": [
+   "arms"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 15,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": null
+ },
+ {
+  "id": 37,
+  "source_key": "gardening",
+  "exercise_name": "Gardening",
+  "urdu_name": "باغبانی",
+  "met_value": 2.0,
+  "kind": "household",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [
+   "back"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "pain_back"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Bend the knees, not the back, when lifting pots."
+ },
+ {
+  "id": 38,
+  "source_key": "wall_pushups",
+  "exercise_name": "Wall push-ups",
+  "urdu_name": "دیوار پش اپ",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "chest",
+   "arms",
+   "shoulders"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder",
+   "wrist"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_shoulder",
+   "pain_wrist"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": "knee_pushups",
+  "cue": "Hands on the wall at shoulder height, bend the elbows to bring the chest close, push back."
+ },
+ {
+  "id": 39,
+  "source_key": "knee_pushups",
+  "exercise_name": "Push-ups on the knees",
+  "urdu_name": "گھٹنوں پر پش اپ",
+  "met_value": 3.8,
+  "kind": "strength",
+  "muscles": [
+   "chest",
+   "arms",
+   "shoulders"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder",
+   "wrist",
+   "elbow"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_elbow",
+   "pain_shoulder",
+   "pain_wrist"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "wall_pushups",
+  "harder_key": "pushups",
+  "cue": "Knees on a folded mat, body straight from knees to head, lower and push up."
+ },
+ {
+  "id": 40,
+  "source_key": "incline_pushups",
+  "exercise_name": "Incline push-ups (on a bed or table edge)",
+  "urdu_name": "ٹیبل پر پش اپ",
+  "met_value": 3.8,
+  "kind": "strength",
+  "muscles": [
+   "chest",
+   "arms",
+   "shoulders"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder",
+   "wrist"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_shoulder",
+   "pain_wrist"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "wall_pushups",
+  "harder_key": "pushups",
+  "cue": "Hands on a sturdy raised surface, body straight, lower and push back."
+ },
+ {
+  "id": 41,
+  "source_key": "chair_squat",
+  "exercise_name": "Sit-to-stand from a chair",
+  "urdu_name": "کرسی سے اٹھنا بیٹھنا",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee"
+  ],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [
+   "pain_knee"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": "squats_bodyweight",
+  "cue": "Sit tall on a firm chair, stand up without using your hands if you can, sit down slowly."
+ },
+ {
+  "id": 42,
+  "source_key": "sit_to_stand_fast",
+  "exercise_name": "Sit-to-stand (faster pace)",
+  "urdu_name": "کرسی سے تیز اٹھنا بیٹھنا",
+  "met_value": 4.0,
+  "kind": "strength",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee"
+  ],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [
+   "pain_knee"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 15,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "chair_squat",
+  "harder_key": "squats_bodyweight",
+  "cue": "Stand up and sit down at a steady quicker pace, controlled on the way down."
+ },
+ {
+  "id": 43,
+  "source_key": "step_ups",
+  "exercise_name": "Step-ups (low step)",
+  "urdu_name": "سٹیپ اپ",
+  "met_value": 5.5,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "marching_in_place",
+  "harder_key": "aerobic_step_high",
+  "cue": "Step up with one foot, bring the other up, step down. Use a low stable step and hold a wall."
+ },
+ {
+  "id": 44,
+  "source_key": "calf_raises",
+  "exercise_name": "Calf raises",
+  "urdu_name": "ایڑیاں اٹھانا",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "ankle",
+   "foot"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "pain_ankle",
+   "pain_foot"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 15,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Hold a wall, rise onto the toes, lower slowly."
+ },
+ {
+  "id": 45,
+  "source_key": "side_leg_raise",
+  "exercise_name": "Side-lying leg raise",
+  "urdu_name": "کروٹ لے کر ٹانگ اٹھانا",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "glutes",
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "hip"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [],
+  "excluded_for": [
+   "pain_hip"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Lie on your side, lift the top leg slowly and lower it."
+ },
+ {
+  "id": 46,
+  "source_key": "bird_dog",
+  "exercise_name": "Bird dog",
+  "urdu_name": "برڈ ڈاگ",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "core",
+   "back"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "wrist",
+   "knee"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_knee",
+   "pain_wrist"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "On hands and knees, stretch the opposite arm and leg out, hold, return."
+ },
+ {
+  "id": 47,
+  "source_key": "dead_bug",
+  "exercise_name": "Dead bug",
+  "urdu_name": "ڈیڈ بگ",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "supine",
+  "risks": [],
+  "excluded_for": [
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "On your back, arms up, knees bent; lower opposite arm and leg slowly, keep the lower back down."
+ },
+ {
+  "id": 48,
+  "source_key": "cat_cow",
+  "exercise_name": "Cat-cow stretch",
+  "urdu_name": "کیٹ کاؤ",
+  "met_value": 2.3,
+  "kind": "mobility",
+  "muscles": [
+   "back",
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "wrist"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_wrist"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 2,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "On hands and knees, round the back up, then let it dip gently; move with the breath."
+ },
+ {
+  "id": 49,
+  "source_key": "back_extension",
+  "exercise_name": "Back extension (superman)",
+  "urdu_name": "سپرمین",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "back",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "back",
+   "neck"
+  ],
+  "impact": "none",
+  "position": "prone",
+  "risks": [
+   "spinal_load"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "pain_back",
+   "pain_neck",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "bird_dog",
+  "harder_key": null,
+  "cue": "Lie face down, lift chest and legs a little, hold two seconds, lower."
+ },
+ {
+  "id": 50,
+  "source_key": "side_plank",
+  "exercise_name": "Side plank",
+  "urdu_name": "سائیڈ پلینک",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "shoulder"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_shoulder"
+  ],
+  "dose_unit": "seconds",
+  "default_sets": 3,
+  "default_reps": null,
+  "default_seconds": 20,
+  "default_minutes": null,
+  "easier_key": "plank",
+  "harder_key": null,
+  "cue": "On one forearm, hips lifted, body straight; hold, then switch sides."
+ },
+ {
+  "id": 51,
+  "source_key": "crunches",
+  "exercise_name": "Crunches",
+  "urdu_name": "کرنچز",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "back",
+   "neck"
+  ],
+  "impact": "none",
+  "position": "supine",
+  "risks": [
+   "spinal_load",
+   "neck_load"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "pain_back",
+   "pain_neck",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "dead_bug",
+  "harder_key": "bicycle_crunches",
+  "cue": "Knees bent, hands across the chest, lift the shoulders a little and lower."
+ },
+ {
+  "id": 52,
+  "source_key": "mountain_climbers",
+  "exercise_name": "Mountain climbers",
+  "urdu_name": "ماؤنٹین کلائمبر",
+  "met_value": 7.5,
+  "kind": "cardio",
+  "muscles": [
+   "core",
+   "legs",
+   "shoulders"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "shoulder",
+   "wrist",
+   "knee"
+  ],
+  "impact": "high",
+  "position": "prone",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_knee",
+   "pain_shoulder",
+   "pain_wrist",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "seconds",
+  "default_sets": 4,
+  "default_reps": null,
+  "default_seconds": 30,
+  "default_minutes": null,
+  "easier_key": "high_knees",
+  "harder_key": "burpees",
+  "cue": "In a push-up position, drive the knees towards the chest in turn, quickly."
+ },
+ {
+  "id": 53,
+  "source_key": "burpees",
+  "exercise_name": "Burpees",
+  "urdu_name": "برپیز",
+  "met_value": 7.5,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "advanced",
+  "loads": [
+   "knee",
+   "shoulder",
+   "wrist",
+   "back"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "jumping",
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_back",
+   "pain_knee",
+   "pain_shoulder",
+   "pain_wrist",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 4,
+  "default_reps": 8,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "squat_thrust_slow",
+  "harder_key": null,
+  "cue": "Squat, hands down, step or jump back to a plank, return and stand or jump."
+ },
+ {
+  "id": 54,
+  "source_key": "squat_thrust_slow",
+  "exercise_name": "Burpee without the jump (step-back)",
+  "urdu_name": "سٹیپ بیک برپی",
+  "met_value": 3.8,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "shoulder",
+   "wrist"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_knee",
+   "pain_shoulder",
+   "pain_wrist"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 8,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": "burpees",
+  "cue": "Squat, hands down, step back one foot at a time to a plank, step in and stand."
+ },
+ {
+  "id": 55,
+  "source_key": "squat_jumps",
+  "exercise_name": "Squat jumps",
+  "urdu_name": "اسکواٹ جمپ",
+  "met_value": 11.0,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "advanced",
+  "loads": [
+   "knee",
+   "ankle",
+   "hip"
+  ],
+  "impact": "high",
+  "position": "standing",
+  "risks": [
+   "jumping",
+   "deep_knee"
+  ],
+  "excluded_for": [
+   "asthma",
+   "back_pain",
+   "heart_disease",
+   "hypertension",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_hip",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 4,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "squats_bodyweight",
+  "harder_key": null,
+  "cue": "Squat, jump up, land softly back into the squat."
+ },
+ {
+  "id": 56,
+  "source_key": "reverse_lunges",
+  "exercise_name": "Reverse lunges",
+  "urdu_name": "ریورس لنج",
+  "met_value": 3.8,
+  "kind": "strength",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "hip"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [
+   "deep_knee"
+  ],
+  "excluded_for": [
+   "knee_pain",
+   "pain_hip",
+   "pain_knee"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "chair_squat",
+  "harder_key": "lunges",
+  "cue": "Step one foot back, lower the back knee towards the floor, push back to standing."
+ },
+ {
+  "id": 57,
+  "source_key": "sumo_squat",
+  "exercise_name": "Wide-stance squat",
+  "urdu_name": "چوڑا اسکواٹ",
+  "met_value": 3.8,
+  "kind": "strength",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "hip"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [
+   "deep_knee"
+  ],
+  "excluded_for": [
+   "knee_pain",
+   "pain_hip",
+   "pain_knee"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "chair_squat",
+  "harder_key": "goblet_squat",
+  "cue": "Feet wide, toes turned out, sit down between the heels, stand up."
+ },
+ {
+  "id": 58,
+  "source_key": "glute_kickback",
+  "exercise_name": "Glute kickbacks (on hands and knees)",
+  "urdu_name": "گلوٹ کک بیک",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "wrist"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_wrist"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "On hands and knees, push one heel up towards the ceiling, lower slowly."
+ },
+ {
+  "id": 59,
+  "source_key": "clamshells",
+  "exercise_name": "Clamshells",
+  "urdu_name": "کلیم شیل",
+  "met_value": 2.8,
+  "kind": "strength",
+  "muscles": [
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "hip"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [],
+  "excluded_for": [
+   "pain_hip"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 15,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Lie on your side, knees bent, open the top knee like a shell, close slowly."
+ },
+ {
+  "id": 60,
+  "source_key": "shoulder_taps",
+  "exercise_name": "Plank shoulder taps",
+  "urdu_name": "شولڈر ٹیپس",
+  "met_value": 3.8,
+  "kind": "strength",
+  "muscles": [
+   "core",
+   "shoulders"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "shoulder",
+   "wrist"
+  ],
+  "impact": "none",
+  "position": "prone",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_shoulder",
+   "pain_wrist",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 20,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "plank",
+  "harder_key": null,
+  "cue": "In a high plank, tap each shoulder with the opposite hand, hips still."
+ },
+ {
+  "id": 61,
+  "source_key": "good_morning",
+  "exercise_name": "Bodyweight hip hinge (good morning)",
+  "urdu_name": "ہپ ہنج",
+  "met_value": 3.8,
+  "kind": "strength",
+  "muscles": [
+   "glutes",
+   "legs",
+   "back"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "back",
+   "hip"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "pain_back",
+   "pain_hip"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Hands on hips, push the hips back with a flat back, stand up by squeezing the glutes."
+ },
+ {
+  "id": 62,
+  "source_key": "hiit_moderate",
+  "exercise_name": "Interval workout (moderate)",
+  "urdu_name": "وقفوں والی ورزش (درمیانی)",
+  "met_value": 7.0,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "jumping"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "circuit_moderate",
+  "harder_key": "hiit_vigorous",
+  "cue": "Short hard bursts (30 s) with easy recovery (60 s)."
+ },
+ {
+  "id": 63,
+  "source_key": "hiit_vigorous",
+  "exercise_name": "Interval workout (vigorous, Tabata)",
+  "urdu_name": "وقفوں والی ورزش (سخت)",
+  "met_value": 11.0,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "advanced",
+  "loads": [
+   "knee",
+   "ankle",
+   "shoulder"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "jumping",
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "asthma",
+   "back_pain",
+   "heart_disease",
+   "hypertension",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pain_shoulder",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 15,
+  "easier_key": "hiit_moderate",
+  "harder_key": null,
+  "cue": "20 s all-out, 10 s rest, eight rounds per block."
+ },
+ {
+  "id": 64,
+  "source_key": "circuit_light",
+  "exercise_name": "Circuit training (light)",
+  "urdu_name": "سرکٹ ٹریننگ (ہلکی)",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": null,
+  "harder_key": "circuit_moderate",
+  "cue": "Move through 5 to 6 easy exercises with short rests."
+ },
+ {
+  "id": 65,
+  "source_key": "circuit_moderate",
+  "exercise_name": "Circuit training (moderate)",
+  "urdu_name": "سرکٹ ٹریننگ (درمیانی)",
+  "met_value": 5.0,
+  "kind": "strength",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease",
+   "pain_knee"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 25,
+  "easier_key": "circuit_light",
+  "harder_key": "hiit_moderate",
+  "cue": "Move through 6 to 8 exercises, 40 s each, 20 s rest."
+ },
+ {
+  "id": 66,
+  "source_key": "home_cardio_video",
+  "exercise_name": "Home cardio workout (follow-along)",
+  "urdu_name": "گھر پر کارڈیو",
+  "met_value": 4.0,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "marching_in_place",
+  "harder_key": "hiit_moderate",
+  "cue": "Follow a low-impact routine at a pace that warms you up."
+ },
+ {
+  "id": 67,
+  "source_key": "marching_in_place",
+  "exercise_name": "Marching in place",
+  "urdu_name": "ایک جگہ مارچ",
+  "met_value": 2.8,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "low",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 10,
+  "easier_key": "seated_marching",
+  "harder_key": "high_knees",
+  "cue": "Lift the knees in turn and swing the arms; hold a chair if needed."
+ },
+ {
+  "id": 68,
+  "source_key": "jogging_in_place",
+  "exercise_name": "Jogging in place",
+  "urdu_name": "ایک جگہ جاگنگ",
+  "met_value": 4.8,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "high",
+  "position": "standing",
+  "risks": [
+   "jumping"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 10,
+  "easier_key": "marching_in_place",
+  "harder_key": "high_knees",
+  "cue": "Jog gently on the spot on a soft surface."
+ },
+ {
+  "id": 69,
+  "source_key": "aerobic_step_low",
+  "exercise_name": "Step aerobics (4-inch step)",
+  "urdu_name": "سٹیپ ایروبکس",
+  "met_value": 5.5,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "marching_in_place",
+  "harder_key": "aerobic_step_high",
+  "cue": "Step up and down in a rhythm, whole foot on the step."
+ },
+ {
+  "id": 70,
+  "source_key": "aerobic_step_high",
+  "exercise_name": "Step aerobics (6 to 8 inch step)",
+  "urdu_name": "سٹیپ ایروبکس (اونچا)",
+  "met_value": 7.3,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [
+   "fall_risk",
+   "deep_knee"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "aerobic_step_low",
+  "harder_key": null,
+  "cue": "Same steps on a higher platform; keep the knee over the foot."
+ },
+ {
+  "id": 71,
+  "source_key": "seated_arm_circles",
+  "exercise_name": "Seated arm exercises",
+  "urdu_name": "بیٹھ کر بازوؤں کی ورزش",
+  "met_value": 2.5,
+  "kind": "strength",
+  "muscles": [
+   "arms",
+   "shoulders"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder"
+  ],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [
+   "pain_shoulder"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 15,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Sit tall, circle the arms forwards and back, then punch slowly forward."
+ },
+ {
+  "id": 72,
+  "source_key": "seated_leg_extension",
+  "exercise_name": "Seated knee extensions",
+  "urdu_name": "بیٹھ کر ٹانگ سیدھی کرنا",
+  "met_value": 2.5,
+  "kind": "strength",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": "chair_squat",
+  "cue": "Sit tall, straighten one knee, hold two seconds, lower. Switch legs."
+ },
+ {
+  "id": 73,
+  "source_key": "seated_marching",
+  "exercise_name": "Seated marching",
+  "urdu_name": "بیٹھ کر مارچ",
+  "met_value": 2.5,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 10,
+  "easier_key": null,
+  "harder_key": "marching_in_place",
+  "cue": "Sit tall and lift the knees in turn with arm swings."
+ },
+ {
+  "id": 74,
+  "source_key": "single_leg_stand",
+  "exercise_name": "Single-leg balance (holding a chair)",
+  "urdu_name": "ایک ٹانگ پر توازن",
+  "met_value": 2.5,
+  "kind": "balance",
+  "muscles": [
+   "legs",
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [
+   "ankle"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "older",
+   "pain_ankle",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "seconds",
+  "default_sets": 3,
+  "default_reps": null,
+  "default_seconds": 20,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": "heel_to_toe_walk",
+  "cue": "Hold a chair back, lift one foot and balance; switch."
+ },
+ {
+  "id": 75,
+  "source_key": "heel_to_toe_walk",
+  "exercise_name": "Heel-to-toe walk",
+  "urdu_name": "ایڑی سے انگوٹھے تک چلنا",
+  "met_value": 3.0,
+  "kind": "balance",
+  "muscles": [
+   "legs",
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "moving",
+  "risks": [
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "older",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": "single_leg_stand",
+  "cue": "Walk in a straight line placing the heel right in front of the toes, near a wall."
+ },
+ {
+  "id": 76,
+  "source_key": "yoga_surya_namaskar",
+  "exercise_name": "Sun salutation (Surya namaskar)",
+  "urdu_name": "سوریہ نمسکار",
+  "met_value": 3.5,
+  "kind": "mobility",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "wrist",
+   "back",
+   "shoulder"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_back",
+   "pain_shoulder",
+   "pain_wrist"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 15,
+  "easier_key": "yoga_hatha",
+  "harder_key": "yoga_power",
+  "cue": "Flow through the sequence with the breath; skip any pose that hurts."
+ },
+ {
+  "id": 77,
+  "source_key": "yoga_power",
+  "exercise_name": "Power yoga",
+  "urdu_name": "پاور یوگا",
+  "met_value": 4.0,
+  "kind": "mobility",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "advanced",
+  "loads": [
+   "wrist",
+   "shoulder",
+   "back"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_back",
+   "pain_shoulder",
+   "pain_wrist"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": "yoga_vinyasa",
+  "harder_key": null,
+  "cue": "Continuous strong poses; rest in child's pose whenever needed."
+ },
+ {
+  "id": 78,
+  "source_key": "yoga_vinyasa",
+  "exercise_name": "Vinyasa yoga",
+  "urdu_name": "ونیاسا یوگا",
+  "met_value": 2.7,
+  "kind": "mobility",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "wrist",
+   "shoulder"
+  ],
+  "impact": "none",
+  "position": "floor",
+  "risks": [
+   "arm_bearing"
+  ],
+  "excluded_for": [
+   "pain_shoulder",
+   "pain_wrist"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 25,
+  "easier_key": "yoga_hatha",
+  "harder_key": "yoga_power",
+  "cue": "Linked poses moving with each breath."
+ },
+ {
+  "id": 79,
+  "source_key": "pilates_mat",
+  "exercise_name": "Pilates (mat, traditional)",
+  "urdu_name": "پلیٹس (میٹ)",
+  "met_value": 1.8,
+  "kind": "strength",
+  "muscles": [
+   "core"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "floor",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": null,
+  "harder_key": "pilates",
+  "cue": "Slow mat moves with controlled breathing."
+ },
+ {
+  "id": 80,
+  "source_key": "neck_shoulder_mobility",
+  "exercise_name": "Neck and shoulder mobility",
+  "urdu_name": "گردن اور کندھوں کی ورزش",
+  "met_value": 2.3,
+  "kind": "mobility",
+  "muscles": [
+   "shoulders"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 5,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Slow shoulder rolls, gentle head turns and tilts within a pain-free range."
+ },
+ {
+  "id": 81,
+  "source_key": "hamstring_stretch",
+  "exercise_name": "Hamstring and hip stretch",
+  "urdu_name": "ٹانگوں کا سٹریچ",
+  "met_value": 2.3,
+  "kind": "mobility",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 5,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Sit on a chair edge, one leg straight, lean forward from the hips until a gentle stretch."
+ },
+ {
+  "id": 82,
+  "source_key": "dumbbell_shoulder_press",
+  "exercise_name": "Dumbbell shoulder press",
+  "urdu_name": "ڈمبل شولڈر پریس",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "shoulders",
+   "arms"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "shoulder",
+   "neck"
+  ],
+  "impact": "none",
+  "position": "seated",
+  "risks": [
+   "overhead",
+   "neck_load"
+  ],
+  "excluded_for": [
+   "pain_neck",
+   "pain_shoulder"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "dumbbell_curl",
+  "harder_key": null,
+  "cue": "Sit tall, press the weights overhead without arching the back, lower to shoulder height."
+ },
+ {
+  "id": 83,
+  "source_key": "dumbbell_row",
+  "exercise_name": "One-arm dumbbell row",
+  "urdu_name": "ڈمبل رو",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "back",
+   "arms"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "small_space",
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "back"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "pain_back"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "One hand on a chair, flat back, pull the weight to the hip, lower slowly."
+ },
+ {
+  "id": 84,
+  "source_key": "goblet_squat",
+  "exercise_name": "Goblet squat",
+  "urdu_name": "گوبلٹ اسکواٹ",
+  "met_value": 5.0,
+  "kind": "strength",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "hip",
+   "back"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [
+   "deep_knee"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "knee_pain",
+   "pain_back",
+   "pain_hip",
+   "pain_knee"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "squats_bodyweight",
+  "harder_key": null,
+  "cue": "Hold one weight at the chest, squat between the knees, stand tall."
+ },
+ {
+  "id": 85,
+  "source_key": "dumbbell_deadlift",
+  "exercise_name": "Romanian deadlift (dumbbells)",
+  "urdu_name": "ڈمبل ڈیڈ لفٹ",
+  "met_value": 5.0,
+  "kind": "strength",
+  "muscles": [
+   "glutes",
+   "legs",
+   "back"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "back",
+   "hip"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [
+   "spinal_load"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "pain_back",
+   "pain_hip"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "good_morning",
+  "harder_key": null,
+  "cue": "Soft knees, push the hips back with a flat back, lower the weights along the legs, stand up."
+ },
+ {
+  "id": 86,
+  "source_key": "band_row",
+  "exercise_name": "Resistance band row",
+  "urdu_name": "بینڈ رو",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "back",
+   "arms"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "small_space"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Band around the feet, sit tall, pull the hands to the ribs, squeeze the shoulder blades."
+ },
+ {
+  "id": 87,
+  "source_key": "kettlebell_swings",
+  "exercise_name": "Kettlebell swings",
+  "urdu_name": "کیٹل بیل سوئنگ",
+  "met_value": 9.8,
+  "kind": "strength",
+  "muscles": [
+   "glutes",
+   "legs",
+   "back",
+   "full_body"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "gym"
+  ],
+  "level": "advanced",
+  "loads": [
+   "back",
+   "hip"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [
+   "spinal_load"
+  ],
+  "excluded_for": [
+   "asthma",
+   "back_pain",
+   "heart_disease",
+   "hypertension",
+   "pain_back",
+   "pain_hip",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 5,
+  "default_reps": 15,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "dumbbell_deadlift",
+  "harder_key": null,
+  "cue": "Hinge at the hips and snap them forward to swing the bell to chest height. Learn with a coach."
+ },
+ {
+  "id": 88,
+  "source_key": "barbell_deadlift",
+  "exercise_name": "Barbell deadlift",
+  "urdu_name": "باربل ڈیڈ لفٹ",
+  "met_value": 5.0,
+  "kind": "strength",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "back",
+   "hip",
+   "knee"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [
+   "spinal_load",
+   "valsalva"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "hypertension",
+   "pain_back",
+   "pain_hip",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 4,
+  "default_reps": 6,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "dumbbell_deadlift",
+  "harder_key": null,
+  "cue": "Bar over mid-foot, flat back, push the floor away to stand. Learn with a trainer."
+ },
+ {
+  "id": 89,
+  "source_key": "bench_press",
+  "exercise_name": "Bench press",
+  "urdu_name": "بینچ پریس",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "chest",
+   "arms",
+   "shoulders"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "shoulder",
+   "elbow",
+   "wrist"
+  ],
+  "impact": "none",
+  "position": "supine",
+  "risks": [],
+  "excluded_for": [
+   "pain_elbow",
+   "pain_shoulder",
+   "pain_wrist",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 10,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "incline_pushups",
+  "harder_key": null,
+  "cue": "Feet flat, lower the bar to the chest with control, press up. Use a spotter."
+ },
+ {
+  "id": 90,
+  "source_key": "lat_pulldown",
+  "exercise_name": "Lat pulldown",
+  "urdu_name": "لیٹ پل ڈاؤن",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "back",
+   "arms"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder"
+  ],
+  "impact": "none",
+  "position": "seated",
+  "risks": [
+   "overhead"
+  ],
+  "excluded_for": [
+   "pain_shoulder"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "band_row",
+  "harder_key": null,
+  "cue": "Pull the bar to the upper chest, elbows down and back, return slowly."
+ },
+ {
+  "id": 91,
+  "source_key": "leg_press",
+  "exercise_name": "Leg press machine",
+  "urdu_name": "لیگ پریس",
+  "met_value": 3.5,
+  "kind": "strength",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "hip"
+  ],
+  "impact": "none",
+  "position": "seated",
+  "risks": [
+   "deep_knee"
+  ],
+  "excluded_for": [
+   "knee_pain",
+   "pain_hip",
+   "pain_knee"
+  ],
+  "dose_unit": "reps",
+  "default_sets": 3,
+  "default_reps": 12,
+  "default_seconds": null,
+  "default_minutes": null,
+  "easier_key": "chair_squat",
+  "harder_key": null,
+  "cue": "Feet flat on the plate, lower until knees are bent at about 90 degrees, press without locking."
+ },
+ {
+  "id": 92,
+  "source_key": "weight_training_circuit",
+  "exercise_name": "Machine circuit (moderate)",
+  "urdu_name": "مشین سرکٹ",
+  "met_value": 5.0,
+  "kind": "strength",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "seated",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 40,
+  "easier_key": null,
+  "harder_key": "weight_training_vigorous",
+  "cue": "Go round the machines with light-to-moderate weights, 12 to 15 reps each."
+ },
+ {
+  "id": 93,
+  "source_key": "elliptical_moderate",
+  "exercise_name": "Elliptical trainer",
+  "urdu_name": "ایلپٹیکل مشین",
+  "met_value": 5.0,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 25,
+  "easier_key": "treadmill_walk",
+  "harder_key": null,
+  "cue": "Smooth strides, upright posture, moderate resistance."
+ },
+ {
+  "id": 94,
+  "source_key": "rowing_machine",
+  "exercise_name": "Rowing machine (moderate)",
+  "urdu_name": "روئنگ مشین",
+  "met_value": 5.0,
+  "kind": "cardio",
+  "muscles": [
+   "full_body",
+   "back"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "back"
+  ],
+  "impact": "none",
+  "position": "seated",
+  "risks": [
+   "spinal_load"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "pain_back"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "cycling_stationary_light",
+  "harder_key": null,
+  "cue": "Push with the legs first, then lean back slightly and pull the handle to the ribs."
+ },
+ {
+  "id": 95,
+  "source_key": "stair_climber",
+  "exercise_name": "Stair climber machine",
+  "urdu_name": "سٹیئر مشین",
+  "met_value": 9.3,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "advanced",
+  "loads": [
+   "knee"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [
+   "deep_knee"
+  ],
+  "excluded_for": [
+   "asthma",
+   "heart_disease",
+   "hypertension",
+   "knee_pain",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "treadmill_walk",
+  "harder_key": null,
+  "cue": "Light hold on the rails, full steps, upright body."
+ },
+ {
+  "id": 96,
+  "source_key": "treadmill_walk",
+  "exercise_name": "Treadmill walking (3 to 3.4 mph)",
+  "urdu_name": "ٹریڈ مل پر چلنا",
+  "met_value": 3.8,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": null,
+  "harder_key": "elliptical_moderate",
+  "cue": "Walk without holding the rails if you can; clip the safety key on."
+ },
+ {
+  "id": 97,
+  "source_key": "stairs_fast",
+  "exercise_name": "Stair climbing (fast)",
+  "urdu_name": "تیزی سے سیڑھیاں چڑھنا",
+  "met_value": 9.3,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "advanced",
+  "loads": [
+   "knee"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [
+   "deep_knee",
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "asthma",
+   "heart_disease",
+   "hypertension",
+   "knee_pain",
+   "older",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 10,
+  "easier_key": "stairs_slow",
+  "harder_key": null,
+  "cue": "Quick steps, one at a time, hand near the rail."
+ },
+ {
+  "id": 98,
+  "source_key": "stairs_down",
+  "exercise_name": "Walking down stairs",
+  "urdu_name": "سیڑھیاں اترنا",
+  "met_value": 3.5,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "older",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 10,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Slowly, one step at a time, holding the rail."
+ },
+ {
+  "id": 99,
+  "source_key": "hiking",
+  "exercise_name": "Hiking (cross-country)",
+  "urdu_name": "پہاڑی سیر",
+  "met_value": 6.0,
+  "kind": "cardio",
+  "muscles": [
+   "legs",
+   "glutes"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 60,
+  "easier_key": "hill_walking",
+  "harder_key": null,
+  "cue": "Wear good shoes, carry water, go with someone."
+ },
+ {
+  "id": 100,
+  "source_key": "nordic_walking",
+  "exercise_name": "Pole walking (Nordic)",
+  "urdu_name": "چھڑی کے ساتھ تیز چلنا",
+  "met_value": 4.3,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": "walking_3mph",
+  "harder_key": null,
+  "cue": "Plant the poles behind you and push as you walk."
+ },
+ {
+  "id": 101,
+  "source_key": "walking_with_children",
+  "exercise_name": "Walking with children or a pram",
+  "urdu_name": "بچوں کے ساتھ سیر",
+  "met_value": 3.8,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "A steady family walk counts."
+ },
+ {
+  "id": 102,
+  "source_key": "running_5mph",
+  "exercise_name": "Running, 5 mph",
+  "urdu_name": "دوڑنا (5 میل)",
+  "met_value": 8.5,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "ankle",
+   "foot"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "jumping"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_foot",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "jogging",
+  "harder_key": "running_6mph",
+  "cue": "Comfortable run; walk breaks are fine."
+ },
+ {
+  "id": 103,
+  "source_key": "cycling_leisure",
+  "exercise_name": "Cycling outdoors (leisure)",
+  "urdu_name": "سائیکل چلانا",
+  "met_value": 4.0,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "seated",
+  "risks": [
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "older",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": null,
+  "harder_key": "cycling_stationary_moderate",
+  "cue": "Easy pace on a safe road or park path; wear a helmet."
+ },
+ {
+  "id": 104,
+  "source_key": "swimming_laps_slow",
+  "exercise_name": "Swimming laps (slow freestyle)",
+  "urdu_name": "تیراکی (لیپس)",
+  "met_value": 5.8,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "pool"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "shoulder",
+   "neck"
+  ],
+  "impact": "none",
+  "position": "water",
+  "risks": [
+   "overhead"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "pain_neck",
+   "pain_shoulder"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": "swimming_leisure",
+  "harder_key": null,
+  "cue": "Easy front crawl, rest at the wall between lengths."
+ },
+ {
+  "id": 105,
+  "source_key": "water_aerobics",
+  "exercise_name": "Water aerobics",
+  "urdu_name": "پانی میں ایروبکس",
+  "met_value": 5.5,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "pool"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "water",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": "water_walking",
+  "harder_key": null,
+  "cue": "Chest-deep water, follow the class moves; the water supports the joints."
+ },
+ {
+  "id": 106,
+  "source_key": "water_walking",
+  "exercise_name": "Walking in water",
+  "urdu_name": "پانی میں چلنا",
+  "met_value": 4.8,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "pool"
+  ],
+  "level": "beginner",
+  "loads": [],
+  "impact": "none",
+  "position": "water",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": null,
+  "harder_key": "water_aerobics",
+  "cue": "Walk across the shallow end at a steady pace."
+ },
+ {
+  "id": 107,
+  "source_key": "table_tennis",
+  "exercise_name": "Table tennis",
+  "urdu_name": "ٹیبل ٹینس",
+  "met_value": 4.0,
+  "kind": "sport",
+  "muscles": [
+   "arms",
+   "legs"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder",
+   "wrist"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [
+   "pain_shoulder",
+   "pain_wrist"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Rally at an easy pace to warm up."
+ },
+ {
+  "id": 108,
+  "source_key": "volleyball",
+  "exercise_name": "Volleyball (non-competitive)",
+  "urdu_name": "والی بال",
+  "met_value": 3.0,
+  "kind": "sport",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder",
+   "knee",
+   "ankle"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "overhead",
+   "jumping"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pain_shoulder",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 45,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Warm up the shoulders first."
+ },
+ {
+  "id": 109,
+  "source_key": "basketball_shooting",
+  "exercise_name": "Basketball (shooting baskets)",
+  "urdu_name": "باسکٹ بال",
+  "met_value": 5.0,
+  "kind": "sport",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder",
+   "knee"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [
+   "overhead"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "pain_knee",
+   "pain_shoulder"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Shoot from different spots, jog to fetch the ball."
+ },
+ {
+  "id": 110,
+  "source_key": "tennis_doubles",
+  "exercise_name": "Tennis (doubles)",
+  "urdu_name": "ٹینس",
+  "met_value": 4.5,
+  "kind": "sport",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "outdoor"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "shoulder",
+   "elbow",
+   "knee"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [
+   "overhead"
+  ],
+  "excluded_for": [
+   "heart_disease",
+   "pain_elbow",
+   "pain_knee",
+   "pain_shoulder"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 60,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Warm up with short rallies."
+ },
+ {
+  "id": 111,
+  "source_key": "squash",
+  "exercise_name": "Squash",
+  "urdu_name": "اسکواش",
+  "met_value": 7.3,
+  "kind": "sport",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "advanced",
+  "loads": [
+   "knee",
+   "ankle",
+   "shoulder"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "jumping",
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pain_shoulder",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 40,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Warm up well; wear eye protection."
+ },
+ {
+  "id": 112,
+  "source_key": "hockey_field",
+  "exercise_name": "Field hockey",
+  "urdu_name": "ہاکی",
+  "met_value": 7.8,
+  "kind": "sport",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "outdoor"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "back",
+   "knee",
+   "ankle"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "contact",
+   "fall_risk"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_back",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 60,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Warm up and wear shin guards."
+ },
+ {
+  "id": 113,
+  "source_key": "boxing_bag",
+  "exercise_name": "Punching bag (boxing)",
+  "urdu_name": "پنچنگ بیگ",
+  "met_value": 5.8,
+  "kind": "sport",
+  "muscles": [
+   "arms",
+   "shoulders",
+   "core"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "shoulder",
+   "wrist",
+   "neck"
+  ],
+  "impact": "none",
+  "position": "standing",
+  "risks": [
+   "contact"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "pain_neck",
+   "pain_shoulder",
+   "pain_wrist",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Wrap your hands, punch in short rounds with rests."
+ },
+ {
+  "id": 114,
+  "source_key": "martial_arts",
+  "exercise_name": "Martial arts (karate, taekwondo, judo)",
+  "urdu_name": "مارشل آرٹس",
+  "met_value": 10.3,
+  "kind": "sport",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "gym",
+  "place": [
+   "gym"
+  ],
+  "level": "advanced",
+  "loads": [
+   "knee",
+   "shoulder",
+   "back",
+   "neck"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "contact",
+   "fall_risk",
+   "jumping"
+  ],
+  "excluded_for": [
+   "asthma",
+   "back_pain",
+   "heart_disease",
+   "hypertension",
+   "knee_pain",
+   "older",
+   "pain_back",
+   "pain_knee",
+   "pain_neck",
+   "pain_shoulder",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 60,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Train with a qualified coach."
+ },
+ {
+  "id": 115,
+  "source_key": "rope_skipping_slow",
+  "exercise_name": "Rope skipping (slow)",
+  "urdu_name": "رسی کودنا (آہستہ)",
+  "met_value": 8.3,
+  "kind": "cardio",
+  "muscles": [
+   "legs"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "home",
+   "outdoor"
+  ],
+  "level": "intermediate",
+  "loads": [
+   "knee",
+   "ankle",
+   "foot"
+  ],
+  "impact": "high",
+  "position": "standing",
+  "risks": [
+   "jumping"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_foot",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "seconds",
+  "default_sets": 5,
+  "default_reps": null,
+  "default_seconds": 60,
+  "default_minutes": null,
+  "easier_key": "jogging_in_place",
+  "harder_key": "rope_skipping",
+  "cue": "Slow two-foot bounce, rest between rounds."
+ },
+ {
+  "id": 116,
+  "source_key": "cultural_dance",
+  "exercise_name": "Cultural dance (bhangra, luddi, attan)",
+  "urdu_name": "بھنگڑا / لڈی",
+  "met_value": 4.5,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease",
+   "pain_ankle",
+   "pain_knee"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 20,
+  "easier_key": "marching_in_place",
+  "harder_key": "dancing",
+  "cue": "Dance to your favourite songs at home."
+ },
+ {
+  "id": 117,
+  "source_key": "zumba_home",
+  "exercise_name": "Zumba (home video)",
+  "urdu_name": "زومبا",
+  "met_value": 5.5,
+  "kind": "cardio",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "home"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "low",
+  "position": "standing",
+  "risks": [],
+  "excluded_for": [
+   "heart_disease",
+   "pain_ankle",
+   "pain_knee"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 25,
+  "easier_key": "home_cardio_video",
+  "harder_key": null,
+  "cue": "Follow a beginner routine; low-impact options are fine."
+ },
+ {
+  "id": 118,
+  "source_key": "frisbee",
+  "exercise_name": "Frisbee",
+  "urdu_name": "فریزبی",
+  "met_value": 3.0,
+  "kind": "sport",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "home_basic",
+  "place": [
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [
+   "shoulder"
+  ],
+  "impact": "low",
+  "position": "moving",
+  "risks": [],
+  "excluded_for": [
+   "pain_shoulder"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Throw and chase at an easy pace."
+ },
+ {
+  "id": 119,
+  "source_key": "active_games",
+  "exercise_name": "Active games with children (pithu garam, tag)",
+  "urdu_name": "بچوں کے ساتھ کھیل",
+  "met_value": 5.8,
+  "kind": "sport",
+  "muscles": [
+   "full_body"
+  ],
+  "equipment_tier": "none",
+  "place": [
+   "outdoor"
+  ],
+  "level": "beginner",
+  "loads": [
+   "knee",
+   "ankle"
+  ],
+  "impact": "high",
+  "position": "moving",
+  "risks": [
+   "fall_risk",
+   "jumping"
+  ],
+  "excluded_for": [
+   "back_pain",
+   "heart_disease",
+   "knee_pain",
+   "older",
+   "pain_ankle",
+   "pain_knee",
+   "pregnancy",
+   "pregnant"
+  ],
+  "dose_unit": "minutes",
+  "default_sets": null,
+  "default_reps": null,
+  "default_seconds": null,
+  "default_minutes": 30,
+  "easier_key": null,
+  "harder_key": null,
+  "cue": "Play in a safe open space."
+ }
+]

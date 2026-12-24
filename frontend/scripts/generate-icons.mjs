@@ -26,14 +26,6 @@ const OUT_DIR = path.resolve(__dirname, "../public/icons")
 const BRAND_GREEN = [0x6c, 0x9e, 0x36]
 const CREAM = [0xff, 0xf8, 0xee]
 
-function hexToRgb(hex) {
-  return [
-    parseInt(hex.slice(1, 3), 16),
-    parseInt(hex.slice(3, 5), 16),
-    parseInt(hex.slice(5, 7), 16),
-  ]
-}
-
 /** Signed distance-ish membership tests, all in normalized [0,1] icon space. */
 function inCircle(x, y, cx, cy, r) {
   const dx = x - cx

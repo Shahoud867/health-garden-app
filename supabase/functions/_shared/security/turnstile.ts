@@ -21,6 +21,13 @@ export interface TurnstileVerifyOptions {
   readonly remoteIp?: string;
   /** Injectable for tests; defaults to the ambient `fetch`. */
   readonly fetchImpl?: typeof fetch;
+  /**
+   * Hostnames our widget runs on. When given, a token solved on any other
+   * site (for example a phishing copy of ours) is refused.
+   */
+  readonly expectedHostnames?: readonly string[];
+  /** Milliseconds before giving up on Cloudflare; default 5000. */
+  readonly timeoutMs?: number;
 }
 
 export interface TurnstileVerifyResult {
@@ -31,6 +38,7 @@ export interface TurnstileVerifyResult {
 
 interface TurnstileApiResponse {
   readonly success: boolean;
+  readonly hostname?: string;
   readonly ['error-codes']?: readonly string[];
 }
 
@@ -46,7 +54,7 @@ interface TurnstileApiResponse {
 export async function verifyTurnstileToken(
   options: TurnstileVerifyOptions,
 ): Promise<TurnstileVerifyResult> {
-  const { secretKey, token, remoteIp, fetchImpl = fetch } = options;
+  const { secretKey, token, remoteIp, fetchImpl = fetch, expectedHostnames } = options;
 
   if (token.trim() === '') {
     return { success: false, errorCodes: ['missing-input-response'] };
@@ -58,12 +66,22 @@ export async function verifyTurnstileToken(
   }
 
   try {
-    const response = await fetchImpl(VERIFY_URL, { method: 'POST', body });
+    const response = await fetchImpl(VERIFY_URL, {
+      method: 'POST',
+      body,
+      signal: AbortSignal.timeout(options.timeoutMs ?? 5000),
+    });
     if (!response.ok) {
       return { success: false, errorCodes: [`http-${response.status}`] };
     }
 
     const parsed = (await response.json()) as TurnstileApiResponse;
+    if (
+      parsed.success === true && expectedHostnames !== undefined && expectedHostnames.length > 0 &&
+      !expectedHostnames.includes(parsed.hostname ?? '')
+    ) {
+      return { success: false, errorCodes: ['hostname-mismatch'] };
+    }
     return {
       success: parsed.success === true,
       errorCodes: parsed['error-codes'] ?? [],

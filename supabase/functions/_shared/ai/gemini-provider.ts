@@ -13,9 +13,9 @@
  * `TURNSTILE_SECRET_KEY` in `_shared/security/turnstile.ts`.
  */
 
-import type { AiProvider, PlanContent, PlanRequest, UserContext } from './provider.ts';
+import type { AiProvider, PlanNoteRequest, UserContext } from './provider.ts';
 import { buildChatSystemPrompt, buildPlanSystemPrompt } from './system-prompt.ts';
-import { buildPlanUserPrompt, maxOutputTokensFor } from './plan-prompt.ts';
+import { buildPlanNotePrompt, PLAN_NOTE_MAX_TOKENS } from './plan-prompt.ts';
 
 const CHAT_MAX_OUTPUT_TOKENS = 512;
 
@@ -42,9 +42,23 @@ export class GeminiRequestError extends Error {
 
 interface GeminiResponseBody {
   readonly candidates?: readonly {
+    readonly finishReason?: string;
     readonly content?: { readonly parts?: readonly { readonly text?: string }[] };
   }[];
+  readonly promptFeedback?: { readonly blockReason?: string };
 }
+
+/** Finish reasons whose text must never be shown: the answer was stopped by a
+ * safety or policy filter, so any partial text is untrustworthy. */
+const BLOCKED_FINISH_REASONS: ReadonlySet<string> = new Set([
+  'SAFETY',
+  'RECITATION',
+  'BLOCKLIST',
+  'PROHIBITED_CONTENT',
+  'SPII',
+  'LANGUAGE',
+  'OTHER',
+]);
 
 export class GeminiProvider implements AiProvider {
   constructor(
@@ -54,33 +68,38 @@ export class GeminiProvider implements AiProvider {
   ) {}
 
   chat(message: string, context: UserContext): Promise<string> {
-    return this.generateText(buildChatSystemPrompt(context), message, CHAT_MAX_OUTPUT_TOKENS);
+    // A chat reply cut off at the token limit is still useful; a plan is not.
+    return this.generateText(buildChatSystemPrompt(context), message, CHAT_MAX_OUTPUT_TOKENS, true);
   }
 
-  async generatePlan(request: PlanRequest): Promise<PlanContent> {
-    const prompt = buildPlanUserPrompt(request);
-    const text = await this.generateText(
+  writePlanNote(request: PlanNoteRequest): Promise<string> {
+    return this.generateText(
       buildPlanSystemPrompt(),
-      prompt,
-      maxOutputTokensFor(request.planType),
+      buildPlanNotePrompt(request),
+      PLAN_NOTE_MAX_TOKENS,
+      false,
     );
-    return { text, generatedWith: `gemini:${this.model}` };
   }
 
   private async generateText(
     systemPrompt: string,
     userMessage: string,
     maxOutputTokens: number,
+    acceptTruncated: boolean,
   ): Promise<string> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
       const response = await this.fetchImpl(
-        `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent?key=${this.apiKey}`,
+        // The key travels in a header, never the URL, so it cannot leak into
+        // proxy, CDN or error logs that record request URLs.
+        `https://generativelanguage.googleapis.com/v1beta/models/${
+          encodeURIComponent(this.model)
+        }:generateContent`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
           signal: controller.signal,
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -95,8 +114,21 @@ export class GeminiProvider implements AiProvider {
       }
 
       const body = (await response.json()) as GeminiResponseBody;
-      const text = body.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (text === undefined || text.trim() === '') {
+      if (body.promptFeedback?.blockReason !== undefined) {
+        throw new GeminiRequestError(
+          `Gemini blocked the prompt (${body.promptFeedback.blockReason})`,
+        );
+      }
+      const candidate = body.candidates?.[0];
+      const finishReason = candidate?.finishReason;
+      if (finishReason !== undefined && BLOCKED_FINISH_REASONS.has(finishReason)) {
+        throw new GeminiRequestError(`Gemini stopped the answer (${finishReason})`);
+      }
+      if (finishReason === 'MAX_TOKENS' && !acceptTruncated) {
+        throw new GeminiRequestError('Gemini answer was cut off at the token limit');
+      }
+      const text = (candidate?.content?.parts ?? []).map((part) => part.text ?? '').join('');
+      if (text.trim() === '') {
         throw new GeminiRequestError('Gemini response contained no text');
       }
       return text;

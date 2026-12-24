@@ -41,11 +41,12 @@ export async function signIn(
   return data.session
 }
 
-export async function signInWithGoogle(): Promise<void> {
+/** `returnPath` brings the user back to the same screen (e.g. "/profile"). */
+export async function signInWithGoogle(returnPath = "/"): Promise<void> {
   const { error } = await withTimeout(
     supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: `${window.location.origin}${returnPath}` },
     }),
     QUERY_TIMEOUT_MS,
     "Could not sign you in — please check your connection and try again.",
@@ -105,10 +106,20 @@ export async function getSession(): Promise<Session | null> {
 
 /** Thin re-export so screens/hooks never import `supabase` directly for auth state. */
 export function onAuthStateChange(
-  callback: (session: Session | null) => void,
+  callback: (session: Session | null, event: string) => void,
 ): () => void {
   const {
     data: { subscription },
-  } = supabase.auth.onAuthStateChange((_event, session) => callback(session))
+  } = supabase.auth.onAuthStateChange((event, session) => callback(session, event))
   return () => subscription.unsubscribe()
+}
+
+/** Signs this account out on every phone and browser, not just this one. */
+export async function signOutEverywhere(): Promise<void> {
+  const { error } = await withTimeout(
+    supabase.auth.signOut({ scope: "global" }),
+    QUERY_TIMEOUT_MS,
+    "Could not sign you out — please check your connection and try again.",
+  )
+  if (error) throw normalizeError(error)
 }

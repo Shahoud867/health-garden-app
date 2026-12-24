@@ -1,3 +1,4 @@
+import { hg } from "../design/tokens"
 import {
   createContext,
   useCallback,
@@ -25,9 +26,9 @@ const TONE_STYLES: Record<ToastTone, {
   border: string
   icon: string
 }> = {
-  success: { background: "#eef6e2", border: "#b9d99a", icon: "✓" },
-  error: { background: "#fdeeea", border: "#f0b8a8", icon: "!" },
-  info: { background: "#eaf4f6", border: "#a9d3da", icon: "i" },
+  success: { background: hg.greenTint, border: hg.greenMid, icon: "✓" },
+  error: { background: hg.clayTint, border: hg.clayRose, icon: "!" },
+  info: { background: hg.waterTint, border: hg.waterMid, icon: "i" },
 }
 
 const AUTO_DISMISS_MS = 4500
@@ -69,19 +70,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               }}
             >
               <span
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black text-white"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-black text-white"
                 style={{
                   background:
                     toast.tone === "error"
-                      ? "#c85a3d"
+                      ? hg.clay
                       : toast.tone === "success"
-                        ? "#6c9e36"
-                        : "#3b8f9f",
+                        ? hg.green
+                        : hg.water,
                 }}
               >
                 {style.icon}
               </span>
-              <span className="text-[13px] font-semibold leading-snug text-[#2c2418]">
+              <span className="text-[14px] font-semibold leading-snug text-hg-ink">
                 {toast.message}
               </span>
             </button>

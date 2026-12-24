@@ -30,6 +30,23 @@ export function isOfflineLikeError(err: unknown): boolean {
   )
 }
 
+/**
+ * True only when the database refused the data itself: bad data (SQLSTATE
+ * class 22), a broken rule (23) or a raised exception (P0001). Only these
+ * drop a queued item. A permission refusal (42501) or a PostgREST error
+ * (PGRST...) is kept: it also happens when the session could not be
+ * refreshed (the write then goes out without a user) or while a deploy
+ * reloads the schema, and the same log would succeed later (audit 2 F7).
+ * Anything we cannot classify is kept too: losing a log is worse than
+ * retrying it.
+ */
+export function isDefiniteRefusal(err: unknown): boolean {
+  return (
+    err instanceof AppError &&
+    /^(?:2[23][0-9A-Z]{3}|P0001)$/.test(err.code)
+  )
+}
+
 const DB_NAME = "health-garden-offline"
 const DB_VERSION = 1
 const STORE_NAME = "pending_writes"
@@ -41,13 +58,27 @@ export interface QueuedWrite {
   type: QueuedWriteType
   payload: unknown
   createdAt: string
-  /** Monotonic tiebreaker for replay order. `createdAt` alone is only
-   * millisecond-resolution -- two writes queued in the same millisecond
-   * (a real possibility: two rapid taps while offline) would otherwise sort
-   * by IndexedDB's primary-key order, i.e. by the random `id` UUID, not by
-   * the order they actually happened in. `seq` is strictly increasing
-   * within a page session, so `getQueuedWrites()`'s sort is never ambiguous. */
+  /** Replay order. Assigned inside the same IndexedDB transaction as the
+   * insert, as one more than the highest seq already stored, so it keeps
+   * increasing across reloads and between tabs (IndexedDB runs overlapping
+   * read-write transactions on a store one after another). The old
+   * per-page counter restarted at 1 on every reload (A7). */
   seq: number
+}
+
+/** The account a queued write belongs to (users.id), or "" if unknown. */
+export function queuedUserId(item: QueuedWrite): string {
+  const p = item.payload as { userId?: unknown } | null
+  return typeof p?.userId === "string" ? p.userId : ""
+}
+
+/** seq, then time, then id: a total order, the same on every device. */
+export function compareQueued(a: QueuedWrite, b: QueuedWrite): number {
+  return (
+    (a.seq ?? 0) - (b.seq ?? 0) ||
+    a.createdAt.localeCompare(b.createdAt) ||
+    a.id.localeCompare(b.id)
+  )
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -64,29 +95,38 @@ function openDb(): Promise<IDBDatabase> {
   })
 }
 
-let sequenceCounter = 0
-
 export async function enqueueWrite(
   type: QueuedWriteType,
   payload: unknown,
 ): Promise<QueuedWrite> {
   const db = await openDb()
-  sequenceCounter += 1
-  const item: QueuedWrite = {
-    id: crypto.randomUUID(),
-    type,
-    payload,
-    createdAt: new Date().toISOString(),
-    seq: sequenceCounter,
+  try {
+    return await new Promise<QueuedWrite>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite")
+      const store = tx.objectStore(STORE_NAME)
+      let item: QueuedWrite | null = null
+      const all = store.getAll()
+      all.onsuccess = () => {
+        const maxSeq = (all.result as QueuedWrite[]).reduce(
+          (m, w) => Math.max(m, typeof w.seq === "number" ? w.seq : 0),
+          0,
+        )
+        item = {
+          id: crypto.randomUUID(),
+          type,
+          payload,
+          createdAt: new Date().toISOString(),
+          seq: maxSeq + 1,
+        }
+        store.add(item)
+      }
+      tx.oncomplete = () => (item ? resolve(item) : reject(new Error("Could not queue that entry.")))
+      tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error)
+    })
+  } finally {
+    db.close()
   }
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readwrite")
-    tx.objectStore(STORE_NAME).add(item)
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error)
-  })
-  db.close()
-  return item
 }
 
 /** Oldest first -- replay order matters (e.g. two weight logs for the same
@@ -100,14 +140,7 @@ export async function getQueuedWrites(): Promise<QueuedWrite[]> {
     req.onerror = () => reject(req.error)
   })
   db.close()
-  // `seq` first (see QueuedWrite's doc comment); `createdAt` only as a
-  // fallback for any pre-existing queued item written before `seq` existed
-  // (a real IndexedDB persists across a deploy, unlike this test suite's
-  // fresh in-memory fake-indexeddb each run).
-  return items.sort((a, b) => {
-    if (a.seq !== undefined && b.seq !== undefined) return a.seq - b.seq
-    return a.createdAt.localeCompare(b.createdAt)
-  })
+  return items.sort(compareQueued)
 }
 
 export async function removeQueuedWrite(id: string): Promise<void> {

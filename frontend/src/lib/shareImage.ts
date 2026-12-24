@@ -1,3 +1,4 @@
+import { hg } from "../design/tokens"
 import type { Lang, PlantState } from "../types"
 import { CYCLE_LENGTH } from "../types"
 
@@ -14,11 +15,11 @@ import { CYCLE_LENGTH } from "../types"
  */
 
 const PLANT_COLOR: Record<PlantState["type"], string> = {
-  cactus: "#d96d20",
-  sunflower: "#6c9e36",
-  bellflower: "#3b8f9f",
-  bamboo: "#dca11b",
-  succulent: "#7c7d4b",
+  cactus: hg.clay,
+  sunflower: hg.green,
+  bellflower: hg.water,
+  bamboo: hg.gold,
+  succulent: hg.olive,
 }
 
 const WIDTH = 1200
@@ -44,14 +45,14 @@ export async function renderGardenShareImage({
   }
 
   const bg = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT)
-  bg.addColorStop(0, "#fbf4e8")
-  bg.addColorStop(1, "#f7eddc")
+  bg.addColorStop(0, hg.paper)
+  bg.addColorStop(1, hg.linen)
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
 
   ctx.textBaseline = "alphabetic"
   ctx.textAlign = "left"
-  ctx.fillStyle = "#241f15"
+  ctx.fillStyle = hg.ink
   ctx.font = "700 52px system-ui, -apple-system, sans-serif"
   const heading =
     lang === "ur"
@@ -59,7 +60,7 @@ export async function renderGardenShareImage({
       : `${displayName ? `${displayName}’s` : "My"} Health Garden`
   ctx.fillText(heading, 64, 96)
 
-  ctx.fillStyle = "#6e5d4a"
+  ctx.fillStyle = hg.quiet
   ctx.font = "400 24px system-ui, -apple-system, sans-serif"
   ctx.fillText(
     lang === "ur"
@@ -81,7 +82,7 @@ export async function renderGardenShareImage({
     // Progress ring
     ctx.beginPath()
     ctx.arc(cx, cy, 72, 0, Math.PI * 2)
-    ctx.strokeStyle = "#eadcc7"
+    ctx.strokeStyle = hg.lineSoft
     ctx.lineWidth = 10
     ctx.stroke()
 
@@ -105,9 +106,9 @@ export async function renderGardenShareImage({
     if (plant.metToday) {
       ctx.beginPath()
       ctx.arc(cx + 54, cy - 54, 16, 0, Math.PI * 2)
-      ctx.fillStyle = "#6c9e36"
+      ctx.fillStyle = hg.green
       ctx.fill()
-      ctx.strokeStyle = "#fff8ee"
+      ctx.strokeStyle = hg.cream
       ctx.lineWidth = 3
       ctx.beginPath()
       ctx.moveTo(cx + 47, cy - 54)
@@ -116,14 +117,14 @@ export async function renderGardenShareImage({
       ctx.stroke()
     }
 
-    ctx.fillStyle = "#241f15"
+    ctx.fillStyle = hg.ink
     ctx.font = "700 19px system-ui, -apple-system, sans-serif"
     ctx.textAlign = "center"
     ctx.fillText(lang === "ur" ? plant.goalUr : plant.goal, cx, cy + 108)
     ctx.textAlign = "left"
   })
 
-  ctx.fillStyle = "#8b6f46"
+  ctx.fillStyle = hg.quiet
   ctx.font = "400 20px system-ui, -apple-system, sans-serif"
   ctx.fillText(lang === "ur" ? "ہیلتھ گارڈن" : "Health Garden", 64, HEIGHT - 48)
 

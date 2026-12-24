@@ -1,23 +1,12 @@
 import { assertEquals, assertRejects, assertStringIncludes } from '@std/assert';
 import { GeminiProvider, GeminiRequestError } from './gemini-provider.ts';
-import type { PlanRequest } from './provider.ts';
+import type { PlanNoteRequest } from './provider.ts';
 
-const dietPlanRequest: PlanRequest = {
+const noteRequest: PlanNoteRequest = {
   planType: 'diet',
-  periodDays: 7,
+  language: 'en',
   goal: 'lose_weight',
-  conditions: [],
-  activityLevel: 'moderate',
-  dailyCalorieTarget: 1800,
-  dailyProteinTargetG: 90,
-  mealsPerDay: 3,
-  workoutDaysPerWeek: 3,
-  workoutSessionMinutes: 30,
-  recentActivity: { avgDailyCalories: null, workoutDaysLast14: null, latestWeightKg: null },
-  candidateRecipes: [
-    { id: 1, name: 'Daal Chawal', urduName: null, calories: 400, proteinG: 15, costPkr: null },
-  ],
-  candidateExercises: [],
+  summary: 'Day 1 (1810 kcal): breakfast Anda paratha; lunch Daal mash + Chapati',
   adjustmentReason: null,
 };
 
@@ -98,17 +87,104 @@ Deno.test('GeminiProvider.chat', async (t) => {
   });
 });
 
-Deno.test('GeminiProvider.generatePlan', async (t) => {
-  await t.step('wraps the response text with provider metadata', async () => {
+Deno.test('GeminiProvider.writePlanNote', async (t) => {
+  await t.step('returns the note text', async () => {
     const provider = new GeminiProvider(
       'test-key',
       'gemini-2.0-flash',
       fakeFetch({ candidates: [{ content: { parts: [{ text: 'Day 1: ...' }] } }] }),
     );
 
-    const plan = await provider.generatePlan(dietPlanRequest);
+    assertEquals(await provider.writePlanNote(noteRequest), 'Day 1: ...');
+  });
+});
 
-    assertEquals(plan.text, 'Day 1: ...');
-    assertEquals(plan.generatedWith, 'gemini:gemini-2.0-flash');
+Deno.test('GeminiProvider keeps the API key out of the URL and sends it as a header', async () => {
+  let capturedUrl = '';
+  let capturedHeaders: Headers | undefined;
+  const spyFetch = ((url: string, init?: RequestInit) => {
+    capturedUrl = url;
+    capturedHeaders = new Headers(init!.headers);
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] }),
+    });
+  }) as unknown as typeof fetch;
+
+  await new GeminiProvider('secret-test-key', 'gemini-x', spyFetch).chat('hi', {
+    conditions: [],
+    recentGardenSummary: '',
+  });
+  assertEquals(capturedUrl.includes('secret-test-key'), false);
+  assertEquals(capturedUrl.includes('key='), false);
+  assertEquals(capturedHeaders?.get('x-goog-api-key'), 'secret-test-key');
+});
+
+Deno.test('GeminiProvider joins every text part of the first candidate', async () => {
+  const provider = new GeminiProvider(
+    'k',
+    'm',
+    fakeFetch({
+      candidates: [{ content: { parts: [{ text: 'Day 1: daal. ' }, { text: 'Day 2: sabzi.' }] } }],
+    }),
+  );
+  assertEquals(await provider.writePlanNote(noteRequest), 'Day 1: daal. Day 2: sabzi.');
+});
+
+Deno.test('GeminiProvider refuses blocked or cut-off answers so the fallback is used', async (t) => {
+  for (const finishReason of ['SAFETY', 'RECITATION', 'PROHIBITED_CONTENT', 'BLOCKLIST']) {
+    // deno-lint-ignore no-await-in-loop -- test steps must run one at a time
+    await t.step(`chat with finishReason ${finishReason}`, async () => {
+      const provider = new GeminiProvider(
+        'k',
+        'm',
+        fakeFetch({ candidates: [{ finishReason, content: { parts: [{ text: 'partial' }] } }] }),
+      );
+      await assertRejects(
+        () => provider.chat('hi', { conditions: [], recentGardenSummary: '' }),
+        GeminiRequestError,
+      );
+    });
+  }
+
+  await t.step('a prompt blocked before any candidate', async () => {
+    const provider = new GeminiProvider(
+      'k',
+      'm',
+      fakeFetch({ promptFeedback: { blockReason: 'SAFETY' } }),
+    );
+    await assertRejects(
+      () => provider.chat('hi', { conditions: [], recentGardenSummary: '' }),
+      GeminiRequestError,
+    );
+  });
+
+  await t.step(
+    'a plan note cut off by MAX_TOKENS is refused (the template note is used)',
+    async () => {
+      const provider = new GeminiProvider(
+        'k',
+        'm',
+        fakeFetch({
+          candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: 'Day 1: ' }] } }],
+        }),
+      );
+      await assertRejects(() => provider.writePlanNote(noteRequest), GeminiRequestError);
+    },
+  );
+
+  await t.step('a chat reply cut off by MAX_TOKENS is still shown', async () => {
+    const provider = new GeminiProvider(
+      'k',
+      'm',
+      fakeFetch({
+        candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [{ text: 'Walk daily.' }] } }],
+      }),
+    );
+    assertEquals(
+      await provider.chat('hi', { conditions: [], recentGardenSummary: '' }),
+      'Walk daily.',
+    );
   });
 });

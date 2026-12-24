@@ -1,3 +1,4 @@
+import { hg } from "../design/tokens"
 import { useState } from "react"
 import type { NavProps } from "../types"
 import { t } from "../types"
@@ -115,9 +116,9 @@ export default function AuthScreen({
   const fieldStyle = {
     width: "100%",
     borderRadius: 18,
-    border: "1.5px solid #e6d5ba",
-    background: "#fffaf1",
-    color: "#2c2418",
+    border: "1.5px solid var(--color-hg-line)",
+    background: hg.paper,
+    color: hg.ink,
     fontSize: 15,
     fontFamily: "'Nunito', sans-serif",
     outline: "none",
@@ -129,12 +130,12 @@ export default function AuthScreen({
       <div className="min-h-screen px-5 pb-24 pt-5">
         <button
           onClick={() => navigate("landing")}
-          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
         >
           <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
         </button>
         <Panel className="mx-auto max-w-[420px] px-6 py-8 text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#fff1da]">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-hg-sand">
             <PlantSVG plant="bellflower" stage={1} size={58} />
           </div>
           <PageTitle
@@ -146,14 +147,14 @@ export default function AuthScreen({
           {needsConfirmation && email && (
             <button
               onClick={handleResend}
-              className="mt-4 text-sm font-bold text-[#d96d20]"
+              className="mt-4 text-sm font-bold text-hg-clay"
             >
               {lang === "ur" ? "دوبارہ بھیجیں" : "Resend email"}
             </button>
           )}
           <button
             onClick={() => navigate("login")}
-            className="mt-8 rounded-full bg-[#6c9e36] px-7 py-3.5 font-extrabold text-white"
+            className="mt-8 rounded-full bg-hg-green px-7 py-3.5 font-extrabold text-white"
           >
             {t("logIn", lang)}
           </button>
@@ -179,7 +180,7 @@ export default function AuthScreen({
           />
           <button
             onClick={() => navigate("login")}
-            className="mt-6 rounded-full border border-[#e6d5ba] bg-[#fff8ee] px-6 py-3 font-extrabold text-[#2c2418]"
+            className="mt-6 rounded-full border border-hg-line bg-hg-cream px-6 py-3 font-extrabold text-hg-ink"
           >
             {t("back", lang)}
           </button>
@@ -205,13 +206,13 @@ export default function AuthScreen({
                 mode === "login" || mode === "signup" ? "landing" : "login",
               )
             }
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+            className="inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
           >
             <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
           </button>
           <button
             onClick={() => setLang(lang === "en" ? "ur" : "en")}
-            className="rounded-full border border-[#e6d5ba] bg-[#fff8ee] px-4 py-2 text-sm font-extrabold text-[#2c2418]"
+            className="rounded-full border border-hg-line bg-hg-cream px-4 py-2 text-sm font-extrabold text-hg-ink"
           >
             {lang === "en" ? "اردو" : "English"}
           </button>
@@ -256,7 +257,7 @@ export default function AuthScreen({
               <div>
                 <label
                   htmlFor="auth-name"
-                  className="mb-1.5 block text-sm font-bold text-[#5f523f]"
+                  className="mb-1.5 block text-sm font-bold text-hg-ink-soft"
                 >
                   {t("name", lang)}
                 </label>
@@ -278,7 +279,7 @@ export default function AuthScreen({
             <div>
               <label
                 htmlFor="auth-email"
-                className="mb-1.5 block text-sm font-bold text-[#5f523f]"
+                className="mb-1.5 block text-sm font-bold text-hg-ink-soft"
               >
                 {t("email", lang)}
               </label>
@@ -298,7 +299,7 @@ export default function AuthScreen({
               <div>
                 <label
                   htmlFor="auth-password"
-                  className="mb-1.5 block text-sm font-bold text-[#5f523f]"
+                  className="mb-1.5 block text-sm font-bold text-hg-ink-soft"
                 >
                   {t("password", lang)}
                 </label>
@@ -319,7 +320,7 @@ export default function AuthScreen({
                   <button
                     type="button"
                     onClick={() => navigate("forgot-password")}
-                    className="mt-2 text-sm font-bold text-[#d96d20]"
+                    className="mt-2 text-sm font-bold text-hg-clay"
                   >
                     {t("forgotPassword", lang)}
                   </button>
@@ -331,9 +332,9 @@ export default function AuthScreen({
               type="submit"
               disabled={loading}
               className="flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 font-extrabold text-white shadow-[0_12px_26px_rgba(108,158,54,0.16)] disabled:opacity-70"
-              style={{ background: loading ? "#9fc26d" : "#6c9e36" }}
+              style={{ background: loading ? hg.greenMid : hg.green }}
             >
-              {loading && <Spinner size={16} color="#fff" />}
+              {loading && <Spinner size={16} color={hg.white} />}
               {loading ? t("loading", lang) : titles[mode]}
             </button>
           </form>
@@ -341,34 +342,34 @@ export default function AuthScreen({
           {mode !== "forgot-password" && (
             <>
               <div className="my-5 flex items-center gap-3">
-                <div className="h-px flex-1 bg-[#eadcc7]" />
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#8b6f46]">
+                <div className="h-px flex-1 bg-hg-line-soft" />
+                <span className="text-sm font-bold uppercase tracking-[0.2em] text-hg-quiet">
                   {t("orContinue", lang)}
                 </span>
-                <div className="h-px flex-1 bg-[#eadcc7]" />
+                <div className="h-px flex-1 bg-hg-line-soft" />
               </div>
 
               <button
                 type="button"
                 onClick={handleGoogle}
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-3 rounded-full border border-[#e6d5ba] bg-[#fff8ee] px-5 py-3.5 font-extrabold text-[#2c2418] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-3 rounded-full border border-hg-line bg-hg-cream px-5 py-3.5 font-extrabold text-hg-ink disabled:opacity-60"
               >
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-white shadow-sm">
-                  <LeafIcon className="h-4 w-4 text-[#6c9e36]" />
+                  <LeafIcon className="h-4 w-4 text-hg-green" />
                 </span>
                 {t("google", lang)}
               </button>
             </>
           )}
 
-          <div className="mt-6 text-center text-sm text-[#6e5d4a]">
+          <div className="mt-6 text-center text-sm text-hg-quiet">
             {mode === "login" ? (
               <>
                 {lang === "ur" ? "اکاؤنٹ نہیں؟ " : "Don't have an account? "}
                 <button
                   onClick={() => navigate("signup")}
-                  className="font-extrabold text-[#d96d20]"
+                  className="font-extrabold text-hg-clay"
                 >
                   {t("signUp", lang)}
                 </button>
@@ -380,7 +381,7 @@ export default function AuthScreen({
                   : "Already have an account? "}
                 <button
                   onClick={() => navigate("login")}
-                  className="font-extrabold text-[#d96d20]"
+                  className="font-extrabold text-hg-clay"
                 >
                   {t("logIn", lang)}
                 </button>

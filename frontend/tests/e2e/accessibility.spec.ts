@@ -2,28 +2,19 @@ import { test, expect } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 
 /**
- * Real WCAG scans against real rendered pages -- the audit's own
- * recommendation ("near-zero new infrastructure needed" against the
- * existing E2E suite's pages) applied literally. Every rule runs except
- * `color-contrast`, deliberately: a direct luminance-ratio check against
- * this app's real palette found genuine gaps (§SectionLabel text --
- * #8b6f46 on #fff8ee -- measures 4.46:1, just under the 4.5:1 AA floor for
- * normal-size text; the #d96d20 accent used for small text measures
- * 3.41:1, clearly under). Both are real findings, recorded here rather
- * than silently dropped -- but recoloring a brand palette is a design
- * decision, not a markup fix, and not something to make unilaterally
- * without whoever owns that palette weighing in. Every other WCAG rule
- * here (labels, ARIA, landmarks, alt text, form structure) *is* a markup
- * fix, and stays strictly enforced.
+ * Real WCAG scans against real rendered pages, every rule on, including
+ * colour contrast. The palette gaps this file used to record (#8b6f46 at
+ * 4.46:1, the #d96d20 accent at 3.41:1) were fixed by the colour tokens in
+ * src/design/tokens.ts, whose contrast is checked in
+ * tests/unit/designTokens.test.ts.
  */
 
-test.describe("Accessibility (WCAG, excluding color-contrast)", () => {
+test.describe("Accessibility (WCAG, colour contrast included)", () => {
   test("landing page has no structural accessibility violations", async ({
     page,
   }) => {
     await page.goto("/")
     const results = await new AxeBuilder({ page })
-      .disableRules(["color-contrast"])
       .analyze()
     expect(results.violations).toEqual([])
   })
@@ -36,7 +27,6 @@ test.describe("Accessibility (WCAG, excluding color-contrast)", () => {
     await expect(page.getByRole("heading", { name: "Log In" })).toBeVisible()
 
     const results = await new AxeBuilder({ page })
-      .disableRules(["color-contrast"])
       .analyze()
     expect(results.violations).toEqual([])
   })
@@ -52,7 +42,6 @@ test.describe("Accessibility (WCAG, excluding color-contrast)", () => {
     await expect(page.getByLabel("Full Name")).toBeVisible()
 
     const results = await new AxeBuilder({ page })
-      .disableRules(["color-contrast"])
       .analyze()
     expect(results.violations).toEqual([])
   })
@@ -65,7 +54,6 @@ test.describe("Accessibility (WCAG, excluding color-contrast)", () => {
     await expect(page.getByText("Free forever")).toBeVisible()
 
     const results = await new AxeBuilder({ page })
-      .disableRules(["color-contrast"])
       .analyze()
     expect(results.violations).toEqual([])
   })

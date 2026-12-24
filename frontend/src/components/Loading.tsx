@@ -1,3 +1,4 @@
+import { hg } from "../design/tokens"
 /** Small inline spinner for buttons/inline states — pairs with `disabled`. */
 export function Spinner({
   size = 18,
@@ -44,7 +45,7 @@ export function Skeleton({
 }) {
   return (
     <div
-      className={`animate-pulse rounded-xl bg-[#eadcc7] ${className}`}
+      className={`animate-pulse rounded-xl bg-hg-line-soft ${className}`}
       style={{ height }}
       aria-hidden="true"
     />
@@ -55,8 +56,8 @@ export function Skeleton({
 export function FullScreenLoading({ label }: { label?: string }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center">
-      <Spinner size={32} color="#6c9e36" />
-      {label && <p className="text-sm font-semibold text-[#6e5d4a]">{label}</p>}
+      <Spinner size={32} color={hg.green} />
+      {label && <p className="text-sm font-semibold text-hg-quiet">{label}</p>}
     </div>
   )
 }

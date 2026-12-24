@@ -88,18 +88,16 @@ describe('payment_gateway_transactions RLS', () => {
       status: 'initiated',
     });
 
-    // Not `expect(error).not.toBeNull()` -- unlike INSERT (whose WITH CHECK
-    // rejects the new row outright, a real error), UPDATE with no matching
-    // policy behaves like SELECT: the USING clause filters the target rows
-    // to none, so the statement itself succeeds and just affects zero rows,
-    // no error raised. The real assertion is the one below: the row is
-    // provably unchanged.
+    // Since 0016 the authenticated role has no UPDATE privilege on this
+    // table, so the write is refused outright (42501) before RLS is
+    // consulted. The real assertion is the one below: the row is provably
+    // unchanged.
     const { error } = await userA.client
       .from('payment_gateway_transactions')
       .update({ status: 'completed' })
       .eq('user_id', userA.userId);
 
-    expect(error).toBeNull();
+    expect(error?.code).toBe('42501');
 
     const { data } = await serviceRoleClient
       .from('payment_gateway_transactions')

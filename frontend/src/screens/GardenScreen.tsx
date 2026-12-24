@@ -1,3 +1,4 @@
+import { hg } from "../design/tokens"
 import { useEffect, useState } from "react"
 import type { NavProps, AppState, PlantState } from "../types"
 import { t, CYCLE_LENGTH } from "../types"
@@ -40,45 +41,37 @@ const PLANT_META: Record<string, {
     labelUr: "کیکٹس",
     goalEn: "Sugar-free",
     goalUr: "شکر سے پاک",
-    color: "#d96d20",
+    color: hg.clay,
   },
   sunflower: {
     labelEn: "Sunflower",
     labelUr: "سورج مکھی",
     goalEn: "Movement",
     goalUr: "حرکت",
-    color: "#6c9e36",
+    color: hg.green,
   },
   bellflower: {
-    labelEn: "Mint",
-    labelUr: "پودینہ",
+    labelEn: "Bellflower",
+    labelUr: "گھنٹی پھول",
     goalEn: "Hydration",
     goalUr: "پانی",
-    color: "#3b8f9f",
+    color: hg.water,
   },
   bamboo: {
-    labelEn: "Wheat Stalk",
+    labelEn: "Bamboo",
     labelUr: "بانس",
     goalEn: "Protein",
     goalUr: "پروٹین",
-    color: "#e3ab25",
+    color: hg.goldInk,
   },
   succulent: {
     labelEn: "Succulent",
     labelUr: "سکیو لَنت",
     goalEn: "Consistency",
     goalUr: "تسلسل",
-    color: "#7c7d4b",
+    color: hg.olive,
   },
 }
-
-const PLANT_ORDER: PlantType[] = [
-  "cactus",
-  "sunflower",
-  "bellflower",
-  "bamboo",
-  "succulent",
-]
 
 /** A plant's artwork stage is how many qualifying days it has banked in the
  * current cycle -- 0-2 in progress, 3 completes and graduates it. */
@@ -100,7 +93,7 @@ function PlantProgress({
   const pct = Math.min(100, (plant.cycleDays / CYCLE_LENGTH) * 100)
 
   return (
-    <div className="flex items-center gap-3 border-b border-[#eadcc7] py-3 last:border-b-0">
+    <div className="flex items-center gap-3 border-b border-hg-line-soft py-3 last:border-b-0">
       <div className="flex h-12 w-12 shrink-0 items-end justify-center">
         <PlantImage
           plant={plant.type}
@@ -111,26 +104,26 @@ function PlantProgress({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <div className="truncate text-sm font-extrabold text-[#2c2418]">
+          <div className="truncate text-sm font-extrabold text-hg-ink">
             {lang === "ur" ? meta.labelUr : meta.labelEn}
           </div>
           <div
             className="shrink-0 text-sm font-extrabold"
-            style={{ color: isResting ? "#8b6f46" : meta.color }}
+            style={{ color: isResting ? hg.quiet : meta.color }}
           >
             {plant.cycleDays}/{CYCLE_LENGTH}
           </div>
         </div>
-        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#f3ead7]">
+        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-hg-linen">
           <div
             className="h-full rounded-full transition-[width] duration-500"
             style={{
               width: `${pct}%`,
-              background: isResting ? "#d9c7a8" : meta.color,
+              background: isResting ? hg.lineStrong : meta.color,
             }}
           />
         </div>
-        <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8b6f46]">
+        <div className="mt-1 text-[14px] font-bold uppercase tracking-[0.18em] text-hg-quiet">
           {isResting
             ? lang === "ur"
               ? "آج آرام"
@@ -266,16 +259,16 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
         <div className="mb-4 flex items-center justify-between">
           <button
             onClick={() => navigate("home")}
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+            className="inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
           >
             <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
           </button>
           <button
             onClick={handleShare}
             disabled={sharing}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#6c9e36] px-4 py-2 text-[12px] font-extrabold text-white disabled:opacity-70"
+            className="inline-flex items-center gap-1.5 rounded-full bg-hg-green px-4 py-2 text-[14px] font-extrabold text-white disabled:opacity-70"
           >
-            {sharing && <Spinner size={13} color="#fff" />}
+            {sharing && <Spinner size={13} color={hg.white} />}
             {lang === "ur" ? "شیئر کریں" : "Share"}
           </button>
         </div>
@@ -285,7 +278,7 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
           title={t("garden", lang)}
         />
 
-        <div className="mt-6 inline-flex rounded-full bg-[#f3ead7] p-1">
+        <div className="mt-6 inline-flex rounded-full bg-hg-linen p-1">
           {([
             ["week", lang === "ur" ? "اس ہفتے" : "This week"],
             ["gardens", lang === "ur" ? "میرے باغیچے" : "My gardens"],
@@ -294,10 +287,10 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
             <button
               key={k}
               onClick={() => setTab(k)}
-              className="rounded-full px-4 py-2 text-[13px] font-extrabold"
+              className="rounded-full px-4 py-2 text-[14px] font-extrabold"
               style={{
-                background: tab === k ? "#fff8ee" : "transparent",
-                color: tab === k ? "#2c2418" : "#7b6851",
+                background: tab === k ? hg.cream : "transparent",
+                color: tab === k ? hg.ink : hg.quiet,
               }}
             >
               {label}
@@ -309,20 +302,20 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
           <>
             <div className="mt-5 flex items-end justify-between gap-3">
               <div>
-                <div className="font-heading text-[22px] font-semibold text-[#241f15]">
+                <div className="font-heading text-[22px] font-semibold text-hg-ink">
                   {lang === "ur" ? "آپ کا باغیچہ" : "Your garden"}
                 </div>
-                <div className="mt-1 text-sm text-[#6e5d4a]">
+                <div className="mt-1 text-sm text-hg-quiet">
                   {lang === "ur"
                     ? "ہر مکمل پودا یہاں ہمیشہ کے لیے لگ جاتا ہے۔"
                     : "Every plant you finish growing is planted here for good."}
                 </div>
               </div>
               <div className="shrink-0 text-right">
-                <div className="text-[28px] font-black leading-none text-[#6c9e36]">
+                <div className="text-[28px] font-black leading-none text-hg-green">
                   {plantedTypes.length}
                 </div>
-                <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8b6f46]">
+                <div className="mt-1 text-[14px] font-bold uppercase tracking-[0.18em] text-hg-quiet">
                   {lang === "ur" ? `${capacity} میں سے` : `of ${capacity}`}
                 </div>
               </div>
@@ -340,7 +333,7 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
               </div>
             )}
 
-            <div className="mt-3 flex items-center justify-between text-[11px] font-bold text-[#8b6f46]">
+            <div className="mt-3 flex items-center justify-between text-[14px] font-bold text-hg-quiet">
               <span>{theme.name}</span>
               <span>
                 {plantedTypes.length >= capacity
@@ -355,7 +348,7 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
 
             {allResting && (
               <Panel className="mt-4 p-4">
-                <p className="text-sm leading-7 text-[#6e5d4a]">
+                <p className="text-sm leading-7 text-hg-quiet">
                   {lang === "ur"
                     ? "آپ کا باغیچہ آج کی لاگ کا انتظار کر رہا ہے۔ ایک چھوٹا قدم بھی اہم ہے۔"
                     : "Your garden is waiting for today’s log. Even a small step counts."}
@@ -380,7 +373,7 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
               <Skeleton height={200} />
             ) : completedBoardNumbers.length === 0 ? (
               <Panel className="p-5">
-                <p className="text-sm leading-7 text-[#6e5d4a]">
+                <p className="text-sm leading-7 text-hg-quiet">
                   {lang === "ur"
                     ? "جب آپ کا پہلا باغیچہ مکمل ہوگا، وہ یہاں محفوظ ہو جائے گا۔"
                     : "When you fill your first garden, it will be saved here."}
@@ -399,18 +392,18 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
                   <Panel key={boardNumber} className="overflow-hidden p-4">
                     <div className="flex items-end justify-between gap-3">
                       <div>
-                        <div className="font-heading text-[18px] font-semibold text-[#241f15]">
+                        <div className="font-heading text-[18px] font-semibold text-hg-ink">
                           {gTheme.name}
                         </div>
-                        <div className="mt-0.5 text-xs text-[#8b6f46]">
+                        <div className="mt-0.5 text-sm text-hg-quiet">
                           {finishedOn}
                         </div>
                       </div>
                       <div className="shrink-0 text-right">
-                        <div className="text-[20px] font-black leading-none text-[#6c9e36]">
+                        <div className="text-[20px] font-black leading-none text-hg-green">
                           {rows.length}
                         </div>
-                        <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8b6f46]">
+                        <div className="mt-1 text-[14px] font-bold uppercase tracking-[0.18em] text-hg-quiet">
                           {lang === "ur" ? "پودے" : "plants"}
                         </div>
                       </div>
@@ -427,7 +420,7 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
                 )
               })
             )}
-            <p className="text-center text-xs text-[#8b6f46]">
+            <p className="text-center text-sm text-hg-quiet">
               {lang === "ur"
                 ? "ہر مکمل باغیچہ ہمیشہ کے لیے یہاں رہتا ہے۔"
                 : "Every garden you complete stays here for good."}
@@ -444,7 +437,7 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
               {permanentGarden === null ? (
                 <Skeleton height={120} />
               ) : recentlyCompleted.length === 0 ? (
-                <p className="py-6 text-center text-sm leading-7 text-[#6e5d4a]">
+                <p className="py-6 text-center text-sm leading-7 text-hg-quiet">
                   {lang === "ur"
                     ? "ابھی تک کوئی پودا مکمل نہیں ہوا۔"
                     : "No plants finished growing yet."}
@@ -456,16 +449,16 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
                     return (
                       <div
                         key={p.id}
-                        className="flex items-center gap-3 rounded-[22px] border border-[#e6d5ba] bg-[#fffaf1] p-3"
+                        className="flex items-center gap-3 rounded-[22px] border border-hg-line bg-hg-paper p-3"
                       >
                         <PlantImage plant={frontendType} stage={3} size={40} />
                         <div className="min-w-0 flex-1">
-                          <div className="text-sm font-extrabold text-[#2c2418]">
+                          <div className="text-sm font-extrabold text-hg-ink">
                             {lang === "ur"
                               ? PLANT_META[frontendType].labelUr
                               : PLANT_META[frontendType].labelEn}
                           </div>
-                          <div className="text-xs text-[#8b6f46]">
+                          <div className="text-sm text-hg-quiet">
                             {p.completed_on}
                           </div>
                         </div>
@@ -474,7 +467,7 @@ export default function GardenScreen({ navigate, lang, state, userId }: Props) {
                   })}
                 </div>
               )}
-              <p className="mt-4 text-center text-xs text-[#8b6f46]">
+              <p className="mt-4 text-center text-sm text-hg-quiet">
                 {lang === "ur"
                   ? "مزید پودے مکمل ہونے پر یہاں محفوظ ہوں گے۔"
                   : "More plants will appear here as you keep logging."}

@@ -2,8 +2,7 @@ import { assertEquals, assertRejects } from '@std/assert';
 import { AppError } from '../_shared/http/errors.ts';
 import {
   createJazzCashCheckout,
-  type InsertTransactionClient,
-  PREMIUM_PRICE_PKR,
+  type CreateTransactionClient,
   type ProfileLookupClient,
   readJazzCashCredentials,
 } from './handler.ts';
@@ -28,14 +27,18 @@ interface Calls {
   insertedRow: Record<string, unknown> | undefined;
 }
 
-function fakeServiceDb(calls: Calls): InsertTransactionClient {
+/** Fakes create_gateway_transaction (migration 0018); the price comes from the database. */
+function fakeServiceDb(
+  calls: Calls,
+  outcome: Record<string, unknown> = { outcome: 'created', amount_pkr: 299 },
+): CreateTransactionClient {
   return {
-    from: (_table: string) => ({
-      insert: (row: Record<string, unknown>) => {
-        calls.insertedRow = row;
-        return Promise.resolve({ error: null });
-      },
-    }),
+    rpc: (_fn: string, args: Record<string, unknown>) => {
+      if (outcome.outcome === 'created') {
+        calls.insertedRow = { user_id: args.p_user_id, txn_ref_no: args.p_txn_ref };
+      }
+      return Promise.resolve({ data: outcome, error: null });
+    },
   };
 }
 
@@ -80,7 +83,7 @@ Deno.test('readJazzCashCredentials', async (t) => {
 });
 
 Deno.test('createJazzCashCheckout', async (t) => {
-  await t.step('inserts an initiated transaction at the fixed premium price', async () => {
+  await t.step('creates the transaction in the database and signs the database price', async () => {
     const calls: Calls = { insertedRow: undefined };
     const result = await createJazzCashCheckout({
       userDb: fakeUserDb(),
@@ -90,10 +93,7 @@ Deno.test('createJazzCashCheckout', async (t) => {
     });
 
     assertEquals(calls.insertedRow?.user_id, 'user-1');
-    assertEquals(calls.insertedRow?.provider, 'jazzcash');
-    assertEquals(calls.insertedRow?.amount_pkr, PREMIUM_PRICE_PKR);
-    assertEquals(calls.insertedRow?.status, 'initiated');
-    assertEquals(result.fields.pp_Amount, String(PREMIUM_PRICE_PKR * 100));
+    assertEquals(result.fields.pp_Amount, String(299 * 100));
     assertEquals(result.checkoutUrl.includes('sandbox'), true);
   });
 
@@ -123,4 +123,26 @@ Deno.test('createJazzCashCheckout', async (t) => {
     });
     assertEquals(result.fields.pp_TxnRefNo, calls.insertedRow?.txn_ref_no);
   });
+
+  for (
+    const [outcome, code] of [
+      ['disabled', 'feature_disabled'],
+      ['rate_limited', 'rate_limited'],
+    ] as const
+  ) {
+    // deno-lint-ignore no-await-in-loop -- test steps must run one at a time
+    await t.step(`maps ${outcome} to ${code}`, async () => {
+      const error = await assertRejects(
+        () =>
+          createJazzCashCheckout({
+            userDb: fakeUserDb(),
+            serviceDb: fakeServiceDb({ insertedRow: undefined }, { outcome }),
+            credentials: CREDENTIALS,
+            returnUrl: 'https://example.com/cb',
+          }),
+        AppError,
+      );
+      assertEquals((error as AppError).code, code);
+    });
+  }
 });

@@ -21,6 +21,7 @@ function withTestEnvironment(): void {
   Deno.env.set('APP_ENV', 'local');
   // Silence request logging so test output stays readable.
   Deno.env.set('LOG_LEVEL', 'error');
+  Deno.env.set('ALLOWED_ORIGINS', 'https://app.example.pk, https://www.example.pk');
   resetConfigCache();
 }
 
@@ -46,10 +47,40 @@ Deno.test('kernel', async (t) => {
       handler: () => ({ ok: true }),
     });
 
-    const response = await handler(request('OPTIONS'));
+    const response = await handler(
+      request('OPTIONS', { headers: { Origin: 'https://app.example.pk' } }),
+    );
 
     assertEquals(response.status, 204);
-    assertEquals(response.headers.get('Access-Control-Allow-Origin'), '*');
+    assertEquals(response.headers.get('Access-Control-Allow-Origin'), 'https://app.example.pk');
+    assertEquals(response.headers.get('Vary'), 'Origin');
+  });
+
+  await t.step('never allows a foreign origin, on preflight or on the real response', async () => {
+    const handler = defineEndpoint({
+      name: 'test',
+      methods: ['GET'],
+      auth: 'none',
+      handler: () => ({ ok: true }),
+    });
+    const pre = await handler(request('OPTIONS', { headers: { Origin: 'https://evil.example' } }));
+    assertEquals(pre.headers.get('Access-Control-Allow-Origin'), null);
+    const res = await handler(request('GET', { headers: { Origin: 'https://evil.example' } }));
+    assertEquals(res.headers.get('Access-Control-Allow-Origin'), null);
+    const ok = await handler(request('GET', { headers: { Origin: 'https://www.example.pk' } }));
+    assertEquals(ok.headers.get('Access-Control-Allow-Origin'), 'https://www.example.pk');
+  });
+
+  await t.step('replaces a malformed caller correlation id instead of logging it', async () => {
+    const handler = defineEndpoint({
+      name: 'test',
+      methods: ['GET'],
+      auth: 'none',
+      handler: () => ({ ok: true }),
+    });
+    const junk = 'x'.repeat(300);
+    const response = await handler(request('GET', { headers: { 'x-request-id': junk } }));
+    assertNotEquals(response.headers.get(REQUEST_ID_HEADER), junk);
   });
 
   await t.step('returns a handler value as JSON with correlation headers', async () => {

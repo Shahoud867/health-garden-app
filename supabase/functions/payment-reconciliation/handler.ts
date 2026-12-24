@@ -23,6 +23,8 @@ const STALE_AFTER_HOURS = 48;
 
 export interface ReconciliationResponse {
   readonly staleCount: number;
+  /** Counts from payment_reconciliation_report() (migration 0018). */
+  readonly issues: Readonly<Record<string, number>>;
 }
 
 interface StaleIntentRow {
@@ -33,6 +35,7 @@ interface StaleIntentRow {
 }
 
 export interface StaleIntentsClient {
+  rpc(fn: string): PromiseLike<{ data: unknown; error: { message: string } | null }>;
   from(table: string): {
     select(columns: string): {
       eq(
@@ -76,7 +79,23 @@ export async function reconcileStalePaymentIntents(deps: {
     });
   }
 
-  return { staleCount: staleIntents.length };
+  const { data: report, error: reportError } = await serviceDb.rpc(
+    'payment_reconciliation_report',
+  );
+  if (reportError !== null) {
+    throw Errors.internal({
+      details: { step: 'reconciliation_report', message: reportError.message },
+    });
+  }
+  const issues = (report ?? {}) as Record<string, number>;
+  for (const [issue, count] of Object.entries(issues)) {
+    // Stale intents were already logged one by one above.
+    if (issue !== 'stale_pending_intents' && count > 0) {
+      logger.warn('payment_reconciliation_issue', { issue, count });
+    }
+  }
+
+  return { staleCount: staleIntents.length, issues };
 }
 
 export const handlePaymentReconciliation = defineEndpoint<undefined, ReconciliationResponse>({

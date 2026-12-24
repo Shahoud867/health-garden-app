@@ -28,7 +28,7 @@ import { createSentryReporter } from '../observability/sentry.ts';
 import { type AuthContext, resolveAuthContext } from '../auth/context.ts';
 import { AppError, Errors, toAppError } from './errors.ts';
 import { errorResponse, jsonResponse, noContentResponse } from './response.ts';
-import { buildPreflightResponse } from './cors.ts';
+import { applyCors, buildPreflightResponse } from './cors.ts';
 import { API_VERSION_HEADER, isSupportedApiVersion } from '../version.ts';
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
@@ -85,13 +85,19 @@ export interface EndpointConfig<TBody, TResult> {
   ) => Promise<HandlerResult<TResult>> | HandlerResult<TResult>;
 }
 
-/** Generates a correlation id, preferring the platform-provided one. */
+const SAFE_REQUEST_ID = /^[A-Za-z0-9._-]{6,64}$/;
+
+/**
+ * Generates a correlation id, preferring the platform-provided one. A
+ * caller-supplied id is used only when it looks like an id: anything else
+ * (very long text, newlines, personal data) is never echoed or logged.
+ */
 function resolveRequestId(request: Request): string {
-  return (
-    request.headers.get('x-request-id') ??
-      request.headers.get('sb-request-id') ??
-      crypto.randomUUID()
-  );
+  for (const header of ['x-request-id', 'sb-request-id']) {
+    const value = request.headers.get(header);
+    if (value !== null && SAFE_REQUEST_ID.test(value)) return value;
+  }
+  return crypto.randomUUID();
 }
 
 async function parseAndValidateBody<TBody>(
@@ -155,8 +161,11 @@ export function defineEndpoint<TBody = undefined, TResult = unknown>(
   return async function handleRequest(request: Request): Promise<Response> {
     // Preflight is answered before anything else: it carries no credentials and
     // must not be subjected to auth or version checks.
-    if (request.method === 'OPTIONS') return buildPreflightResponse();
+    if (request.method === 'OPTIONS') return buildPreflightResponse(request);
+    return applyCors(await handleNonPreflight(request), request);
+  };
 
+  async function handleNonPreflight(request: Request): Promise<Response> {
     const requestId = resolveRequestId(request);
     const startedAt = Date.now();
 
@@ -266,7 +275,7 @@ export function defineEndpoint<TBody = undefined, TResult = unknown>(
 
       return errorResponse(appError, { requestId });
     }
-  };
+  }
 }
 
 export { AppError, Errors };

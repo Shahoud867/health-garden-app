@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { isPushSupported, enablePushNotifications } from "../lib/push"
 import { useToast } from "./useToast"
 import { track } from "../lib/analytics"
+import { setMyReminder } from "../lib/api/profile"
 import type { Lang } from "../types"
 
 const DISMISSED_KEY = "hg_push_prompt_dismissed"
@@ -66,11 +67,16 @@ export function usePushPrompt(
   const enable = () => {
     setEnabling(true)
     enablePushNotifications(userId)
-      .then((outcome) => {
+      .then(async (outcome) => {
         track("push_permission_result", { outcome })
         if (outcome === "granted") {
+          // Permission alone sends nothing: switch the daily reminder on, at
+          // the saved time (20:00 unless the user picked another in Profile).
+          const saved = await setMyReminder(true)
           showToast(
-            lang === "ur" ? "یاد دہانیاں فعال ہو گئیں۔" : "Reminders enabled.",
+            lang === "ur"
+              ? `یاد دہانی ${saved.time} بجے، صرف اس دن جب کچھ نہ لکھا ہو۔`
+              : `Reminder set for ${saved.time}, only on days with no log. Change it in Profile.`,
             "success",
           )
         }

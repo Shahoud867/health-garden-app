@@ -71,6 +71,14 @@ export const conditionSchema = z.enum([
   'knee_pain',
   'back_pain',
   'pregnancy',
+  'asthma',
+  'heart_disease',
+  'kidney_disease',
+  'obesity',
+  'cholesterol',
+  'thyroid',
+  'anaemia',
+  'acidity',
 ]);
 
 /** A user's own health/fitness goal (Blueprint, garden mechanic v2) — a

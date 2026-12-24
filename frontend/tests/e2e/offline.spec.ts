@@ -57,9 +57,10 @@ test("logging weight while offline queues it, shows the sync-pending state, and 
 
   // Reload to prove the write actually reached the database, not just
   // local state -- same "did this survive a reload" bar the water-logging
-  // test already holds itself to.
+  // test already holds itself to. The screen lives in the URL (/weight), so
+  // the reload reopens the Weight screen with fresh state.
   await page.reload()
-  await page.getByRole("button", { name: /track weight/i }).click()
+  await expect(page).toHaveURL(/\/weight$/)
   await expect(page.getByTestId("weight-current")).toHaveText("68.5kg", {
     timeout: 10_000,
   })

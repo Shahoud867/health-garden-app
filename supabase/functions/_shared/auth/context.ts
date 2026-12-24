@@ -42,6 +42,22 @@ export interface AuthContext {
    * client for all user-facing data access.
    */
   readonly db: SupabaseClient;
+  /**
+   * Authenticator assurance level from the (already verified) JWT:
+   * 'aal2' only after a second factor in this session.
+   */
+  readonly aal: 'aal1' | 'aal2';
+}
+
+/** Reads the `aal` claim from a JWT whose signature the Auth server already checked. */
+export function readAalClaim(token: string): 'aal1' | 'aal2' {
+  try {
+    const payload = token.split('.')[1] ?? '';
+    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    return (JSON.parse(json) as { aal?: string }).aal === 'aal2' ? 'aal2' : 'aal1';
+  } catch {
+    return 'aal1';
+  }
 }
 
 const BEARER_PREFIX = 'bearer ';
@@ -117,5 +133,5 @@ export async function resolveAuthContext(
     });
   }
 
-  return { authId: data.user.id, user: data.user, db };
+  return { authId: data.user.id, user: data.user, db, aal: readAalClaim(token) };
 }

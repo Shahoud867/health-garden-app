@@ -2,12 +2,7 @@ import { supabase } from "../supabase"
 import { normalizeError } from "../errors"
 import { todayLocalDate } from "../date"
 import { withTimeout, QUERY_TIMEOUT_MS } from "../timeout"
-import type {
-  FoodLogRow,
-  WorkoutLogRow,
-  WaterLogRow,
-  WeightLogRow,
-} from "../database.types"
+import type { FoodLogRow, WorkoutLogRow, WeightLogRow } from "../database.types"
 
 /**
  * Direct PostgREST access (§6.1) for every logging table — RLS
@@ -24,6 +19,43 @@ import type {
  * like a disabled Save button) hanging forever with no error to show. See
  * lib/timeout.ts's doc comment for how this was found.
  */
+
+// --- Idempotent writes (A5) ------------------------------------------------
+// Every log gets its client_uuid and date once, when the user taps, and keeps
+// them through retries and offline replay. A timed-out request may still have
+// been saved; replaying it with the same client_uuid then hits the UNIQUE
+// constraint, which here means "already saved", never a second row. The date
+// is the day the user logged it, not the day the queue replays.
+
+export interface LogIdentity {
+  clientUuid: string
+  logDate: string
+}
+
+/** Fixes a log's identity at the moment the user acts. Keeps any already set. */
+export function stampLog<T extends object>(entry: T): T & LogIdentity {
+  const given = entry as Partial<LogIdentity>
+  return {
+    ...entry,
+    clientUuid: given.clientUuid ?? crypto.randomUUID(),
+    logDate: given.logDate ?? todayLocalDate(),
+  }
+}
+
+/** The insert collided with a row that has the same client_uuid: it was saved before. */
+export function isAlreadySaved(error: { code?: string; message?: string } | null): boolean {
+  return error?.code === "23505" && /client_uuid/.test(error.message ?? "")
+}
+
+async function existingRow<T>(table: string, clientUuid: string): Promise<T> {
+  const { data, error } = await withTimeout(
+    supabase.from(table).select("*").eq("client_uuid", clientUuid).single(),
+    QUERY_TIMEOUT_MS,
+    "Could not confirm that entry — please check your connection and try again.",
+  )
+  if (error) throw normalizeError(error)
+  return data as T
+}
 
 // --- Food -------------------------------------------------------------
 
@@ -60,21 +92,26 @@ export async function addFoodLog(
   userId: string,
   entry: {
     foodId?: number
+    /** Set when the meal was logged from a plan (0025); never with foodId. */
+    recipeId?: number
     mealSlot: FoodLogRow["meal_slot"]
     quantity: number
     caloriesSnapshot: number
     proteinGSnapshot?: number | null
     sugarFlagSnapshot?: "Y" | "N" | null
     logDate?: string
+    clientUuid?: string
   },
 ): Promise<FoodLogRow> {
+  const clientUuid = entry.clientUuid ?? crypto.randomUUID()
   const { data, error } = await withTimeout(
     supabase
       .from("food_logs")
       .insert({
         user_id: userId,
         food_id: entry.foodId ?? null,
-        client_uuid: crypto.randomUUID(),
+        recipe_id: entry.recipeId ?? null,
+        client_uuid: clientUuid,
         log_date: entry.logDate ?? todayLocalDate(),
         meal_slot: entry.mealSlot,
         quantity: entry.quantity,
@@ -88,6 +125,7 @@ export async function addFoodLog(
     QUERY_TIMEOUT_MS,
     "Could not save that food entry — please check your connection and try again.",
   )
+  if (isAlreadySaved(error)) return existingRow<FoodLogRow>("food_logs", clientUuid)
   if (error) throw normalizeError(error)
   return data as FoodLogRow
 }
@@ -136,15 +174,17 @@ export async function addWorkoutLog(
     durationMin: number
     caloriesBurned: number
     logDate?: string
+    clientUuid?: string
   },
 ): Promise<WorkoutLogRow> {
+  const clientUuid = entry.clientUuid ?? crypto.randomUUID()
   const { data, error } = await withTimeout(
     supabase
       .from("workout_logs")
       .insert({
         user_id: userId,
         exercise_id: entry.exerciseId ?? null,
-        client_uuid: crypto.randomUUID(),
+        client_uuid: clientUuid,
         log_date: entry.logDate ?? todayLocalDate(),
         duration_min: entry.durationMin,
         calories_burned: entry.caloriesBurned,
@@ -155,6 +195,7 @@ export async function addWorkoutLog(
     QUERY_TIMEOUT_MS,
     "Could not save that workout — please check your connection and try again.",
   )
+  if (isAlreadySaved(error)) return existingRow<WorkoutLogRow>("workout_logs", clientUuid)
   if (error) throw normalizeError(error)
   return data as WorkoutLogRow
 }
@@ -197,17 +238,19 @@ export async function getTodayWaterGlasses(
 export async function addWaterGlass(
   userId: string,
   date?: string,
+  clientUuid?: string,
 ): Promise<void> {
   const { error } = await withTimeout(
     supabase.from("water_logs").insert({
       user_id: userId,
-      client_uuid: crypto.randomUUID(),
+      client_uuid: clientUuid ?? crypto.randomUUID(),
       log_date: date ?? todayLocalDate(),
       glasses_logged: 1,
     }),
     QUERY_TIMEOUT_MS,
     "Could not save that glass of water — please check your connection and try again.",
   )
+  if (isAlreadySaved(error)) return
   if (error) throw normalizeError(error)
 }
 

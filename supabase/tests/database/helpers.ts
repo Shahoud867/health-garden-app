@@ -93,7 +93,10 @@ export async function createTestUser(): Promise<TestUser> {
 /** Deletes a test user via the admin API — cascades through every table (migration 0003's
  * auth_id FK, and every other table's own ON DELETE CASCADE on user_id). */
 export async function deleteTestUser(user: TestUser): Promise<void> {
-  await serviceRoleClient.auth.admin.deleteUser(user.authId);
+  // Throws on failure: ignoring this error once hid account erasure
+  // failing for every user with a permanent plant (A1).
+  const { error } = await serviceRoleClient.auth.admin.deleteUser(user.authId);
+  if (error) throw new Error(`deleteTestUser failed: ${error.message}`);
 }
 
 /** "Today" as the database's Asia/Karachi CURRENT_DATE would compute it (§5.10, G-16) --

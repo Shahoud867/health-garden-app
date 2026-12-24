@@ -28,12 +28,12 @@ describe('lib/api/payments', () => {
       error: null,
     })
 
-    const result = await submitPaymentIntent(299, 'jazzcash_manual', 'TXN123', 'turnstile-token-abc')
+    const result = await submitPaymentIntent('jazzcash_manual', 'TXN123', 'turnstile-token-abc')
 
     expect(result).toEqual({ intentId: 7, status: 'pending_review' })
     expect(mockSupabase.instance!.functions.invoke).toHaveBeenCalledWith('payments-submit-intent', {
+      // No amount: the server stores the real price (N6).
       body: {
-        amountPkr: 299,
         method: 'jazzcash_manual',
         reference: 'TXN123',
         turnstileToken: 'turnstile-token-abc',
@@ -51,5 +51,27 @@ describe('lib/api/payments', () => {
     expect(result).toBeNull()
     const builder = mockSupabase.instance!.from.mock.results[0]!.value
     expect(builder._calls.eq).toContainEqual(['status', 'active'])
+  })
+
+  it('getActiveSubscription ignores periods that ended or have not started (A4)', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-22T20:30:00Z')) // 01:30 on the 23rd in Karachi
+    const { getActiveSubscription } = await import('../../../src/lib/api/payments')
+    mockSupabase.instance!.setTableResult('subscriptions', { data: null, error: null })
+    await getActiveSubscription('u1')
+    const builder = mockSupabase.instance!.from.mock.results[0]!.value
+    expect(builder._calls.gte).toContainEqual(['current_period_end', '2026-12-23'])
+    expect(builder._calls.lte).toContainEqual(['current_period_start', '2026-12-23'])
+    vi.useRealTimers()
+  })
+
+  it('getMyEntitlement asks the server, which computes premium from dates', async () => {
+    const { getMyEntitlement } = await import('../../../src/lib/api/payments')
+    mockSupabase.instance!.rpc.mockResolvedValue({
+      data: { is_premium: true, current_period_end: '2027-01-20' },
+      error: null,
+    })
+    expect(await getMyEntitlement()).toEqual({ isPremium: true, currentPeriodEnd: '2027-01-20' })
+    expect(mockSupabase.instance!.rpc).toHaveBeenCalledWith('my_entitlement')
   })
 })

@@ -28,3 +28,17 @@ export function localDateDaysAgo(daysAgo: number): string {
   const day = String(d.getDate()).padStart(2, "0")
   return `${year}-${month}-${day}`
 }
+
+/**
+ * `YYYY-MM-DD` in Pakistan time. Premium periods, log windows and garden days
+ * are judged in Asia/Karachi on the server, so comparisons against those
+ * dates must use the same calendar, whatever the phone's own time zone.
+ */
+export function todayInKarachi(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Karachi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now)
+}

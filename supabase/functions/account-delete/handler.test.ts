@@ -69,29 +69,55 @@ function fakeDeps(overrides?: {
   return { userDb, serviceDb, state };
 }
 
+const NOW = new Date('2026-12-22T10:00:00Z');
+const RECENT = '2026-12-22T09:55:00Z';
+
 Deno.test('deleteAccount', async (t) => {
-  await t.step(
-    'writes an audit entry before deleting the auth user, then captures analytics',
-    async () => {
-      const { userDb, serviceDb, state } = fakeDeps({ profile: { id: 'user-42' } });
-      const captured: { event: string; distinctId: string }[] = [];
+  await t.step('deletes the auth user, then writes an anonymous audit entry', async () => {
+    const { userDb, serviceDb, state } = fakeDeps({ profile: { id: 'user-42' } });
+    const captured: { event: string; distinctId: string }[] = [];
+    const result = await deleteAccount({
+      userDb,
+      serviceDb,
+      authId: 'auth-42',
+      analytics: fakeAnalytics(captured),
+      lastSignInAt: RECENT,
+      now: NOW,
+    });
+    assertEquals(result, { deleted: true });
+    assertEquals(state.deletedAuthIds, ['auth-42']);
+    assertEquals(state.auditInserts.length, 1);
+    assertEquals(state.auditInserts[0]?.user_id, null);
+    assertEquals(state.auditInserts[0]?.event_type, 'account_deleted');
+    assertEquals(captured, [{ event: 'account_deleted', distinctId: 'user-42' }]);
+  });
 
-      const result = await deleteAccount({
-        userDb,
-        serviceDb,
-        authId: 'auth-42',
-        analytics: fakeAnalytics(captured),
-      });
+  await t.step('asks for the password again when the last sign-in is old', async () => {
+    const { userDb, serviceDb, state } = fakeDeps();
+    const error = await assertRejects(
+      () =>
+        deleteAccount({
+          userDb,
+          serviceDb,
+          authId: 'auth-1',
+          analytics: fakeAnalytics(),
+          lastSignInAt: '2026-12-22T09:00:00Z',
+          now: NOW,
+        }),
+      AppError,
+    );
+    assertEquals((error as AppError).code, 'reauth_required');
+    assertEquals(state.deletedAuthIds, []);
+  });
 
-      assertEquals(result, { deleted: true });
-      assertEquals(state.auditInserts.length, 1);
-      assertEquals(state.auditInserts[0]?.user_id, 'user-42');
-      assertEquals(state.auditInserts[0]?.event_type, 'account_deletion_requested');
-      assertEquals(state.deletedAuthIds, ['auth-42']);
-      // Reports against the surviving users.id, not the just-deleted authId.
-      assertEquals(captured, [{ event: 'account_deleted', distinctId: 'user-42' }]);
-    },
-  );
+  await t.step('asks for the password again when the sign-in time is unknown', async () => {
+    const { userDb, serviceDb, state } = fakeDeps();
+    await assertRejects(
+      () => deleteAccount({ userDb, serviceDb, authId: 'a', analytics: fakeAnalytics(), now: NOW }),
+      AppError,
+    );
+    assertEquals(state.deletedAuthIds, []);
+  });
 
   await t.step('never accepts a caller-supplied target -- only ctx.auth.authId', async () => {
     const { userDb, serviceDb, state } = fakeDeps();
@@ -100,39 +126,59 @@ Deno.test('deleteAccount', async (t) => {
       serviceDb,
       authId: 'the-callers-own-auth-id',
       analytics: fakeAnalytics(),
+      lastSignInAt: RECENT,
+      now: NOW,
     });
     assertEquals(state.deletedAuthIds, ['the-callers-own-auth-id']);
   });
 
   await t.step('fails and does not delete when the profile cannot be resolved', async () => {
     const { userDb, serviceDb, state } = fakeDeps({ profileError: 'row not found' });
-
     const error = await assertRejects(
-      () => deleteAccount({ userDb, serviceDb, authId: 'auth-1', analytics: fakeAnalytics() }),
+      () =>
+        deleteAccount({
+          userDb,
+          serviceDb,
+          authId: 'a',
+          analytics: fakeAnalytics(),
+          lastSignInAt: RECENT,
+          now: NOW,
+        }),
       AppError,
     );
     assertEquals((error as AppError).details?.step, 'resolve_profile');
     assertEquals(state.deletedAuthIds, []);
   });
 
-  await t.step('fails and does not delete when the audit write fails', async () => {
+  await t.step('a failed audit write after deletion does not report failure', async () => {
     const { userDb, serviceDb, state } = fakeDeps({ auditError: 'insert failed' });
-
-    const error = await assertRejects(
-      () => deleteAccount({ userDb, serviceDb, authId: 'auth-1', analytics: fakeAnalytics() }),
-      AppError,
-    );
-    assertEquals((error as AppError).details?.step, 'write_audit_log');
-    assertEquals(state.deletedAuthIds, []);
+    const res = await deleteAccount({
+      userDb,
+      serviceDb,
+      authId: 'auth-1',
+      analytics: fakeAnalytics(),
+      lastSignInAt: RECENT,
+      now: NOW,
+    });
+    assertEquals(res, { deleted: true });
+    assertEquals(state.deletedAuthIds, ['auth-1']);
   });
 
-  await t.step('surfaces a failure from the actual auth deletion', async () => {
-    const { userDb, serviceDb } = fakeDeps({ deleteError: 'GoTrue unavailable' });
-
+  await t.step('a failed deletion writes no audit row', async () => {
+    const { userDb, serviceDb, state } = fakeDeps({ deleteError: 'GoTrue unavailable' });
     const error = await assertRejects(
-      () => deleteAccount({ userDb, serviceDb, authId: 'auth-1', analytics: fakeAnalytics() }),
+      () =>
+        deleteAccount({
+          userDb,
+          serviceDb,
+          authId: 'a',
+          analytics: fakeAnalytics(),
+          lastSignInAt: RECENT,
+          now: NOW,
+        }),
       AppError,
     );
     assertEquals((error as AppError).details?.step, 'delete_auth_user');
+    assertEquals(state.auditInserts.length, 0);
   });
 });

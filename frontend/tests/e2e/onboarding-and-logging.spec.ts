@@ -63,16 +63,12 @@ test("logging water increments the on-screen count and persists across a reload"
   await page.getByRole("button", { name: "Add one glass" }).click()
   await expect(glassCount).toHaveText("1", { timeout: 10_000 })
 
-  // Reload -- this app has no router (App.tsx's `screen` state is plain
-  // React state, not URL-derived), so a reload always lands wherever the
-  // post-auth redirect effect computes (Home, since onboarding is already
-  // complete), never back on the Water screen itself. Re-navigating is
-  // what actually proves the point: if the count is still 1 after
-  // re-entering Water fresh, the glass was really written to water_logs
-  // and re-read, not just held in the React state that the reload just
-  // discarded.
+  // Reload. The screen lives in the URL (/water, useScreenRouter), so the
+  // reload reopens the Water screen with fresh React state. If the count is
+  // still 1, the glass was really written to water_logs and re-read, not
+  // just held in the state the reload discarded.
   await page.reload()
-  await page.getByRole("button", { name: /log water/i }).click()
+  await expect(page).toHaveURL(/\/water$/)
   await expect(page.getByRole("heading", { name: "Log Water" })).toBeVisible()
   await expect(page.getByTestId("water-glass-count")).toHaveText("1", {
     timeout: 10_000,

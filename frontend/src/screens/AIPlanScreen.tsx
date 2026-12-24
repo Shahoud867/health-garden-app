@@ -1,12 +1,24 @@
-import { useEffect, useState } from "react"
+import { hg } from "../design/tokens"
+import { useCallback, useEffect, useState } from "react"
 import type { NavProps, AppState } from "../types"
 import { t } from "../types"
 import {
-  generateAiPlan,
-  getLatestAiPlan,
-  getPlanRegenerationsUsed,
+  planRequest,
+  type PlanAction,
   type RegenerationReason,
 } from "../lib/api/ai"
+import { addFoodLog, stampLog } from "../lib/api/logs"
+import { enqueueWrite, isOfflineLikeError } from "../lib/offlineQueue"
+import { track } from "../lib/analytics"
+import {
+  logSlotFor,
+  type BodyPart,
+  type MealPlan,
+  type PlannedMeal,
+  type PlanResponse,
+  type PlanSlot,
+  type WorkoutPlan,
+} from "../lib/planTypes"
 import { useToast } from "../hooks/useToast"
 import {
   ChevronLeftIcon,
@@ -15,16 +27,19 @@ import {
   SectionLabel,
 } from "../components/Primitives"
 import { Spinner, Skeleton } from "../components/Loading"
+import MealPlanView from "../components/plan/MealPlanView"
+import WorkoutPlanView from "../components/plan/WorkoutPlanView"
 
 interface Props extends NavProps {
   state: AppState
   setState: (p: Partial<AppState>) => void
   userId: string
+  refetch: () => Promise<void>
 }
 
 type PlanKind = "diet" | "workout"
 
-const REGEN_REASONS: { id: RegenerationReason; en: string; ur: string }[] = [
+const REGEN_REASONS: { id: RegenerationReason, en: string, ur: string }[] = [
   { id: "too_repetitive", en: "Too repetitive", ur: "بہت دہرایا ہوا" },
   { id: "too_expensive", en: "Too expensive", ur: "بہت مہنگا" },
   {
@@ -45,95 +60,148 @@ const REGEN_REASONS: { id: RegenerationReason; en: string; ur: string }[] = [
   { id: "make_it_lighter", en: "Make it lighter", ur: "ہلکا بنائیں" },
 ]
 
+const HOME_KEY = "hg.haveAtHome"
+
+function readHome(): string {
+  try {
+    return localStorage.getItem(HOME_KEY) ?? ""
+  } catch {
+    return ""
+  }
+}
+
+function homeList(text: string): string[] {
+  return text
+    .split(/[,،\n]/)
+    .map((s) => s.trim().slice(0, 30))
+    .filter(Boolean)
+    .slice(0, 20)
+}
+
 export default function AIPlanScreen({
   navigate,
   lang,
   isPremium,
-  state,
   setState,
   userId,
+  refetch,
 }: Props) {
+  const ur = lang === "ur"
   const { showToast } = useToast()
   const [planKind, setPlanKind] = useState<PlanKind>("diet")
-  const [generating, setGenerating] = useState(false)
-  const [loadingExisting, setLoadingExisting] = useState(true)
+  const [res, setRes] = useState<PlanResponse | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState<string | null>(null)
   const [showReasons, setShowReasons] = useState(false)
-  const used = state.aiPlan.regenUsed
+  const [home, setHome] = useState(readHome)
   const locked = !isPremium
-  const hasPlan = Boolean(state.aiPlan.plan)
 
-  // Load whatever plan already exists for this type/period (if any) so a
-  // returning user sees their real plan instead of an empty state every visit.
+  const fail = useCallback(
+    (err: unknown, fallback: string) =>
+      showToast(err instanceof Error ? err.message : fallback, "error"),
+    [showToast],
+  )
+
+  const view = useCallback(
+    async (kind: PlanKind) => {
+      setLoading(true)
+      try {
+        setRes(
+          await planRequest(kind, {
+            action: "view",
+            haveAtHome: homeList(readHome()),
+          }),
+        )
+      } catch (err) {
+        fail(err, "Could not load your plan.")
+      } finally {
+        setLoading(false)
+      }
+    },
+    [fail],
+  )
+
   useEffect(() => {
     if (locked || !userId) return
-    let cancelled = false
-    setLoadingExisting(true)
-    getLatestAiPlan(userId, planKind)
-      .then(async (existing) => {
-        if (cancelled) return
-        if (!existing) {
-          setState({
-            aiPlan: {
-              plan: null,
-              regenUsed: 0,
-              regenCap: state.aiPlan.regenCap,
-            },
-          })
-          return
-        }
-        const regenUsed =
-          planKind === "diet"
-            ? await getPlanRegenerationsUsed(
-                userId,
-                planKind,
-                existing.periodStart,
-              )
-            : 0
-        if (cancelled) return
-        setState({
-          aiPlan: {
-            plan: existing.text,
-            regenUsed,
-            regenCap: state.aiPlan.regenCap,
-          },
-        })
-      })
-      .catch((err) =>
-        showToast(
-          err instanceof Error ? err.message : "Could not load your plan.",
-          "error",
-        ),
-      )
-      .finally(() => {
-        if (!cancelled) setLoadingExisting(false)
-      })
-    return () => {
-      cancelled = true
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately
-    // re-runs only when the selected plan type or user changes, not on every
-    // aiPlan/state update this effect itself may trigger.
-  }, [planKind, userId, locked])
+    void view(planKind)
+  }, [planKind, userId, locked, view])
 
-  const generate = async (regenerateReason?: RegenerationReason) => {
-    setGenerating(true)
+  const run = async (tag: string, a: PlanAction) => {
+    setBusy(tag)
     setShowReasons(false)
     try {
-      const text = await generateAiPlan(planKind, regenerateReason)
-      setState({
-        aiPlan: {
-          plan: text,
-          regenUsed: regenerateReason ? used + 1 : state.aiPlan.regenUsed,
-          regenCap: state.aiPlan.regenCap,
-        },
-      })
-    } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : "Could not generate a plan.",
-        "error",
+      const next = await planRequest(planKind, a)
+      // An edit that could not be built keeps the plan already shown.
+      setRes((prev) =>
+        next.plan === null &&
+        prev?.plan &&
+        a.action !== "generate" &&
+        a.action !== "regenerate"
+          ? { ...prev, problem: next.problem }
+          : next,
       )
+    } catch (err) {
+      fail(err, "Could not update your plan.")
+      // A stale version means another device changed it: show the latest.
+      if (a.action !== "generate" && a.action !== "regenerate")
+        void view(planKind)
     } finally {
-      setGenerating(false)
+      setBusy(null)
+    }
+  }
+
+  const version = res?.plan?.version ?? 0
+  const content = res?.plan?.content ?? null
+
+  const logMeal = async (meal: PlannedMeal, day: number) => {
+    setBusy(`log:${day}:${meal.slot}`)
+    const entries = meal.items.map((i) =>
+      stampLog({
+        ...(i.source === "recipe" ? { recipeId: i.id } : { foodId: i.id }),
+        mealSlot: logSlotFor(meal.slot),
+        quantity: i.qty,
+        caloriesSnapshot: i.kcal,
+        proteinGSnapshot:
+          i.proteinG === null ? null : Math.round(i.proteinG * 10) / 10,
+      }),
+    )
+    let queued = false
+    try {
+      for (const entry of entries) {
+        if (!navigator.onLine) {
+          await enqueueWrite("food", { userId, entry })
+          queued = true
+          continue
+        }
+        try {
+          await addFoodLog(userId, entry)
+        } catch (err) {
+          if (!isOfflineLikeError(err)) throw err
+          await enqueueWrite("food", { userId, entry })
+          queued = true
+        }
+      }
+      track("log_created", { type: "food", from: "plan" })
+      if (queued) {
+        setState({ syncStatus: "pending" })
+        showToast(t("syncPending", lang), "success")
+      } else {
+        await refetch()
+        showToast(ur ? "کھانا درج ہو گیا" : "Meal logged.", "success")
+      }
+    } catch (err) {
+      fail(err, "Could not log that meal.")
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const saveHome = (text: string) => {
+    setHome(text)
+    try {
+      localStorage.setItem(HOME_KEY, text)
+    } catch {
+      /* private mode: keep it for this visit only */
     }
   }
 
@@ -142,21 +210,21 @@ export default function AIPlanScreen({
       <main className="min-h-screen px-5 pb-24 pt-6">
         <button
           onClick={() => navigate("premium")}
-          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
         >
           <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
         </button>
         <Panel className="px-5 py-8 text-center">
           <PageTitle
-            eyebrow={lang === "ur" ? "پریمیم فیچر" : "Premium feature"}
-            title={lang === "ur" ? "ہفتہ وار منصوبہ" : "Weekly plan"}
+            eyebrow={ur ? "پریمیم فیچر" : "Premium feature"}
+            title={ur ? "ہفتہ وار منصوبہ" : "Weekly plan"}
             subtitle={t("premiumDesc", lang)}
             align="center"
           />
           <button
             type="button"
             onClick={() => navigate("premium")}
-            className="mt-8 rounded-full bg-[#d96d20] px-7 py-3 font-extrabold text-white shadow-[0_10px_24px_rgba(217,109,32,0.18)]"
+            className="mt-8 rounded-full bg-hg-clay px-7 py-3 font-extrabold text-white shadow-[0_10px_24px_rgba(217,109,32,0.18)]"
           >
             {t("upgrade", lang)}
           </button>
@@ -165,26 +233,33 @@ export default function AIPlanScreen({
     )
   }
 
+  const left = res?.regenerations_left ?? null
+  const generating = busy === "generate"
+
   return (
     <main className="min-h-screen px-5 pb-24 pt-6">
       <button
         onClick={() => navigate("home")}
-        className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+        className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
       >
         <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
       </button>
 
       <PageTitle
-        eyebrow={lang === "ur" ? "اے آئی منصوبہ" : "AI plan"}
+        eyebrow={ur ? "آپ کا منصوبہ" : "Your plan"}
         title={
-          lang === "ur"
-            ? "اس ہفتے کے نرم اشارے"
-            : "Gentle guidance for the week"
+          planKind === "diet"
+            ? ur
+              ? "اس ہفتے کا کھانا"
+              : "This week's meals"
+            : ur
+              ? "اس مہینے کی ورزش"
+              : "This month's workouts"
         }
         subtitle={
-          lang === "ur"
-            ? "یہ منصوبہ آپ کی اپنی خوراک اور ورزش کی فہرست سے، آپ کے حالیہ رجحان کے مطابق بنتا ہے۔"
-            : "Built only from real dishes and exercises in the app, shaped by your recent consistency."
+          ur
+            ? "ایپ کی اصل ڈشوں اور ورزشوں سے، آپ کے ہدف، صحت اور پسند کے مطابق بنایا گیا۔"
+            : "Built from real dishes and exercises in the app, to fit your targets, health and tastes."
         }
       />
 
@@ -193,64 +268,79 @@ export default function AIPlanScreen({
           <button
             key={k}
             onClick={() => setPlanKind(k)}
+            aria-pressed={planKind === k}
             className="flex-1 rounded-full border px-4 py-2.5 text-sm font-extrabold"
             style={{
-              background: planKind === k ? "#6c9e36" : "#fff8ee",
-              borderColor: planKind === k ? "#6c9e36" : "#e6d5ba",
-              color: planKind === k ? "#fff" : "#2c2418",
+              background: planKind === k ? hg.green : hg.cream,
+              borderColor: planKind === k ? hg.green : hg.line,
+              color: planKind === k ? hg.white : hg.ink,
             }}
           >
-            {k === "diet"
-              ? lang === "ur"
-                ? "خوراک"
-                : "Diet"
-              : lang === "ur"
-                ? "ورزش"
-                : "Workout"}
+            {k === "diet" ? (ur ? "خوراک" : "Meals") : ur ? "ورزش" : "Workout"}
           </button>
         ))}
       </div>
 
+      {planKind === "diet" && (
+        <label className="mt-4 block text-sm font-bold text-hg-ink">
+          {ur
+            ? "گھر میں کیا ہے؟ (کاما سے الگ کریں)"
+            : "What do you have at home? (comma-separated)"}
+          <input
+            value={home}
+            maxLength={400}
+            onChange={(e) => saveHome(e.target.value)}
+            placeholder={
+              ur ? "مثلاً آلو، انڈے، دال" : "e.g. potatoes, eggs, daal"
+            }
+            className="mt-1 w-full rounded-2xl border border-hg-line bg-white px-4 py-2 font-normal"
+          />
+        </label>
+      )}
+
       <div className="mt-4 flex gap-3">
         <button
           type="button"
-          onClick={() => generate()}
-          disabled={generating}
-          className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#6c9e36] px-5 py-3 font-extrabold text-white shadow-[0_10px_24px_rgba(108,158,54,0.18)] disabled:opacity-70"
+          onClick={() =>
+            content
+              ? planKind === "diet"
+                ? setShowReasons(true)
+                : run("generate", { action: "regenerate" })
+              : run("generate", {
+                  action: "generate",
+                  haveAtHome: homeList(home),
+                })
+          }
+          disabled={busy !== null || (content !== null && left === 0)}
+          className="flex flex-1 items-center justify-center gap-2 rounded-full bg-hg-green px-5 py-3 font-extrabold text-white shadow-[0_10px_24px_rgba(108,158,54,0.18)] disabled:opacity-60"
         >
-          {generating && <Spinner size={16} color="#fff" />}
-          {hasPlan
-            ? lang === "ur"
-              ? "دوبارہ بنائیں"
-              : "Generate again"
-            : lang === "ur"
+          {generating && <Spinner size={16} color={hg.white} />}
+          {content
+            ? ur
+              ? "نیا منصوبہ"
+              : "New plan"
+            : ur
               ? "منصوبہ بنائیں"
-              : "Generate plan"}
+              : "Make my plan"}
         </button>
-        {planKind === "diet" && (
-          <button
-            type="button"
-            onClick={() => setShowReasons(true)}
-            disabled={used >= state.aiPlan.regenCap || generating || !hasPlan}
-            className="rounded-full border border-[#e6d5ba] bg-[#fff8ee] px-4 py-3 font-bold text-[#2c2418] disabled:opacity-50"
-          >
-            {lang === "ur"
-              ? `${used}/${state.aiPlan.regenCap} بار`
-              : `${used}/${state.aiPlan.regenCap} used`}
-          </button>
+        {content && left !== null && (
+          <span className="self-center text-sm font-bold text-hg-quiet">
+            {ur ? `${left} باقی` : `${left} left`}
+          </span>
         )}
       </div>
 
       {showReasons && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#2c2418]/28 p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-hg-ink/28 p-4">
           <Panel className="mx-auto w-full max-w-[380px] rounded-[30px] p-5">
             <div className="mb-4 flex items-center justify-between">
-              <div className="font-heading text-[18px] font-semibold text-[#241f15]">
-                {lang === "ur" ? "کیوں دوبارہ بنائیں؟" : "Why regenerate?"}
+              <div className="font-heading text-[18px] font-semibold text-hg-ink">
+                {ur ? "کیا بدلنا ہے؟" : "What should change?"}
               </div>
               <button
                 onClick={() => setShowReasons(false)}
-                className="text-2xl leading-none text-[#6e5d4a]"
+                aria-label={ur ? "بند کریں" : "Close"}
+                className="text-2xl leading-none text-hg-quiet"
               >
                 ×
               </button>
@@ -259,38 +349,140 @@ export default function AIPlanScreen({
               {REGEN_REASONS.map((r) => (
                 <button
                   key={r.id}
-                  onClick={() => generate(r.id)}
-                  className="w-full rounded-2xl border border-[#e6d5ba] bg-[#fffaf1] px-4 py-3 text-left text-sm font-bold text-[#2c2418]"
+                  onClick={() =>
+                    run("generate", {
+                      action: "regenerate",
+                      reason: r.id,
+                      haveAtHome: homeList(home),
+                    })
+                  }
+                  className="w-full rounded-2xl border border-hg-line bg-hg-paper px-4 py-3 text-left text-sm font-bold text-hg-ink"
                 >
-                  {lang === "ur" ? r.ur : r.en}
+                  {ur ? r.ur : r.en}
                 </button>
               ))}
+              <button
+                onClick={() =>
+                  run("generate", {
+                    action: "regenerate",
+                    haveAtHome: homeList(home),
+                  })
+                }
+                className="w-full rounded-2xl border border-hg-line bg-hg-paper px-4 py-3 text-left text-sm font-bold text-hg-ink"
+              >
+                {ur ? "بس کچھ نیا" : "Just something different"}
+              </button>
             </div>
           </Panel>
         </div>
       )}
 
-      {loadingExisting ? (
-        <div className="mt-5 space-y-2">
-          <Skeleton height={80} />
-        </div>
-      ) : hasPlan ? (
+      {res?.problem && (
         <Panel className="mt-5 p-5">
           <SectionLabel>
-            {lang === "ur" ? "آپ کا منصوبہ" : "Your plan"}
+            {ur ? "ہم یہ نہیں بنا سکے" : "We couldn't build this"}
           </SectionLabel>
-          <p className="whitespace-pre-line text-[14px] leading-7 text-[#2c2418]">
-            {state.aiPlan.plan}
+          <p className="text-[14px] leading-7 text-hg-ink">
+            {res.problem.reason}
           </p>
+          {res.problem.limits.length > 0 && (
+            <p className="mt-1 text-[14px] text-hg-quiet">
+              {ur ? "حدود" : "Limits involved"}: {res.problem.limits.join(", ")}
+            </p>
+          )}
         </Panel>
+      )}
+
+      {loading ? (
+        <div className="mt-5 space-y-2">
+          <Skeleton height={80} />
+          <Skeleton height={160} />
+        </div>
+      ) : content ? (
+        <>
+          {(content.note || content.notices.length > 0) && (
+            <Panel className="mt-5 p-4">
+              {content.note && (
+                <p className="text-[14px] leading-7 text-hg-ink">
+                  {content.note}
+                </p>
+              )}
+              {content.notices.length > 0 && (
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] text-hg-quiet">
+                  {content.notices.map((n) => (
+                    <li key={n}>{n}</li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          )}
+          {content.kind === "diet" ? (
+            <MealPlanView
+              plan={content as MealPlan}
+              shopping={res?.plan?.shopping ?? null}
+              lang={lang}
+              busy={busy}
+              onLog={(meal: PlannedMeal) => {
+                const day =
+                  (content as MealPlan).days.find((d) => d.meals.includes(meal))
+                    ?.day ?? 0
+                void logMeal(meal, day)
+              }}
+              onSwap={(day: number, slot: PlanSlot) =>
+                run(`swap:${day}:${slot}`, {
+                  action: "swap",
+                  day,
+                  slot,
+                  expectedVersion: version,
+                })
+              }
+              onLock={(day: number, slot: PlanSlot, lock: boolean) =>
+                run(`lock:${day}:${slot}`, {
+                  action: lock ? "lock" : "unlock",
+                  day,
+                  slot,
+                  expectedVersion: version,
+                })
+              }
+              onAdapt={(
+                day: number,
+                doneSlots: PlanSlot[],
+                eatenKcal: number,
+              ) =>
+                run(`adapt:${day}`, {
+                  action: "adapt",
+                  day,
+                  doneSlots,
+                  eatenKcal,
+                  expectedVersion: version,
+                })
+              }
+            />
+          ) : (
+            <WorkoutPlanView
+              plan={content as WorkoutPlan}
+              lang={lang}
+              busy={busy}
+              onHurts={(bodyPart: BodyPart) =>
+                run("hurts", {
+                  action: "this_hurts",
+                  bodyPart,
+                  expectedVersion: version,
+                })
+              }
+            />
+          )}
+        </>
       ) : (
-        <Panel className="mt-5 p-6 text-center">
-          <p className="text-[15px] leading-7 text-[#6e5d4a]">
-            {lang === "ur"
-              ? "منصوبہ ابھی نہیں بنا۔ ایک بٹن دبائیں اور شروع کریں۔"
-              : "Your weekly plan is ready when you are."}
-          </p>
-        </Panel>
+        !res?.problem && (
+          <Panel className="mt-5 p-6 text-center">
+            <p className="text-[15px] leading-7 text-hg-quiet">
+              {ur
+                ? "ابھی منصوبہ نہیں بنا۔ اوپر والا بٹن دبائیں۔"
+                : "No plan yet. Tap the button above to make one."}
+            </p>
+          </Panel>
+        )
       )}
     </main>
   )

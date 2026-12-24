@@ -1,9 +1,9 @@
 /**
  * Health Garden's service worker: two jobs, kept deliberately separate.
  *
- * 1. Offline app-shell caching — runtime cache-as-you-go for same-origin
- *    static assets (the hashed JS/CSS Vite emits, icons, the manifest), so a
- *    dropped connection still opens the app shell instead of a blank tab.
+ * 1. Offline app — the build's precache list (the shell, every JS/CSS chunk,
+ *    icons, plant art, the default theme) is fetched at install, so the whole
+ *    app opens offline; other same-origin files are cached as they are seen.
  *    Never caches cross-origin requests (Supabase's REST/Auth/Functions API,
  *    on a different origin than this app) -- that's real, live, per-user
  *    data; caching it here would mean showing stale or wrong-user data
@@ -16,13 +16,32 @@
  *    events and turn them into a real system notification; this is that.
  */
 
-const SHELL_CACHE = "health-garden-shell-v1"
+// Both filled in by the build (vite.config.ts, precacheManifest). In dev they
+// stay empty and the worker only caches what it sees.
+const PRECACHE_URLS = [] // filled at build
+const VERSION = "dev" // filled at build
+const SHELL_CACHE = `health-garden-shell-${VERSION}`
+// Hosts send `Vary: Origin`; module scripts carry an Origin header and page
+// loads do not, so without this a cached file is never found offline. These
+// are this app's own static files, the same for every requester.
+const MATCH = { ignoreVary: true }
 
 self.addEventListener("install", (event) => {
-  // Activate immediately rather than waiting for every open tab to close --
-  // this is a PWA shell-cache/push worker, not something with a migration
-  // that could break an in-flight page.
-  self.skipWaiting()
+  // Fetch the whole app before taking over, so every screen opens offline,
+  // including ones never visited online (audit 17). One file failing (a
+  // flaky connection) does not abort the rest; it is fetched on first use.
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(SHELL_CACHE)
+      await Promise.allSettled(
+        PRECACHE_URLS.map(async (url) => {
+          const res = await fetch(url, { cache: "reload" })
+          if (res.ok) await cache.put(url, res)
+        }),
+      )
+      await self.skipWaiting()
+    })(),
+  )
 })
 
 self.addEventListener("activate", (event) => {
@@ -39,6 +58,15 @@ self.addEventListener("activate", (event) => {
   )
 })
 
+/** Saves a copy without ever failing the response (a full disk is not an error for the user). */
+async function remember(cache, request, response) {
+  try {
+    await cache.put(request, response)
+  } catch {
+    // Quota exceeded or similar: the page still works online.
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event
   if (request.method !== "GET") return
@@ -48,20 +76,38 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(SHELL_CACHE)
+
+      // Hashed build files never change under the same name: cache first.
+      if (url.pathname.startsWith("/assets/")) {
+        const hit = await cache.match(request, MATCH)
+        if (hit) return hit
+        const fresh = await fetch(request)
+        if (fresh.ok) event.waitUntil(remember(cache, request, fresh.clone()))
+        return fresh
+      }
+
+      // Everything else: network first, so a deploy shows at once; the
+      // cached copy only when offline. The cache write is tied to the event
+      // (audit 28), so the browser does not stop the worker half-way.
       try {
         const fresh = await fetch(request)
-        // Only cache real, complete responses -- an opaque/error response
-        // cached here would be replayed as "success" on the next offline hit.
-        if (fresh.ok) cache.put(request, fresh.clone())
+        // Only real, complete responses: an error page cached here would be
+        // replayed as "success" on the next offline visit.
+        if (fresh.ok && fresh.type === "basic") {
+          // A page is stored without its query string: password-reset and
+          // payment-return links carry one-time codes that must not sit in
+          // the cache (audit 2 F10). The lookup below ignores it anyway.
+          const key = request.mode === "navigate" ? url.origin + url.pathname : request
+          event.waitUntil(remember(cache, key, fresh.clone()))
+        }
         return fresh
       } catch (err) {
-        const cached = await cache.match(request)
+        const cached = await cache.match(request, { ...MATCH, ignoreSearch: request.mode === "navigate" })
         if (cached) return cached
-        // Navigations (e.g. a fresh tab opened offline) fall back to the
-        // shell itself if it's cached, so the app boots instead of the
-        // browser's own offline error page.
+        // A page opened offline (any route) gets the app shell, which then
+        // routes on the client.
         if (request.mode === "navigate") {
-          const shell = await cache.match("/")
+          const shell = await cache.match("/", MATCH)
           if (shell) return shell
         }
         throw err

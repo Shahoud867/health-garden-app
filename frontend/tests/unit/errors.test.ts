@@ -48,6 +48,17 @@ describe('normalizeError', () => {
     expect(result.message).toMatch(/connection/i)
   })
 
+  // Audit H1: the exact object postgrest-js resolves with when fetch fails.
+  it('maps the postgrest fetch-failure answer (empty code) to network_error', () => {
+    const err = normalizeError({
+      message: 'TypeError: Failed to fetch',
+      details: '',
+      hint: '',
+      code: '',
+    })
+    expect(err.code).toBe('network_error')
+  })
+
   it('falls back to the error message for an unrecognized plain Error', () => {
     const result = normalizeError(new Error('Something specific broke'))
     expect(result.code).toBe('unknown_error')

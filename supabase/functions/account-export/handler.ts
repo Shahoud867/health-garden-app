@@ -12,6 +12,7 @@
 
 import { defineEndpoint } from '../_shared/http/endpoint.ts';
 import { Errors } from '../_shared/http/errors.ts';
+import { signedInRecently } from '../_shared/auth/reauth.ts';
 
 /**
  * Every table RLS scopes to the caller. `users` first (a single row, by
@@ -33,7 +34,24 @@ const EXPORTABLE_TABLES = [
   'push_tokens',
   'audit_log',
   'organization_members',
+  'payment_gateway_transactions',
+  'profile_facts',
+  'user_pains',
+  'daily_targets',
 ] as const;
+
+/** Stable sort key per table, so pages never overlap or skip a row. */
+const ORDER_COLUMN: Partial<Record<(typeof EXPORTABLE_TABLES)[number], string>> = {
+  organization_members: 'organization_id',
+  profile_facts: 'field',
+  daily_targets: 'effective_from',
+};
+
+/** PostgREST returns at most `max_rows` (1000 on Supabase) per request; an
+ * export that does not page would silently drop older rows. */
+const PAGE_SIZE = 1000;
+/** Upper bound on pages per table — a guard against an endless loop. */
+const MAX_PAGES = 500;
 
 export interface AccountExportResponse {
   readonly exportedAt: string;
@@ -44,11 +62,47 @@ export interface AccountExportResponse {
  * tests can inject a fake without a live Supabase stack (Blueprint §13.5). */
 export interface QueryableClient {
   from(table: string): {
-    select(columns: string): PromiseLike<{
-      data: readonly Record<string, unknown>[] | null;
-      error: { code: string; message: string } | null;
-    }>;
+    select(columns: string): {
+      order(column: string): {
+        range(from: number, to: number): PromiseLike<{
+          data: readonly Record<string, unknown>[] | null;
+          error: { code: string; message: string } | null;
+        }>;
+      };
+    };
   };
+}
+
+async function readAllRows(
+  db: QueryableClient,
+  table: (typeof EXPORTABLE_TABLES)[number],
+): Promise<readonly Record<string, unknown>[]> {
+  const column = ORDER_COLUMN[table] ?? 'id';
+  const rows: Record<string, unknown>[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const from = page * PAGE_SIZE;
+    // deno-lint-ignore no-await-in-loop -- each page depends on the last one's size
+    const { data, error } = await db.from(table).select('*').order(column).range(
+      from,
+      from + PAGE_SIZE - 1,
+    );
+    if (error !== null) {
+      throw Errors.internal({ details: { table, code: error.code, message: error.message } });
+    }
+    const batch = data ?? [];
+    rows.push(...batch);
+    if (batch.length < PAGE_SIZE) return rows;
+  }
+  throw Errors.internal({ details: { table, reason: 'export_too_large' } });
+}
+
+/** Export hands over everything someone has told the app about their body,
+ * so a stolen session alone must not be enough to take it. */
+export function exportRefusal(
+  lastSignInAt: string | null | undefined,
+  now: Date,
+): 'reauth_required' | null {
+  return signedInRecently(lastSignInAt, now) ? null : 'reauth_required';
 }
 
 /**
@@ -60,15 +114,7 @@ export interface QueryableClient {
  */
 export async function buildAccountExport(db: QueryableClient): Promise<AccountExportResponse> {
   const entries = await Promise.all(
-    EXPORTABLE_TABLES.map(async (table) => {
-      const { data, error } = await db.from(table).select('*');
-      if (error !== null) {
-        throw Errors.internal({
-          details: { table, code: error.code, message: error.message },
-        });
-      }
-      return [table, data ?? []] as const;
-    }),
+    EXPORTABLE_TABLES.map(async (table) => [table, await readAllRows(db, table)] as const),
   );
 
   return {
@@ -81,5 +127,10 @@ export const handleAccountExport = defineEndpoint<undefined, AccountExportRespon
   name: 'account-export',
   methods: ['GET'],
   auth: 'required',
-  handler: (ctx) => buildAccountExport(ctx.auth!.db),
+  handler: (ctx) => {
+    if (exportRefusal(ctx.auth!.user.last_sign_in_at, new Date()) !== null) {
+      throw Errors.reauthRequired();
+    }
+    return buildAccountExport(ctx.auth!.db);
+  },
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { pathForScreen, screenForPath } from "../../src/lib/router"
+import { authRedirect, pathForScreen, screenForPath } from "../../src/lib/router"
 import type { Screen } from "../../src/types"
 
 const ALL_SCREENS: Screen[] = [
@@ -48,5 +48,32 @@ describe("lib/router", () => {
 
   it("falls back to landing for an unknown path instead of throwing or returning undefined", () => {
     expect(screenForPath("/this-was-never-a-real-route")).toBe("landing")
+  })
+})
+
+// Audit 2 F6: the redirect decision, for every screen change (browser Back
+// after sign-out included), not only when auth state changes.
+describe("authRedirect", () => {
+  const out = { signedIn: false, profileLoaded: false, onboardingComplete: false }
+  const done = { signedIn: true, profileLoaded: true, onboardingComplete: true }
+
+  it("sends a signed-out visitor on an app screen to the landing page", () => {
+    expect(authRedirect("profile", out)).toBe("landing")
+    expect(authRedirect("home", out)).toBe("landing")
+  })
+
+  it("leaves a signed-in user whose profile is still loading where they are", () => {
+    expect(authRedirect("food", { ...out, signedIn: true })).toBeNull()
+  })
+
+  it("sends a signed-in user off the sign-in pages", () => {
+    expect(authRedirect("landing", done)).toBe("home")
+    expect(authRedirect("login", { ...done, onboardingComplete: false })).toBe("onboarding")
+  })
+
+  it("leaves other screens alone", () => {
+    expect(authRedirect("landing", out)).toBeNull()
+    expect(authRedirect("privacy", out)).toBeNull()
+    expect(authRedirect("profile", done)).toBeNull()
   })
 })

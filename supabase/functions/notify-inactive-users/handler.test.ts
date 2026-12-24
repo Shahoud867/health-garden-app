@@ -4,6 +4,7 @@ import {
   type InactiveUsersQueryClient,
   type PushSendResult,
   type PushTokenPruneClient,
+  reminderBody,
   sendEngagementNudges,
 } from './handler.ts';
 
@@ -17,7 +18,7 @@ function fakeQueryDb(
   rows: readonly Record<string, unknown>[] = subscriptions,
 ): InactiveUsersQueryClient {
   return {
-    rpc: (_fn: 'find_inactive_users_for_nudge') => Promise.resolve({ data: rows, error: null }),
+    rpc: (_fn: 'claim_due_reminders') => Promise.resolve({ data: rows, error: null }),
   };
 }
 
@@ -100,4 +101,12 @@ Deno.test('sendEngagementNudges', async (t) => {
     );
     assertEquals((error as AppError).code, 'internal_error');
   });
+});
+
+Deno.test('reminderBody speaks the user language and never guilts', () => {
+  assertEquals(reminderBody('ur').includes('باغ'), true);
+  assertEquals(reminderBody('en').startsWith("Your garden's"), true);
+  assertEquals(reminderBody('roman_ur'), reminderBody('en'));
+  assertEquals(reminderBody(null), reminderBody('en'));
+  for (const lang of ['en', 'ur']) assertEquals(reminderBody(lang).includes('!'), false);
 });

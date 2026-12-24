@@ -25,7 +25,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "candyland",
     name: "Candyland",
-    fieldImage: "/themes/candyland/field.png",
+    fieldImage: "/themes/candyland/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -59,7 +59,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "beach",
     name: "Beach",
-    fieldImage: "/themes/beach/field.png",
+    fieldImage: "/themes/beach/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -93,7 +93,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "dessert",
     name: "Dessert",
-    fieldImage: "/themes/dessert/field.png",
+    fieldImage: "/themes/dessert/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -127,7 +127,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "main-garden",
     name: "Main Garden",
-    fieldImage: "/themes/main-garden/field.png",
+    fieldImage: "/themes/main-garden/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -161,7 +161,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "autumn",
     name: "Autumn",
-    fieldImage: "/themes/autumn/field.png",
+    fieldImage: "/themes/autumn/field.webp",
     fieldWidth: 1123,
     fieldHeight: 1401,
     slots: [
@@ -195,7 +195,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "winter",
     name: "Winter",
-    fieldImage: "/themes/winter/field.png",
+    fieldImage: "/themes/winter/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -229,7 +229,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "whimsical",
     name: "Whimsical",
-    fieldImage: "/themes/whimsical/field.png",
+    fieldImage: "/themes/whimsical/field.webp",
     fieldWidth: 1123,
     fieldHeight: 1401,
     slots: [
@@ -263,7 +263,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "cherry-blossom",
     name: "Cherry Blossom",
-    fieldImage: "/themes/cherry-blossom/field.png",
+    fieldImage: "/themes/cherry-blossom/field.webp",
     fieldWidth: 1123,
     fieldHeight: 1400,
     slots: [
@@ -297,7 +297,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "savanna",
     name: "Savanna",
-    fieldImage: "/themes/savanna/field.png",
+    fieldImage: "/themes/savanna/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -331,7 +331,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "back-garden",
     name: "Back Garden",
-    fieldImage: "/themes/back-garden/field.png",
+    fieldImage: "/themes/back-garden/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -365,7 +365,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "fruit-backyard",
     name: "Fruit Backyard",
-    fieldImage: "/themes/fruit-backyard/field.png",
+    fieldImage: "/themes/fruit-backyard/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -399,7 +399,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "garden",
     name: "Garden",
-    fieldImage: "/themes/garden/field.png",
+    fieldImage: "/themes/garden/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -433,7 +433,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "greenhouse",
     name: "Greenhouse",
-    fieldImage: "/themes/greenhouse/field.png",
+    fieldImage: "/themes/greenhouse/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     plantScale: 0.78,
@@ -468,7 +468,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "jurassic",
     name: "Jurassic",
-    fieldImage: "/themes/jurassic/field.png",
+    fieldImage: "/themes/jurassic/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -502,7 +502,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "moonlit",
     name: "Moonlit",
-    fieldImage: "/themes/moonlit/field.png",
+    fieldImage: "/themes/moonlit/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [
@@ -536,7 +536,7 @@ export const GARDEN_THEMES: GardenTheme[] = [
   {
     slug: "wonderland",
     name: "Wonderland",
-    fieldImage: "/themes/wonderland/field.png",
+    fieldImage: "/themes/wonderland/field.webp",
     fieldWidth: 1122,
     fieldHeight: 1402,
     slots: [

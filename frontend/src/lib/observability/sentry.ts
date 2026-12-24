@@ -1,4 +1,4 @@
-import { redact } from "./redact"
+import { redact, scrubText } from "./redact"
 
 /**
  * Client-side mirror of `_shared/observability/sentry.ts`'s posture: a
@@ -71,7 +71,12 @@ export function createSentryReporter(
         environment: options.environment,
         level: "error",
         request: {
-          url: typeof location !== "undefined" ? location.href : undefined,
+          // Path only: the query and fragment can carry one-time sign-in
+          // codes or tokens (auth redirects), which must never leave the app.
+          url:
+            typeof location !== "undefined"
+              ? `${location.origin}${location.pathname}`
+              : undefined,
           headers: {
             "User-Agent":
               typeof navigator !== "undefined"
@@ -83,14 +88,14 @@ export function createSentryReporter(
           values: [
             {
               type: isError ? error.name : "Error",
-              value: isError ? error.message : String(error),
+              value: scrubText(isError ? error.message : String(error)),
               // Not real symbolication (no source-map upload pipeline here) --
               // one frame carrying the raw stack string is enough to find the
               // failure in Sentry's UI, matching the backend reporter's own
               // deliberate simplification for the same reason.
               stacktrace:
                 isError && error.stack
-                  ? { frames: [{ filename: "web", function: error.stack }] }
+                  ? { frames: [{ filename: "web", function: scrubText(error.stack) }] }
                   : undefined,
             },
           ],
