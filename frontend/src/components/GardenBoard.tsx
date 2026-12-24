@@ -36,7 +36,7 @@ export default function GardenBoard({
   return (
     <div
       className={`relative w-full overflow-hidden ${
-        rounded ? "rounded-[26px] border border-[#e6d5ba]" : ""
+        rounded ? "rounded-[26px] border border-hg-line" : ""
       }`}
       style={{ aspectRatio: `${theme.fieldWidth} / ${theme.fieldHeight}` }}
     >
@@ -69,7 +69,7 @@ export default function GardenBoard({
             }}
           >
             <img
-              src={`/plants/${plant}/stage-3.png`}
+              src={`/plants/${plant}/stage-3.webp`}
               alt=""
               aria-hidden="true"
               draggable={false}

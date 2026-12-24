@@ -1,9 +1,11 @@
+import { hg } from "../design/tokens"
 import { useEffect, useState } from "react"
 import type { NavProps } from "../types"
 import { t } from "../types"
 import {
   submitPaymentIntent,
   getActiveSubscription,
+  getMyEntitlement,
   getLatestPaymentIntent,
   createJazzCashCheckout,
   submitJazzCashCheckout,
@@ -26,10 +28,18 @@ interface Props extends NavProps {
 
 type PayStep = "compare" | "pay" | "verify" | "confirm"
 
+/**
+ * The owner's real wallet numbers, set at build time. There are no defaults:
+ * a placeholder number would send real customers' money to a stranger. A
+ * method with no valid number is simply not offered.
+ */
 const PAYMENT_NUMBERS: Record<"jazzcash" | "easypaisa", string> = {
-  jazzcash: "03001234567",
-  easypaisa: "03321234567",
+  jazzcash: (import.meta.env.VITE_MANUAL_PAY_JAZZCASH ?? "").trim(),
+  easypaisa: (import.meta.env.VITE_MANUAL_PAY_EASYPAISA ?? "").trim(),
 }
+export const MANUAL_METHODS = (["jazzcash", "easypaisa"] as const).filter((m) =>
+  /^03\d{9}$/.test(PAYMENT_NUMBERS[m]),
+)
 
 export default function PremiumScreen({
   navigate,
@@ -40,7 +50,9 @@ export default function PremiumScreen({
 }: Props) {
   const { showToast } = useToast()
   const [step, setStep] = useState<PayStep>("compare")
-  const [method, setMethod] = useState<"jazzcash" | "easypaisa">("jazzcash")
+  const [method, setMethod] = useState<"jazzcash" | "easypaisa">(
+    MANUAL_METHODS[0] ?? "jazzcash",
+  )
   const [txRef, setTxRef] = useState("")
   const [turnstileToken, setTurnstileToken] = useState("")
   const [submitting, setSubmitting] = useState(false)
@@ -76,13 +88,41 @@ export default function PremiumScreen({
     const params = new URLSearchParams(window.location.search)
     const payment = params.get("payment")
     if (payment === "success") {
+      // The URL alone proves nothing: confirm with the server first.
+      getMyEntitlement()
+        .then(({ isPremium: active }) => {
+          if (active) {
+            showToast(
+              lang === "ur"
+                ? "ادائیگی کامیاب — پریمیم فعال ہو گیا۔"
+                : "Payment successful — premium is now active.",
+              "success",
+            )
+            onUpgrade()
+          } else {
+            showToast(
+              lang === "ur"
+                ? "ادائیگی موصول ہو رہی ہے۔ چند منٹ میں پریمیم فعال ہو جائے گا۔"
+                : "We are confirming your payment. Premium will switch on within a few minutes.",
+              "info",
+            )
+          }
+        })
+        .catch(() => {
+          showToast(
+            lang === "ur"
+              ? "ادائیگی کی تصدیق نہیں ہو سکی۔ کچھ دیر بعد صفحہ دوبارہ کھولیں۔"
+              : "We could not confirm your payment yet. Please reopen this page in a few minutes.",
+            "info",
+          )
+        })
+    } else if (payment === "pending") {
       showToast(
         lang === "ur"
-          ? "ادائیگی کامیاب — پریمیم فعال ہو گیا۔"
-          : "Payment successful — premium is now active.",
-        "success",
+          ? "آپ کی ادائیگی ابھی زیرِ کارروائی ہے۔ مکمل ہوتے ہی پریمیم فعال ہو جائے گا۔"
+          : "Your payment is still being processed. Premium switches on as soon as it completes.",
+        "info",
       )
-      onUpgrade()
     } else if (payment === "failed") {
       showToast(
         lang === "ur"
@@ -118,7 +158,6 @@ export default function PremiumScreen({
     setSubmitting(true)
     try {
       await submitPaymentIntent(
-        299,
         `${method}_manual`,
         txRef.trim(),
         turnstileToken,
@@ -138,9 +177,9 @@ export default function PremiumScreen({
     width: "100%",
     padding: "12px 14px",
     borderRadius: 16,
-    border: "1.5px solid #e6d5ba",
-    background: "#fffaf1",
-    color: "#2c2418",
+    border: "1.5px solid var(--color-hg-line)",
+    background: hg.paper,
+    color: hg.ink,
     fontSize: 15,
     fontFamily: "'Nunito', sans-serif",
   }
@@ -151,7 +190,7 @@ export default function PremiumScreen({
         <div className="mx-auto max-w-[460px]">
           <button
             onClick={() => navigate("profile")}
-            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
           >
             <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
           </button>
@@ -166,13 +205,13 @@ export default function PremiumScreen({
           />
           <Panel className="mt-6 p-5">
             <SectionLabel>{t("premiumPlan", lang)}</SectionLabel>
-            <div className="text-[22px] font-black text-[#6c9e36]">
+            <div className="text-[22px] font-black text-hg-green">
               {t("approved", lang)}
             </div>
             {checkingExisting ? (
               <Skeleton className="mt-2" height={20} />
             ) : (
-              <p className="mt-2 text-sm leading-7 text-[#6e5d4a]">
+              <p className="mt-2 text-sm leading-7 text-hg-quiet">
                 {subscriptionUntil
                   ? lang === "ur"
                     ? `فعال سبسکرپشن — ${subscriptionUntil} تک`
@@ -193,7 +232,7 @@ export default function PremiumScreen({
       <div className="mx-auto max-w-[460px]">
         <button
           onClick={() => navigate("profile")}
-          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
         >
           <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
         </button>
@@ -212,24 +251,24 @@ export default function PremiumScreen({
             {(["pay", "verify", "confirm"] as PayStep[]).map((s, i) => (
               <div key={s} className="flex flex-1 items-center gap-2">
                 <div
-                  className="grid h-7 w-7 place-items-center rounded-full text-xs font-extrabold"
+                  className="grid h-7 w-7 place-items-center rounded-full text-sm font-extrabold"
                   style={{
                     background:
                       step === s ||
                       (["confirm", "verify"].includes(step) &&
                         i < ["pay", "verify", "confirm"].indexOf(step))
-                        ? "#6c9e36"
-                        : "#eadcc7",
+                        ? hg.green
+                        : hg.lineSoft,
                     color:
                       step === s ||
                       i < ["pay", "verify", "confirm"].indexOf(step)
-                        ? "#fff"
-                        : "#7b6851",
+                        ? hg.white
+                        : hg.quiet,
                   }}
                 >
                   {i + 1}
                 </div>
-                {i < 2 && <div className="h-px flex-1 bg-[#eadcc7]" />}
+                {i < 2 && <div className="h-px flex-1 bg-hg-line-soft" />}
               </div>
             ))}
           </div>
@@ -240,7 +279,7 @@ export default function PremiumScreen({
             <div className="mt-6 grid gap-4">
               <Panel className="p-5">
                 <SectionLabel>{t("freePlan", lang)}</SectionLabel>
-                <ul className="space-y-2 text-sm leading-7 text-[#5f523f]">
+                <ul className="space-y-2 text-sm leading-7 text-hg-ink-soft">
                   {[
                     lang === "ur" ? "کھانا لاگ" : "Food log",
                     lang === "ur" ? "باغیچہ" : "Garden",
@@ -248,29 +287,29 @@ export default function PremiumScreen({
                     lang === "ur" ? "وزن" : "Weight",
                   ].map((f) => (
                     <li key={f} className="flex gap-2">
-                      <span className="text-[#6c9e36]">✓</span>
+                      <span className="text-hg-green">✓</span>
                       <span>{f}</span>
                     </li>
                   ))}
                 </ul>
               </Panel>
 
-              <Panel className="p-5 bg-[#2d2418] border-[#463522]">
+              <Panel className="p-5 bg-hg-ink border-hg-ink">
                 <SectionLabel>{t("premiumPlan", lang)}</SectionLabel>
-                <div className="text-[24px] font-black text-[#f0b93e]">
+                <div className="text-[24px] font-black text-hg-gold">
                   PKR 299{" "}
-                  <span className="text-[14px] font-bold text-[#c6b097]">
+                  <span className="text-[14px] font-bold text-hg-quiet">
                     {t("perMonth", lang)}
                   </span>
                 </div>
-                <ul className="mt-4 space-y-2 text-sm leading-7 text-[#f7ebda]">
+                <ul className="mt-4 space-y-2 text-sm leading-7 text-hg-linen">
                   {[
-                    lang === "ur" ? "اے آئی چیٹ" : "AI chat",
+                    lang === "ur" ? "کوچ سے بات چیت" : "Coach chat",
                     lang === "ur" ? "ہفتہ وار منصوبہ" : "Weekly plan",
                     lang === "ur" ? "اعلیٰ بصیرتیں" : "Advanced insights",
                   ].map((f) => (
                     <li key={f} className="flex gap-2">
-                      <span className="text-[#f0b93e]">✦</span>
+                      <span className="text-hg-gold">✦</span>
                       <span>{f}</span>
                     </li>
                   ))}
@@ -280,21 +319,23 @@ export default function PremiumScreen({
             <button
               onClick={payWithJazzCash}
               disabled={redirectingToJazzCash}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#6c9e36] px-5 py-3.5 font-extrabold text-white disabled:opacity-70"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-hg-green px-5 py-3.5 font-extrabold text-white disabled:opacity-70"
             >
-              {redirectingToJazzCash && <Spinner size={16} color="#fff" />}
+              {redirectingToJazzCash && <Spinner size={16} color={hg.white} />}
               {lang === "ur"
                 ? "جیز کیش سے فوری ادائیگی"
                 : "Pay instantly with JazzCash"}
             </button>
-            <button
-              onClick={() => setStep("pay")}
-              className="mt-3 w-full rounded-full border border-[#e6d5ba] bg-transparent px-5 py-3 text-sm font-bold text-[#7b6851]"
-            >
-              {lang === "ur"
-                ? "دستی ادائیگی (24-48 گھنٹے جائزہ)"
-                : "Pay manually instead (24–48h review)"}
-            </button>
+            {MANUAL_METHODS.length > 0 && (
+              <button
+                onClick={() => setStep("pay")}
+                className="mt-3 w-full rounded-full border border-hg-line bg-transparent px-5 py-3 text-sm font-bold text-hg-quiet"
+              >
+                {lang === "ur"
+                  ? "دستی ادائیگی (24-48 گھنٹے جائزہ)"
+                  : "Pay manually instead (24–48h review)"}
+              </button>
+            )}
           </>
         )}
 
@@ -304,15 +345,15 @@ export default function PremiumScreen({
               {lang === "ur" ? "ادائیگی کا طریقہ" : "Payment method"}
             </SectionLabel>
             <div className="mt-3 flex gap-3">
-              {(["jazzcash", "easypaisa"] as const).map((m) => (
+              {MANUAL_METHODS.map((m) => (
                 <button
                   key={m}
                   onClick={() => setMethod(m)}
                   className="flex-1 rounded-[18px] border px-4 py-3 font-extrabold"
                   style={{
-                    background: method === m ? "#6c9e36" : "#fff8ee",
-                    borderColor: method === m ? "#6c9e36" : "#e6d5ba",
-                    color: method === m ? "#fff" : "#2c2418",
+                    background: method === m ? hg.green : hg.cream,
+                    borderColor: method === m ? hg.green : hg.line,
+                    color: method === m ? hg.white : hg.ink,
                   }}
                 >
                   {t(m, lang)}
@@ -320,21 +361,21 @@ export default function PremiumScreen({
               ))}
             </div>
 
-            <div className="mt-4 rounded-[22px] bg-[#fff1da] p-4">
-              <div className="text-[14px] font-black text-[#2c2418]">
+            <div className="mt-4 rounded-[22px] bg-hg-sand p-4">
+              <div className="text-[14px] font-black text-hg-ink">
                 {PAYMENT_NUMBERS[method]}
               </div>
-              <div className="mt-1 text-[22px] font-black text-[#d96d20]">
+              <div className="mt-1 text-[22px] font-black text-hg-clay">
                 PKR 299
               </div>
-              <p className="mt-2 text-sm leading-7 text-[#6e5d4a]">
+              <p className="mt-2 text-sm leading-7 text-hg-quiet">
                 {t("paymentNote", lang)}
               </p>
             </div>
 
             <button
               onClick={() => setStep("verify")}
-              className="mt-4 w-full rounded-full bg-[#6c9e36] px-5 py-3.5 font-extrabold text-white"
+              className="mt-4 w-full rounded-full bg-hg-green px-5 py-3.5 font-extrabold text-white"
             >
               {lang === "ur" ? "ادائیگی کر دی ہے" : "I've paid"}
             </button>
@@ -349,7 +390,7 @@ export default function PremiumScreen({
             {checkingExisting ? (
               <Skeleton height={60} />
             ) : pendingReview ? (
-              <div className="rounded-[22px] bg-[#fff1da] p-4 text-sm leading-7 text-[#6e5d4a]">
+              <div className="rounded-[22px] bg-hg-sand p-4 text-sm leading-7 text-hg-quiet">
                 {lang === "ur"
                   ? "آپ کی ایک درخواست پہلے سے زیر جائزہ ہے۔ براہ کرم فیصلے کا انتظار کریں۔"
                   : "You already have a submission pending review. Please wait before submitting another."}
@@ -359,7 +400,7 @@ export default function PremiumScreen({
                 <div>
                   <label
                     htmlFor="premium-tx-ref"
-                    className="mb-1.5 block text-sm font-bold text-[#5f523f]"
+                    className="mb-1.5 block text-sm font-bold text-hg-ink-soft"
                   >
                     {t("txRef", lang)}
                   </label>
@@ -378,7 +419,7 @@ export default function PremiumScreen({
                     onToken={setTurnstileToken}
                   />
                 ) : (
-                  <p className="rounded-2xl border border-[#e6d5ba] bg-[#fff8ee] p-3 text-xs leading-6 text-[#8b6f46]">
+                  <p className="rounded-2xl border border-hg-line bg-hg-cream p-3 text-sm leading-6 text-hg-quiet">
                     {lang === "ur"
                       ? "ادائیگی کی تصدیق فی الحال ترتیب نہیں دی گئی۔"
                       : "Payment verification isn't configured yet — see README for setup."}
@@ -387,15 +428,15 @@ export default function PremiumScreen({
                 <button
                   onClick={submit}
                   disabled={!txRef.trim() || !turnstileToken || submitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 font-extrabold text-white disabled:bg-[#c8d8b0]"
+                  className="flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 font-extrabold text-white disabled:bg-hg-green-light"
                   style={{
                     background:
                       !txRef.trim() || !turnstileToken || submitting
                         ? undefined
-                        : "#6c9e36",
+                        : hg.green,
                   }}
                 >
-                  {submitting && <Spinner size={16} color="#fff" />}
+                  {submitting && <Spinner size={16} color={hg.white} />}
                   {t("submit", lang)}
                 </button>
               </div>
@@ -421,7 +462,7 @@ export default function PremiumScreen({
                 onUpgrade()
                 navigate("home")
               }}
-              className="mt-6 rounded-full bg-[#6c9e36] px-7 py-3.5 font-extrabold text-white"
+              className="mt-6 rounded-full bg-hg-green px-7 py-3.5 font-extrabold text-white"
             >
               {lang === "ur" ? "گھر واپس" : "Back to home"}
             </button>

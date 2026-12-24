@@ -1,15 +1,18 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react"
-import type { Screen, Lang } from "./types"
+import type { Lang } from "./types"
 import { AuthProvider, useAuth } from "./hooks/useAuth"
 import { ToastProvider, useToast } from "./hooks/useToast"
 import { useScreenRouter } from "./hooks/useScreenRouter"
+import { APP_SCREENS, authRedirect } from "./lib/router"
 import { useOfflineSync } from "./hooks/useOfflineSync"
 import { identify, resetIdentity } from "./lib/analytics"
+import { applyLang, saveLang, savedLang } from "./lib/lang"
 import { ErrorBoundary } from "./components/ErrorBoundary"
 import { FullScreenLoading } from "./components/Loading"
 import { useAppData } from "./hooks/useAppData"
 import { signOut } from "./lib/api/auth"
-import { updateProfile } from "./lib/api/profile"
+import { disablePushNotifications } from "./lib/push"
+import { updateProfile, recordHealthDataConsent } from "./lib/api/profile"
 import type { Goal } from "./lib/database.types"
 import BottomNav from "./components/BottomNav"
 // Eager: the pre-auth critical path (a brand-new, not-yet-signed-up visitor
@@ -19,6 +22,9 @@ import BottomNav from "./components/BottomNav"
 // instead of shipped in everyone's first-load bundle.
 import LandingScreen from "./screens/LandingScreen"
 import AuthScreen from "./screens/AuthScreen"
+import SetNewPasswordScreen from "./screens/SetNewPasswordScreen"
+import SecondStepScreen from "./screens/SecondStepScreen"
+import AiConsentGate from "./components/AiConsentGate"
 import PricingScreen from "./screens/PricingScreen"
 import LegalScreen from "./screens/LegalScreen"
 import type { AppState } from "./types"
@@ -34,31 +40,17 @@ const AICoachScreen = lazy(() => import("./screens/AICoachScreen"))
 const AIPlanScreen = lazy(() => import("./screens/AIPlanScreen"))
 const PremiumScreen = lazy(() => import("./screens/PremiumScreen"))
 const ProfileScreen = lazy(() => import("./screens/ProfileScreen"))
-
-const AUTH_SCREENS: Screen[] = [
-  "landing",
-  "login",
-  "signup",
-  "forgot-password",
-  "email-verify",
-  "pricing",
-]
-const APP_SCREENS: Screen[] = [
-  "home",
-  "food",
-  "workout",
-  "water",
-  "weight",
-  "garden",
-  "garden-history",
-  "ai-coach",
-  "ai-plan",
-  "premium",
-  "profile",
-]
+const AboutMeScreen = lazy(() => import("./screens/AboutMeScreen"))
 
 function AppShell() {
-  const { session, loading: authLoading } = useAuth()
+  const {
+    session,
+    loading: authLoading,
+    recoveringPassword,
+    finishPasswordRecovery,
+    secondStep,
+    recheckSecondStep,
+  } = useAuth()
   const {
     state: data,
     setState: setData,
@@ -67,7 +59,7 @@ function AppShell() {
     hasLoadedOnce: dataHasLoadedOnce,
     loadError,
     refetch,
-  } = useAppData(session)
+  } = useAppData(secondStep === "clear" ? session : null)
   // The id every logging table's user_id actually references (users.id) --
   // distinct from session.user.id (auth.users.id / auth_id). Passing the
   // wrong one silently breaks RLS-scoped inserts, so this is the single
@@ -75,7 +67,13 @@ function AppShell() {
   const userId = profile?.id ?? ""
   const { showToast } = useToast()
   const { screen, navigate } = useScreenRouter()
-  const [lang, setLangRaw] = useState<Lang>("en")
+  // The device's saved choice, or English until the profile says otherwise.
+  const [lang, setLangRaw] = useState<Lang>(() => savedLang() ?? "en")
+  useEffect(() => {
+    applyLang(lang)
+    // Only on first render: later changes go through setLang below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     if (userId) identify(userId)
@@ -94,24 +92,44 @@ function AppShell() {
     (s: AppState["syncStatus"]) => setData({ syncStatus: s }),
     [setData],
   )
-  useOfflineSync(refetch, setSyncStatus)
+  const onQueueRejected = useCallback(
+    (count: number, message: string) =>
+      showToast(
+        lang === "ur"
+          ? `آف لائن محفوظ ${count} اندراج سرور نے قبول نہیں کیا: ${message}`
+          : `${count} entry saved offline was refused by the server: ${message}`,
+        "error",
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang],
+  )
+  useOfflineSync(refetch, setSyncStatus, userId, onQueueRejected)
 
   // Reactive redirect once a session resolves (login/signup succeeded, or a
   // persisted session was restored on boot) -- screens call the real auth
   // API directly and never navigate themselves on success; this is the one
   // place that decides where a freshly-authenticated user lands.
+  // `screen` is a dependency: after sign-out, browser Back to /profile must
+  // still lead to the landing page, not a blank screen (audit 2 F6). Both
+  // redirects are idempotent, so re-running on each screen change is safe.
+  const signedIn = !!session
   useEffect(() => {
     if (authLoading || dataLoading) return
-    if (data.isLoggedIn && AUTH_SCREENS.includes(screen)) {
-      navigate(data.onboardingComplete ? "home" : "onboarding")
-    }
-    if (!data.isLoggedIn && APP_SCREENS.includes(screen)) {
-      navigate("landing")
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-run on
-    // the values that should trigger a redirect, not on every `screen` change
-    // this effect itself causes.
-  }, [data.isLoggedIn, data.onboardingComplete, authLoading, dataLoading])
+    const target = authRedirect(screen, {
+      signedIn,
+      profileLoaded: data.isLoggedIn,
+      onboardingComplete: data.onboardingComplete,
+    })
+    if (target) navigate(target)
+  }, [
+    screen,
+    signedIn,
+    data.isLoggedIn,
+    data.onboardingComplete,
+    authLoading,
+    dataLoading,
+    navigate,
+  ])
 
   useEffect(() => {
     if (loadError) showToast(loadError, "error")
@@ -120,15 +138,41 @@ function AppShell() {
 
   const setLang = (l: Lang) => {
     setLangRaw(l)
-    document.documentElement.dir = l === "ur" ? "rtl" : "ltr"
-    document.documentElement.lang = l
+    applyLang(l)
+    saveLang(l)
+    // Best effort: keep the profile in step so another device opens in the
+    // same language. Offline or signed out, the device copy is enough.
+    if (profile && profile.language !== l) {
+      updateProfile("", { language: l }, "profile").catch(() => {})
+    }
   }
+
+  // A new device (nothing saved here) opens in the profile's language; a
+  // device with its own saved choice copies that choice to the profile.
+  useEffect(() => {
+    const fromProfile = profile?.language
+    if (!profile) return
+    const local = savedLang()
+    if (local === null && (fromProfile === "ur" || fromProfile === "en")) {
+      setLangRaw(fromProfile)
+      applyLang(fromProfile)
+      saveLang(fromProfile)
+    } else if (local !== null && fromProfile !== local) {
+      updateProfile("", { language: local }, "profile").catch(() => {})
+    }
+    // Once per loaded profile; `lang` itself is not a trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id, profile?.language])
 
   const isLoggedIn = data.isLoggedIn
   const onboardingComplete = data.onboardingComplete
   const isPremium = data.isPremium
   const showNav =
-    isLoggedIn && onboardingComplete && APP_SCREENS.includes(screen)
+    !recoveringPassword &&
+    secondStep === "clear" &&
+    isLoggedIn &&
+    onboardingComplete &&
+    APP_SCREENS.includes(screen)
 
   const navProps = {
     navigate,
@@ -138,27 +182,34 @@ function AppShell() {
     isPremium,
     syncStatus: data.syncStatus,
   }
-
-  const onOnboardingComplete = async (user: AppState["user"]) => {
+  const onOnboardingComplete = async (
+    user: AppState["user"],
+    details: { pregnancyStatus: "pregnant" | "breastfeeding" | null },
+  ) => {
     if (!session) return
     try {
-      await updateProfile(session.user.id, {
-        full_name: user.name,
-        age: user.age,
-        sex: user.sex,
-        height_cm: user.heightCm,
-        weight_kg: user.weightKg,
-        activity_level: user.activityLevel,
-        // OnboardingScreen only ever assigns one of users.goal's five valid
-        // CHECK values (0003_users.sql) -- AppState.user.goal is a bare
-        // `string` for backward-compat with the pre-integration mock, so
-        // this narrows to the real column type.
-        goal: user.goal as Goal,
-        conditions: user.conditions.join(","),
-        daily_calorie_target: user.calorieTarget,
-        daily_protein_target_g: user.proteinTarget,
-        daily_water_target_glasses: user.waterTarget,
-      })
+      // Consent first: no health detail is stored without it.
+      await recordHealthDataConsent()
+      await updateProfile(
+        session.user.id,
+        {
+          full_name: user.name || null,
+          age: user.age,
+          sex: user.sex,
+          height_cm: user.heightCm,
+          weight_kg: user.weightKg,
+          activity_level: user.activityLevel,
+          // OnboardingScreen only ever assigns one of users.goal's five valid
+          // CHECK values (0003_users.sql) -- AppState.user.goal is a bare
+          // `string` for backward-compat with the pre-integration mock, so
+          // this narrows to the real column type.
+          goal: user.goal as Goal,
+          conditions: user.conditions.join(",") || null,
+          pregnancy_status: details.pregnancyStatus,
+          // No targets here: the database computes them from these answers.
+        },
+        "onboarding",
+      )
       await refetch()
       navigate("home")
     } catch (err) {
@@ -170,6 +221,9 @@ function AppShell() {
   }
 
   const onLogout = async () => {
+    // Before signing out (the delete needs the session): stop this device
+    // receiving the previous user's reminders on a shared phone.
+    await disablePushNotifications().catch(() => {})
     try {
       await signOut()
     } catch {
@@ -185,13 +239,44 @@ function AppShell() {
   // so we don't know if this is a logged-in user or a fresh visitor. Once
   // resolved, per-screen loading (skeletons) takes over instead of a
   // full-screen blocker on every subsequent data refresh.
-  if (authLoading) {
+  if (authLoading || (session && secondStep === "unknown")) {
     return <FullScreenLoading />
   }
 
   const renderScreen = () => {
-    if (!isLoggedIn && APP_SCREENS.includes(screen)) {
+    if (session && secondStep === "needed") {
+      return (
+        <SecondStepScreen
+          lang={lang}
+          onVerified={recheckSecondStep}
+          onSignOut={onLogout}
+        />
+      )
+    }
+    // A reset link signed this user in: ask for the new password first.
+    if (recoveringPassword && session) {
+      return (
+        <SetNewPasswordScreen lang={lang} onDone={finishPasswordRecovery} />
+      )
+    }
+    if (!session && APP_SCREENS.includes(screen)) {
       return null // the redirect effect above handles navigation
+    }
+    // Signed in, profile not here yet: wait, or say it failed and offer a
+    // retry. Never a blank screen, never a jump to another screen.
+    if (!isLoggedIn && APP_SCREENS.includes(screen)) {
+      if (!loadError) return <FullScreenLoading />
+      return (
+        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
+          <p className="text-[16px] text-hg-ink">{loadError}</p>
+          <button
+            onClick={() => void refetch()}
+            className="min-h-12 rounded-full bg-hg-green px-6 font-extrabold text-white"
+          >
+            {lang === "ur" ? "دوبارہ کوشش کریں" : "Try again"}
+          </button>
+        </div>
+      )
     }
     // Only the true first load blocks the whole screen -- a later
     // `refetch()` (e.g. a screen re-syncing after its own save) still flips
@@ -254,6 +339,7 @@ function AppShell() {
             state={data}
             setState={setData}
             userId={userId}
+            refetch={refetch}
           />
         )
 
@@ -304,19 +390,45 @@ function AppShell() {
       case "garden":
       case "garden-history":
         return <GardenScreen {...navProps} state={data} userId={userId} />
-
-      case "ai-coach":
-        return <AICoachScreen {...navProps} state={data} setState={setData} />
-
-      case "ai-plan":
-        return (
+      // Premium users are asked once whether the AI helper may be used; the
+      // coach works on rules either way. Free users see each screen's own
+      // upgrade prompt.
+      case "ai-coach": {
+        const coach = (
+          <AICoachScreen
+            {...navProps}
+            state={data}
+            setState={setData}
+            userId={userId}
+            refetch={refetch}
+          />
+        )
+        return isPremium ? (
+          <AiConsentGate lang={lang} userId={userId}>
+            {coach}
+          </AiConsentGate>
+        ) : (
+          coach
+        )
+      }
+      case "ai-plan": {
+        const plan = (
           <AIPlanScreen
             {...navProps}
             state={data}
             setState={setData}
             userId={userId}
+            refetch={refetch}
           />
         )
+        return isPremium ? (
+          <AiConsentGate lang={lang} userId={userId}>
+            {plan}
+          </AiConsentGate>
+        ) : (
+          plan
+        )
+      }
 
       case "premium":
         return (
@@ -335,6 +447,17 @@ function AppShell() {
             setState={setData}
             onLogout={onLogout}
             authId={session?.user.id ?? ""}
+            userId={userId}
+            refetch={refetch}
+          />
+        )
+      case "about-me":
+        return (
+          <AboutMeScreen
+            {...navProps}
+            authId={session?.user.id ?? ""}
+            userId={userId}
+            refetch={refetch}
           />
         )
 
@@ -364,7 +487,7 @@ function AppShell() {
         maxWidth: 430,
         margin: "0 auto",
         background:
-          "radial-gradient(circle at 12% 10%, rgba(217,109,32,0.10), transparent 28%), radial-gradient(circle at 84% 18%, rgba(59,143,159,0.10), transparent 26%), radial-gradient(circle at 72% 88%, rgba(227,171,37,0.12), transparent 28%), linear-gradient(180deg, #fbf6ea 0%, #f7edd9 100%)",
+          "radial-gradient(circle at 12% 10%, rgba(217,109,32,0.10), transparent 28%), radial-gradient(circle at 84% 18%, rgba(59,143,159,0.10), transparent 26%), radial-gradient(circle at 72% 88%, rgba(227,171,37,0.12), transparent 28%), linear-gradient(180deg, var(--color-hg-paper) 0%, var(--color-hg-linen) 100%)",
         position: "relative",
         overflow: "hidden",
         boxShadow: "0 0 60px rgba(58,36,18,0.07)",
@@ -377,9 +500,9 @@ function AppShell() {
       }}
     >
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-24 -left-20 h-56 w-56 rounded-full bg-[#d96d20]/10 blur-3xl" />
-        <div className="absolute top-[18%] -right-24 h-64 w-64 rounded-full bg-[#3b8f9f]/10 blur-3xl" />
-        <div className="absolute -bottom-28 left-10 h-72 w-72 rounded-full bg-[#e3ab25]/12 blur-3xl" />
+        <div className="absolute -top-24 -left-20 h-56 w-56 rounded-full bg-hg-clay/10 blur-3xl" />
+        <div className="absolute top-[18%] -right-24 h-64 w-64 rounded-full bg-hg-water/10 blur-3xl" />
+        <div className="absolute -bottom-28 left-10 h-72 w-72 rounded-full bg-hg-gold/12 blur-3xl" />
       </div>
       <main className="relative z-10">
         <Suspense fallback={<FullScreenLoading />}>{renderScreen()}</Suspense>

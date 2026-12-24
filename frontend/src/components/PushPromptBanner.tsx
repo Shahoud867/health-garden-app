@@ -1,3 +1,4 @@
+import { hg } from "../design/tokens"
 import type { Lang } from "../types"
 import { Panel } from "./Primitives"
 import { Spinner } from "./Loading"
@@ -21,12 +22,12 @@ export default function PushPromptBanner({
   return (
     <Panel tone="cool" className="mb-4 flex items-center gap-3 p-4">
       <div className="flex-1">
-        <p className="text-[13px] font-bold text-[#241f15]">
+        <p className="text-[14px] font-bold text-hg-ink">
           {lang === "ur"
             ? "دن چھوٹ جائے تو ایک نرم یاد دہانی چاہیے؟"
             : "Want a gentle reminder if you miss a day?"}
         </p>
-        <p className="mt-0.5 text-[11.5px] text-[#6e5d4a]">
+        <p className="mt-0.5 text-[14px] text-hg-quiet">
           {lang === "ur"
             ? "کبھی شرمندگی نہیں، بس ایک آہستہ اشارہ۔"
             : "Never guilt-trippy — just a quiet nudge, your call."}
@@ -36,16 +37,16 @@ export default function PushPromptBanner({
         <button
           onClick={onDismiss}
           disabled={enabling}
-          className="rounded-full px-3 py-2 text-[12px] font-bold text-[#6e5d4a] disabled:opacity-60"
+          className="rounded-full px-3 py-2 text-[14px] font-bold text-hg-quiet disabled:opacity-60"
         >
           {lang === "ur" ? "ابھی نہیں" : "Not now"}
         </button>
         <button
           onClick={onEnable}
           disabled={enabling}
-          className="flex items-center gap-1.5 rounded-full bg-[#3b8f9f] px-4 py-2 text-[12px] font-extrabold text-white disabled:opacity-80"
+          className="flex items-center gap-1.5 rounded-full bg-hg-water px-4 py-2 text-[14px] font-extrabold text-white disabled:opacity-80"
         >
-          {enabling && <Spinner size={13} color="#fff" />}
+          {enabling && <Spinner size={13} color={hg.white} />}
           {lang === "ur" ? "فعال کریں" : "Enable"}
         </button>
       </div>

@@ -1,3 +1,4 @@
+import { hg } from "../design/tokens"
 import type { SyncStatus, Lang } from "../types"
 import { t } from "../types"
 
@@ -10,31 +11,31 @@ export default function SyncBadge({
 }) {
   const cfg = {
     synced: {
-      dot: "#6c9e36",
+      dot: hg.green,
       label: t("synced", lang),
-      bg: "#eef6e1",
-      border: "#d9e8bb",
-      ink: "#567a2d",
+      bg: hg.greenTint,
+      border: hg.greenLight,
+      ink: hg.green,
     },
     pending: {
-      dot: "#e3ab25",
+      dot: hg.gold,
       label: t("syncPending", lang),
-      bg: "#fff0cf",
-      border: "#f1dca1",
-      ink: "#8e641c",
+      bg: hg.sand,
+      border: hg.goldLight,
+      ink: hg.goldInk,
     },
     offline: {
-      dot: "#8b7b67",
+      dot: hg.quiet,
       label: t("offline", lang),
-      bg: "#f3ebe0",
-      border: "#e5d8c7",
-      ink: "#77624b",
+      bg: hg.linen,
+      border: hg.line,
+      ink: hg.quiet,
     },
   }[status]
 
   return (
     <div
-      className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold shadow-[0_8px_18px_rgba(58,36,18,0.04)]"
+      className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold shadow-[0_8px_18px_rgba(58,36,18,0.04)]"
       style={{
         background: cfg.bg,
         borderColor: cfg.border,

@@ -29,7 +29,7 @@ export default function PlantImage({
 }) {
   return (
     <img
-      src={`/plants/${plant}/stage-${stage}.png`}
+      src={`/plants/${plant}/stage-${stage}.webp`}
       alt=""
       aria-hidden="true"
       draggable={false}

@@ -14,5 +14,9 @@ export const supabase = createClient(env.supabaseUrl, env.supabaseAnonKey, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
+    // PKCE: sign-in, OAuth and reset links return a one-time code that only
+    // this browser can exchange, instead of putting the access token itself
+    // in the URL (where history, logs and screenshots can capture it).
+    flowType: "pkce",
   },
 })

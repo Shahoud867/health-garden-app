@@ -1,3 +1,4 @@
+import { hg } from "../design/tokens"
 interface RingProgressProps {
   value: number
   max: number
@@ -14,8 +15,8 @@ export default function RingProgress({
   max,
   size = 80,
   stroke = 7,
-  color = "#5E8A2A",
-  bg = "#CEBFA6",
+  color = hg.green,
+  bg = hg.lineStrong,
   label,
   sublabel,
 }: RingProgressProps) {
@@ -64,14 +65,14 @@ export default function RingProgress({
         <div className="text-center relative z-10">
           <div
             className="font-700 text-sm leading-none"
-            style={{ color: "#3A342A", fontFamily: "'Nunito', sans-serif" }}
+            style={{ color: hg.ink, fontFamily: "'Nunito', sans-serif" }}
           >
             {label}
           </div>
           {sublabel && (
             <div
-              className="text-[10px] mt-0.5"
-              style={{ color: "#7A6E62", fontFamily: "'Nunito', sans-serif" }}
+              className="text-[14px] mt-0.5"
+              style={{ color: hg.quiet, fontFamily: "'Nunito', sans-serif" }}
             >
               {sublabel}
             </div>

@@ -56,6 +56,8 @@ export async function completeOnboarding(page: Page): Promise<void> {
   // same as AuthScreen's signup form ("Full Name"), not "Name".
   await page.getByLabel("Full Name").fill("Test User")
   await page.getByLabel("Age").fill("28")
+  // Sex has no preselected answer (never an invented default), so choose one.
+  await page.getByLabel("Sex").selectOption("female")
   await page.getByLabel("Height (cm)").fill("170")
   await page.getByLabel("Weight (kg)").fill("68")
   await page.getByRole("button", { name: "Continue" }).click()
@@ -71,6 +73,7 @@ export async function completeOnboarding(page: Page): Promise<void> {
   // Step: conditions -- "None of these" is selected by default, just continue.
   await page.getByRole("button", { name: "Continue" }).click()
 
-  // Step: targets (final)
+  // Step: targets (final) -- the database works out the numbers it will save.
+  await expect(page.getByText("daily calories")).toBeVisible({ timeout: 15_000 })
   await page.getByRole("button", { name: /start my garden/i }).click()
 }

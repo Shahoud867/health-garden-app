@@ -34,6 +34,17 @@ export function normalizeError(err: unknown): AppError {
     return new AppError(err.code ?? "auth_error", humanizeAuthError(err))
   }
 
+  // postgrest-js does not throw when the request never reaches the server:
+  // it resolves with { error: { message: "TypeError: Failed to fetch",
+  // code: "" } }. A real database or PostgREST answer always has a code, so
+  // an empty one means the network failed, not that the server said no.
+  if (isPostgrestLikeError(err) && !err.code) {
+    return new AppError(
+      "network_error",
+      "Could not reach the server — check your connection and try again.",
+    )
+  }
+
   if (isPostgrestLikeError(err)) {
     return new AppError(
       err.code || "database_error",

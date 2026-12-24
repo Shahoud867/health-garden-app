@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: { componentStack?: string | null }) {
-    // eslint-disable-next-line no-console -- reportError() below is a
+    // reportError() below is a
     // best-effort, fire-and-forget network call (a no-op without
     // VITE_SENTRY_DSN configured, per lib/observability/sentry.ts) --
     // console stays as the guaranteed-visible sink either way, exactly
@@ -40,16 +40,16 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
         <div className="text-4xl">🌱</div>
-        <h1 className="font-heading text-2xl font-semibold text-[#2c2418]">
+        <h1 className="font-heading text-2xl font-semibold text-hg-ink">
           Something went wrong
         </h1>
-        <p className="max-w-sm text-sm leading-6 text-[#6e5d4a]">
+        <p className="max-w-sm text-sm leading-6 text-hg-quiet">
           The app hit an unexpected error. Reloading usually fixes it — your
           data is safe either way.
         </p>
         <button
           onClick={() => window.location.reload()}
-          className="rounded-full bg-[#6c9e36] px-6 py-3 font-extrabold text-white shadow-[0_12px_26px_rgba(108,158,54,0.16)]"
+          className="rounded-full bg-hg-green px-6 py-3 font-extrabold text-white shadow-[0_12px_26px_rgba(108,158,54,0.16)]"
         >
           Reload
         </button>

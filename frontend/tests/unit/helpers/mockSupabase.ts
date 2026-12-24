@@ -28,6 +28,8 @@ export function createQueryBuilderMock(result: { data: unknown; error: unknown }
     delete: chain('delete'),
     eq: chain('eq'),
     in: chain('in'),
+    gte: chain('gte'),
+    lte: chain('lte'),
     or: chain('or'),
     ilike: chain('ilike'),
     order: chain('order'),
@@ -67,6 +69,7 @@ export function createSupabaseMock() {
     functions: {
       invoke: vi.fn(),
     },
+    rpc: vi.fn(),
     auth: {
       signUp: vi.fn(),
       signInWithPassword: vi.fn(),
@@ -76,7 +79,15 @@ export function createSupabaseMock() {
       updateUser: vi.fn(),
       resend: vi.fn(),
       getSession: vi.fn(),
+      getUser: vi.fn(),
       onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
+      mfa: {
+        listFactors: vi.fn(),
+        enroll: vi.fn(),
+        challengeAndVerify: vi.fn(),
+        unenroll: vi.fn(),
+        getAuthenticatorAssuranceLevel: vi.fn(),
+      },
     },
   }
 }

@@ -9,16 +9,36 @@ import type { ExerciseRow, FoodRow } from "../database.types"
  * user context at all.
  */
 
+/**
+ * Makes typed text safe to put inside a PostgREST `or=(...)` filter.
+ * Commas, brackets, dots and quotes are filter syntax there, and `%`, `_`
+ * and `*` are wildcards, so a search like "chai, doodh" or "(karahi)"
+ * would otherwise change the filter instead of being searched for.
+ */
+export function searchTerm(query: string): string {
+  return query
+    .replace(/[,()."'\\%_*:]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60)
+}
+
 export async function searchFoods(
   query: string,
   limit = 20,
 ): Promise<FoodRow[]> {
-  if (query.trim().length === 0) return []
+  const term = searchTerm(query)
+  if (term.length === 0) return []
+  const pattern = `%${term}%`
   const { data, error } = await withTimeout(
     supabase
       .from("foods")
       .select("*")
-      .or(`dish_name.ilike.%${query}%,urdu_name.ilike.%${query}%`)
+      .eq("is_active", true)
+      .or(
+        `dish_name.ilike.${pattern},urdu_name.ilike.${pattern},aliases.ilike.${pattern}`,
+      )
+      .order("dish_name", { ascending: true })
       .limit(limit),
     QUERY_TIMEOUT_MS,
     "Could not search foods — please check your connection and try again.",
@@ -28,16 +48,10 @@ export async function searchFoods(
 }
 
 export async function listUsualFoods(limit = 6): Promise<FoodRow[]> {
-  // No per-user "usuals" history table exists yet (see README's "Remaining
-  // work") -- verified, most commonly logged dishes stand in as a reasonable
-  // default until that's built.
+  // The user's own most-logged foods of the last 60 days, then common
+  // staples for someone new (migration 0027, my_usual_foods).
   const { data, error } = await withTimeout(
-    supabase
-      .from("foods")
-      .select("*")
-      .eq("verified", "Y")
-      .order("dish_name", { ascending: true })
-      .limit(limit),
+    supabase.rpc("my_usual_foods", { p_limit: limit }),
     QUERY_TIMEOUT_MS,
     "Could not load foods — please check your connection and try again.",
   )
@@ -49,10 +63,16 @@ export async function searchExercises(
   query: string,
   limit = 20,
 ): Promise<ExerciseRow[]> {
-  const q = supabase.from("exercises").select("*").limit(limit)
+  const term = searchTerm(query)
+  const q = supabase
+    .from("exercises")
+    .select("*")
+    .eq("is_active", true)
+    .order("exercise_name", { ascending: true })
+    .limit(limit)
   const { data, error } = await withTimeout(
-    query.trim().length > 0
-      ? q.or(`exercise_name.ilike.%${query}%,urdu_name.ilike.%${query}%`)
+    term.length > 0
+      ? q.or(`exercise_name.ilike.%${term}%,urdu_name.ilike.%${term}%`)
       : q,
     QUERY_TIMEOUT_MS,
     "Could not search exercises — please check your connection and try again.",

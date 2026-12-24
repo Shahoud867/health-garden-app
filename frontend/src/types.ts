@@ -1,4 +1,6 @@
-export type Screen = "landing" | "pricing" | "login" | "signup" | "forgot-password" | "email-verify" | "onboarding" | "home" | "food" | "workout" | "water" | "weight" | "garden" | "garden-history" | "ai-coach" | "ai-plan" | "premium" | "profile" | "privacy" | "terms" | "about"
+import type { TargetExplanation } from "./lib/targets"
+import type { CoachResponse } from "./lib/coachTypes"
+export type Screen = "landing" | "pricing" | "login" | "signup" | "forgot-password" | "email-verify" | "onboarding" | "home" | "food" | "workout" | "water" | "weight" | "garden" | "garden-history" | "ai-coach" | "ai-plan" | "premium" | "profile" | "about-me" | "privacy" | "terms" | "about"
 
 export type Lang = "en" | "ur"
 export type SyncStatus = "synced" | "pending" | "offline"
@@ -60,16 +62,20 @@ export interface AppState {
   isLoggedIn: boolean
   user: {
     name: string
-    age: number
-    sex: string
-    heightCm: number
-    weightKg: number
+    // Body data is null until the user tells us: never an invented default.
+    age: number | null
+    sex: string | null
+    heightCm: number | null
+    weightKg: number | null
     activityLevel: string
     goal: string
     conditions: string[]
-    calorieTarget: number
-    proteinTarget: number
+    // Computed by the database (compute_targets, 0024); null when it still
+    // needs body data, or (protein) when a doctor should set it.
+    calorieTarget: number | null
+    proteinTarget: number | null
     waterTarget: number
+    targets: TargetExplanation | null
   }
   today: {
     caloriesLogged: number
@@ -80,9 +86,17 @@ export interface AppState {
     weightLog: number | null
   }
   garden: PlantState[]
-  weightHistory: { date: string; weight: number }[]
+  weightHistory: { date: string, weight: number }[]
   aiChat: {
-    messages: { role: "user" | "ai"; text: string; time: string }[]
+    messages: {
+      role: "user" | "ai"
+      text: string
+      time: string
+      /** The coach's proposal (log, undo, plan update) for an ai message. */
+      card?: CoachResponse
+      /** Set once the card's Log, Undo or plan button has been used. */
+      cardDone?: boolean
+    }[]
     usedToday: number
     dailyCap: number
     enabled: boolean
@@ -164,12 +178,12 @@ const S = {
     bamboo: "Protein",
     sunflower: "Movement",
     succulent: "Consistency",
-    premiumTeaser: "AI coaching is a Premium feature",
-    premiumDesc: "Upgrade to unlock AI chat and weekly plan generation.",
-    aiDisabled: "AI coach is temporarily unavailable",
+    premiumTeaser: "Coaching is a Premium feature",
+    premiumDesc: "Upgrade to unlock coach chat and a weekly plan made for you.",
+    aiDisabled: "The coach is temporarily unavailable",
     aiCapped: "You've reached today's message limit — see you tomorrow",
     disclaimer:
-      "The AI coach does not replace professional medical advice. Always consult a qualified doctor.",
+      "The coach does not replace professional medical advice. Always consult a qualified doctor.",
     syncNow: "Sync now",
     retry: "Retry",
     tryAgain: "Try again",
@@ -235,7 +249,7 @@ const S = {
     premiumPlan: "Premium",
     signUpCta: "Start growing — it's free",
     pricingCta: "See all features",
-    legalNote: "© 2025 Health Garden. For personal wellness tracking only.",
+    legalNote: `© ${new Date().getFullYear()} Health Garden. For personal wellness tracking only.`,
   },
   ur: {
     home: "گھر",
@@ -306,13 +320,13 @@ const S = {
     bamboo: "پروٹین",
     sunflower: "ورزش",
     succulent: "مستقل مزاجی",
-    premiumTeaser: "اے آئی کوچنگ پریمیم فیچر ہے",
+    premiumTeaser: "کوچنگ پریمیم فیچر ہے",
     premiumDesc:
-      "اے آئی چیٹ اور ہفتہ وار منصوبہ استعمال کرنے کے لیے اپ گریڈ کریں",
-    aiDisabled: "اے آئی کوچ فی الحال دستیاب نہیں",
+      "کوچ سے بات چیت اور اپنا ہفتہ وار منصوبہ پانے کے لیے اپ گریڈ کریں",
+    aiDisabled: "کوچ فی الحال دستیاب نہیں",
     aiCapped: "آج کی حد پوری ہو گئی — کل ملیں گے",
     disclaimer:
-      "اے آئی کوچ پیشہ ور طبی مشورے کی جگہ نہیں۔ ہمیشہ ڈاکٹر سے مشورہ کریں۔",
+      "کوچ پیشہ ور طبی مشورے کی جگہ نہیں۔ ہمیشہ ڈاکٹر سے مشورہ کریں۔",
     syncNow: "ابھی ہم آہنگ",
     retry: "دوبارہ کوشش",
     tryAgain: "پھر کوشش کریں",
@@ -376,7 +390,7 @@ const S = {
     premiumPlan: "پریمیم",
     signUpCta: "شروع کریں — مفت ہے",
     pricingCta: "تمام فیچر دیکھیں",
-    legalNote: "© 2025 ہیلتھ گارڈن۔ صرف ذاتی صحت ٹریکنگ کے لیے۔",
+    legalNote: `© ${new Date().getFullYear()} ہیلتھ گارڈن۔ صرف ذاتی صحت ٹریکنگ کے لیے۔`,
   },
 }
 

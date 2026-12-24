@@ -1,8 +1,9 @@
+import { hg } from "../design/tokens"
 import { useEffect, useState } from "react"
 import type { NavProps, AppState } from "../types"
 import { t } from "../types"
 import { searchFoods, listUsualFoods } from "../lib/api/reference"
-import { addFoodLog, deleteFoodLog } from "../lib/api/logs"
+import { addFoodLog, deleteFoodLog, stampLog } from "../lib/api/logs"
 import { useToast } from "../hooks/useToast"
 import { track } from "../lib/analytics"
 import { enqueueWrite, isOfflineLikeError } from "../lib/offlineQueue"
@@ -88,21 +89,34 @@ export default function FoodScreen({
   useEffect(() => {
     if (query.trim().length === 0) {
       setResults([])
+      setSearching(false)
       return
     }
     setSearching(true)
+    // Only the answer for the text still in the box may show (A25): when the
+    // query changes, this run is marked stale, so a slow earlier answer can
+    // neither replace newer results nor switch the spinner off early.
+    let stale = false
     const handle = window.setTimeout(() => {
       searchFoods(query)
-        .then(setResults)
-        .catch((err) =>
-          showToast(
-            err instanceof Error ? err.message : "Search failed.",
-            "error",
-          ),
-        )
-        .finally(() => setSearching(false))
+        .then((rows) => {
+          if (!stale) setResults(rows)
+        })
+        .catch((err) => {
+          if (!stale)
+            showToast(
+              err instanceof Error ? err.message : "Search failed.",
+              "error",
+            )
+        })
+        .finally(() => {
+          if (!stale) setSearching(false)
+        })
     }, 300) // debounce -- avoids a query per keystroke
-    return () => window.clearTimeout(handle)
+    return () => {
+      stale = true
+      window.clearTimeout(handle)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
 
@@ -115,7 +129,9 @@ export default function FoodScreen({
 
   const logFood = async (food: FoodRow) => {
     const scale = qty * unitScale(food.portion_unit, unit)
-    const entry = {
+    // Identity and date fixed now, so a retry or offline replay can never
+    // make a second row or move the meal to another day (A5).
+    const entry = stampLog({
       foodId: food.id,
       mealSlot: slot,
       quantity: qty,
@@ -124,7 +140,7 @@ export default function FoodScreen({
         ? Math.round(food.protein_g * scale * 10) / 10
         : null,
       sugarFlagSnapshot: food.sugar_flag,
-    }
+    })
     setSaving(true)
 
     // See WeightScreen's identical comment: offline is checked upfront
@@ -190,9 +206,9 @@ export default function FoodScreen({
   const inputStyle = {
     width: "100%",
     borderRadius: 18,
-    border: "1.5px solid #e6d5ba",
-    background: "#fffaf1",
-    color: "#2c2418",
+    border: "1.5px solid var(--color-hg-line)",
+    background: hg.paper,
+    color: hg.ink,
     fontSize: 15,
     fontFamily: "'Nunito', sans-serif",
     outline: "none",
@@ -205,7 +221,7 @@ export default function FoodScreen({
         <div className="flex items-center justify-between">
           <button
             onClick={() => navigate("home")}
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+            className="inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
           >
             <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
           </button>
@@ -229,9 +245,9 @@ export default function FoodScreen({
               onClick={() => setSlot(s)}
               className="shrink-0 rounded-full border px-4 py-2 text-sm font-extrabold"
               style={{
-                background: slot === s ? "#6c9e36" : "#fff8ee",
-                borderColor: slot === s ? "#6c9e36" : "#e6d5ba",
-                color: slot === s ? "#fff" : "#2c2418",
+                background: slot === s ? hg.green : hg.cream,
+                borderColor: slot === s ? hg.green : hg.line,
+                color: slot === s ? hg.white : hg.ink,
               }}
             >
               {slotLabels[s]}
@@ -258,11 +274,11 @@ export default function FoodScreen({
                 <Skeleton height={48} />
               </div>
             ) : results.length === 0 ? (
-              <div className="py-8 text-center text-sm text-[#6e5d4a]">
+              <div className="py-8 text-center text-sm text-hg-quiet">
                 {t("noResults", lang)}
               </div>
             ) : (
-              <div className="divide-y divide-[#eadcc7]">
+              <div className="divide-y divide-hg-line-soft">
                 {results.map((food) => (
                   <button
                     key={food.id}
@@ -274,19 +290,19 @@ export default function FoodScreen({
                     className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left"
                   >
                     <div>
-                      <div className="text-[15px] font-extrabold text-[#2c2418]">
+                      <div className="text-[15px] font-extrabold text-hg-ink">
                         {food.dish_name}
                       </div>
-                      <div className="mt-1 text-xs text-[#6e5d4a]">
+                      <div className="mt-1 text-sm text-hg-quiet">
                         {food.urdu_name} · {lang === "ur" ? "فی" : "per"}{" "}
                         {food.portion_unit}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-extrabold text-[#d96d20]">
+                      <div className="font-extrabold text-hg-clay">
                         {food.calories ?? "—"} cal
                       </div>
-                      <div className="mt-1 text-xs text-[#6e5d4a]">
+                      <div className="mt-1 text-sm text-hg-quiet">
                         {food.protein_g ?? 0}g protein
                       </div>
                     </div>
@@ -298,20 +314,20 @@ export default function FoodScreen({
         )}
 
         {selected && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#2c2418]/28 p-4">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-hg-ink/28 p-4">
             <Panel className="mx-auto flex max-h-[76vh] w-full max-w-[380px] flex-col overflow-hidden rounded-[30px] p-5">
               <div className="mb-4 flex shrink-0 items-start justify-between">
                 <div>
-                  <div className="font-heading text-[22px] font-semibold text-[#241f15]">
+                  <div className="font-heading text-[22px] font-semibold text-hg-ink">
                     {selected.dish_name}
                   </div>
-                  <div className="mt-1 text-sm text-[#6e5d4a]">
+                  <div className="mt-1 text-sm text-hg-quiet">
                     {selected.urdu_name}
                   </div>
                 </div>
                 <button
                   onClick={() => setSelected(null)}
-                  className="text-2xl leading-none text-[#6e5d4a]"
+                  className="text-2xl leading-none text-hg-quiet"
                 >
                   ×
                 </button>
@@ -319,7 +335,7 @@ export default function FoodScreen({
 
               <div className="min-h-0 flex-1 overflow-y-auto">
                 <div className="mb-3">
-                  <div className="mb-2 text-sm font-bold text-[#2c2418]">
+                  <div className="mb-2 text-sm font-bold text-hg-ink">
                     {lang === "ur" ? "پیمانہ" : "Serving unit"}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -327,11 +343,11 @@ export default function FoodScreen({
                       <button
                         key={u.val}
                         onClick={() => setUnit(u.val)}
-                        className="rounded-full border px-3.5 py-1.5 text-[13px] font-extrabold transition-colors"
+                        className="rounded-full border px-3.5 py-1.5 text-[14px] font-extrabold transition-colors"
                         style={{
-                          background: unit === u.val ? "#6c9e36" : "#fffaf1",
-                          borderColor: unit === u.val ? "#6c9e36" : "#e6d5ba",
-                          color: unit === u.val ? "#ffffff" : "#2c2418",
+                          background: unit === u.val ? hg.green : hg.paper,
+                          borderColor: unit === u.val ? hg.green : hg.line,
+                          color: unit === u.val ? hg.white : hg.ink,
                         }}
                       >
                         {lang === "ur" ? u.ur : u.en}
@@ -340,23 +356,23 @@ export default function FoodScreen({
                   </div>
                 </div>
 
-                <div className="mb-4 flex items-center justify-between rounded-[22px] bg-[#fff8ee] p-4">
-                  <span className="text-sm font-bold text-[#2c2418]">
+                <div className="mb-4 flex items-center justify-between rounded-[22px] bg-hg-cream p-4">
+                  <span className="text-sm font-bold text-hg-ink">
                     {lang === "ur" ? "مقدار" : "Quantity"}
                   </span>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setQty(Math.max(0.5, qty - 0.5))}
-                      className="h-10 w-10 rounded-full bg-[#eadcc7] text-xl font-bold"
+                      className="h-10 w-10 rounded-full bg-hg-line-soft text-xl font-bold"
                     >
                       −
                     </button>
-                    <span className="w-10 text-center text-xl font-black text-[#2c2418]">
+                    <span className="w-10 text-center text-xl font-black text-hg-ink">
                       {qty}
                     </span>
                     <button
                       onClick={() => setQty(qty + 0.5)}
-                      className="h-10 w-10 rounded-full bg-[#6c9e36] text-xl font-bold text-white"
+                      className="h-10 w-10 rounded-full bg-hg-green text-xl font-bold text-white"
                     >
                       +
                     </button>
@@ -364,11 +380,11 @@ export default function FoodScreen({
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-[22px] bg-[#fff8ee] p-4 text-center">
-                    <div className="text-sm font-bold text-[#8b6f46]">
+                  <div className="rounded-[22px] bg-hg-cream p-4 text-center">
+                    <div className="text-sm font-bold text-hg-quiet">
                       {lang === "ur" ? "کیلوریز" : "Calories"}
                     </div>
-                    <div className="mt-1 text-[22px] font-black text-[#d96d20]">
+                    <div className="mt-1 text-[22px] font-black text-hg-clay">
                       {Math.round(
                         (selected.calories ?? 0) *
                           qty *
@@ -376,11 +392,11 @@ export default function FoodScreen({
                       )}
                     </div>
                   </div>
-                  <div className="rounded-[22px] bg-[#fff8ee] p-4 text-center">
-                    <div className="text-sm font-bold text-[#8b6f46]">
+                  <div className="rounded-[22px] bg-hg-cream p-4 text-center">
+                    <div className="text-sm font-bold text-hg-quiet">
                       {lang === "ur" ? "پروٹین" : "Protein"}
                     </div>
-                    <div className="mt-1 text-[22px] font-black text-[#3b8f9f]">
+                    <div className="mt-1 text-[22px] font-black text-hg-water">
                       {Math.round(
                         (selected.protein_g ?? 0) *
                           qty *
@@ -395,9 +411,9 @@ export default function FoodScreen({
               <button
                 onClick={() => logFood(selected)}
                 disabled={saving}
-                className="mt-4 flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#6c9e36] px-5 py-3.5 font-extrabold text-white shadow-[0_12px_26px_rgba(108,158,54,0.16)] disabled:opacity-70"
+                className="mt-4 flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-hg-green px-5 py-3.5 font-extrabold text-white shadow-[0_12px_26px_rgba(108,158,54,0.16)] disabled:opacity-70"
               >
-                {saving && <Spinner size={16} color="#fff" />}
+                {saving && <Spinner size={16} color={hg.white} />}
                 {t("log", lang)} {slotLabels[slot]}
               </button>
             </Panel>
@@ -423,12 +439,12 @@ export default function FoodScreen({
                       setSelected(food)
                       setUnit(food.portion_unit)
                     }}
-                    className="rounded-[20px] border border-[#e6d5ba] bg-[#fff8ee] p-4 text-left"
+                    className="rounded-[20px] border border-hg-line bg-hg-cream p-4 text-left"
                   >
-                    <div className="text-[15px] font-extrabold text-[#2c2418]">
+                    <div className="text-[15px] font-extrabold text-hg-ink">
                       {food.dish_name}
                     </div>
-                    <div className="mt-1 text-[11px] text-[#6e5d4a]">
+                    <div className="mt-1 text-[14px] text-hg-quiet">
                       {food.urdu_name} · {food.calories ?? "—"} cal
                     </div>
                   </button>
@@ -446,20 +462,20 @@ export default function FoodScreen({
             <div className="space-y-4">
               {grouped.map((g) => (
                 <Panel key={g.slot} className="overflow-hidden">
-                  <div className="border-b border-[#eadcc7] px-4 py-3 text-xs font-extrabold uppercase tracking-[0.18em] text-[#8b6f46]">
+                  <div className="border-b border-hg-line-soft px-4 py-3 text-sm font-extrabold uppercase tracking-[0.18em] text-hg-quiet">
                     {slotLabels[g.slot]}
                   </div>
-                  <div className="divide-y divide-[#eadcc7]">
+                  <div className="divide-y divide-hg-line-soft">
                     {g.entries.map((entry) => (
                       <div
                         key={entry.id}
                         className="flex items-center justify-between px-4 py-4"
                       >
                         <div>
-                          <div className="text-[15px] font-extrabold text-[#2c2418]">
+                          <div className="text-[15px] font-extrabold text-hg-ink">
                             {entry.name}
                           </div>
-                          <div className="mt-1 text-xs text-[#6e5d4a]">
+                          <div className="mt-1 text-sm text-hg-quiet">
                             {entry.qty} × {entry.unit} · {entry.calories} cal
                           </div>
                         </div>
@@ -469,10 +485,10 @@ export default function FoodScreen({
                           aria-label={
                             lang === "ur" ? "حذف کریں" : "Remove entry"
                           }
-                          className="rounded-full bg-[#fff1da] px-3 py-1.5 text-sm font-extrabold text-[#d96d20] disabled:opacity-50"
+                          className="rounded-full bg-hg-sand px-3 py-1.5 text-sm font-extrabold text-hg-clay disabled:opacity-50"
                         >
                           {removingId === entry.id ? (
-                            <Spinner size={12} color="#d96d20" />
+                            <Spinner size={12} color={hg.clay} />
                           ) : (
                             "×"
                           )}
@@ -485,19 +501,23 @@ export default function FoodScreen({
 
               <Panel
                 className="flex items-center justify-between px-4 py-4"
-                style={{ background: "#e3ab25", borderColor: "#e3ab25" }}
+                style={{ background: hg.gold, borderColor: hg.gold }}
               >
-                <span className="text-sm font-extrabold text-[#2c2418]">
+                <span className="text-sm font-extrabold text-hg-ink">
                   {lang === "ur" ? "کل" : "Total"}
                 </span>
-                <span className="text-sm font-black text-[#2c2418]">
-                  {state.today.caloriesLogged} / {state.user.calorieTarget} cal
+                <span className="text-sm font-black text-hg-ink">
+                  <bdi dir="ltr">
+                    {state.today.caloriesLogged}
+                    {state.user.calorieTarget != null ? ` / ${state.user.calorieTarget}` : ""}
+                  </bdi>{" "}
+                  {lang === "ur" ? "کیلوری" : "cal"}
                 </span>
               </Panel>
             </div>
           ) : (
             <Panel className="mt-2 p-6 text-center">
-              <p className="text-sm leading-7 text-[#6e5d4a]">
+              <p className="text-sm leading-7 text-hg-quiet">
                 {lang === "ur"
                   ? "ابھی کچھ درج نہیں ہوا۔ اوپر سے تلاش کر کے شروع کریں۔"
                   : "Nothing logged yet. Search above to add a meal."}

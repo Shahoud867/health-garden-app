@@ -1,3 +1,4 @@
+import { hg } from "../design/tokens"
 import { useState } from "react"
 import type { NavProps, AppState } from "../types"
 import { t } from "../types"
@@ -34,17 +35,17 @@ export default function WeightScreen({
 }: Props) {
   const { showToast } = useToast()
   const [period, setPeriod] = useState<Period>("weekly")
-  const [inputVal, setInputVal] = useState(String(state.user.weightKg))
+  const [inputVal, setInputVal] = useState(state.user.weightKg != null ? String(state.user.weightKg) : "")
   const [saving, setSaving] = useState(false)
   const [logged, setLogged] = useState(false)
 
   const logWeight = async () => {
     const w = parseFloat(inputVal)
-    if (Number.isNaN(w) || w < 20 || w > 300) {
+    if (Number.isNaN(w) || w < 20 || w > 350) {
       showToast(
         lang === "ur"
           ? "براہ کرم درست وزن درج کریں۔"
-          : "Please enter a valid weight (20–300kg).",
+          : "Please enter a valid weight (20–350 kg).",
         "error",
       )
       return
@@ -124,7 +125,8 @@ export default function WeightScreen({
   const latestWeight = state.today.weightLog || state.user.weightKg
   const startWeight =
     history.length > 0 ? history[0].weight : state.user.weightKg
-  const delta = latestWeight - startWeight
+  // No weight yet means no change to show, not a change from an invented 65 kg.
+  const delta = latestWeight != null && startWeight != null ? latestWeight - startWeight : 0
 
   return (
     <div className="min-h-screen px-5 pb-24 pt-5">
@@ -132,7 +134,7 @@ export default function WeightScreen({
         <div className="flex items-center justify-between">
           <button
             onClick={() => navigate("home")}
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+            className="inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
           >
             <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
           </button>
@@ -157,27 +159,27 @@ export default function WeightScreen({
             <input
               type="number"
               min="20"
-              max="300"
+              max="350"
               step="0.1"
               value={inputVal}
               onChange={(e) => {
                 setInputVal(e.target.value)
                 setLogged(false)
               }}
-              className="flex-1 border-0 bg-transparent text-center text-[42px] font-black tracking-[-0.05em] text-[#2c2418] outline-none"
+              className="flex-1 border-0 bg-transparent text-center text-[42px] font-black tracking-[-0.05em] text-hg-ink outline-none"
               aria-label={
                 lang === "ur" ? "وزن کلوگرام میں" : "Weight in kilograms"
               }
             />
-            <span className="pb-2 text-lg font-bold text-[#6e5d4a]">kg</span>
+            <span className="pb-2 text-lg font-bold text-hg-quiet">kg</span>
           </div>
           <button
             onClick={logWeight}
             disabled={saving}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 font-extrabold text-white shadow-[0_12px_26px_rgba(108,158,54,0.16)] disabled:opacity-80"
-            style={{ background: logged ? "#9fc26d" : "#6c9e36" }}
+            style={{ background: logged ? hg.greenMid : hg.green }}
           >
-            {saving && <Spinner size={16} color="#fff" />}
+            {saving && <Spinner size={16} color={hg.white} />}
             {logged ? (lang === "ur" ? "✓ محفوظ" : "✓ Saved") : t("save", lang)}
           </button>
         </Panel>
@@ -187,19 +189,19 @@ export default function WeightScreen({
             {
               label: lang === "ur" ? "موجودہ" : "Current",
               val: `${latestWeight}kg`,
-              color: "#2c2418",
+              color: hg.ink,
               testid: "weight-current",
             },
             {
               label: lang === "ur" ? "ابتدائی" : "Start",
               val: `${startWeight}kg`,
-              color: "#6e5d4a",
+              color: hg.quiet,
               testid: "weight-start",
             },
             {
               label: lang === "ur" ? "تبدیلی" : "Change",
               val: `${delta >= 0 ? "+" : ""}${delta.toFixed(1)}kg`,
-              color: delta <= 0 ? "#6c9e36" : "#d96d20",
+              color: delta <= 0 ? hg.green : hg.clay,
               testid: "weight-change",
             },
             // "Current" and "Start" render the exact same text for a
@@ -216,7 +218,7 @@ export default function WeightScreen({
               >
                 {s.val}
               </div>
-              <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8b6f46]">
+              <div className="mt-1 text-[14px] font-bold uppercase tracking-[0.18em] text-hg-quiet">
                 {s.label}
               </div>
             </Panel>
@@ -225,10 +227,10 @@ export default function WeightScreen({
 
         <Panel className="mt-5 p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-heading text-[22px] font-semibold text-[#241f15]">
+            <h2 className="font-heading text-[22px] font-semibold text-hg-ink">
               {lang === "ur" ? "وزن کا رجحان" : "Weight trend"}
             </h2>
-            <div className="flex gap-1 rounded-full bg-[#f3ead7] p-1">
+            <div className="flex gap-1 rounded-full bg-hg-linen p-1">
               {([
                 ["weekly", lang === "ur" ? "ہفتہ" : "Week"],
                 ["monthly", lang === "ur" ? "مہینہ" : "Month"],
@@ -236,10 +238,10 @@ export default function WeightScreen({
                 <button
                   key={p}
                   onClick={() => setPeriod(p)}
-                  className="rounded-full px-3 py-1 text-xs font-extrabold"
+                  className="rounded-full px-3 py-1 text-sm font-extrabold"
                   style={{
-                    background: period === p ? "#6c9e36" : "transparent",
-                    color: period === p ? "#fff" : "#6e5d4a",
+                    background: period === p ? hg.green : "transparent",
+                    color: period === p ? hg.white : hg.quiet,
                   }}
                 >
                   {l}
@@ -249,20 +251,20 @@ export default function WeightScreen({
           </div>
 
           {displayData.length < 2 ? (
-            <div className="py-8 text-center text-sm text-[#6e5d4a]">
+            <div className="py-8 text-center text-sm text-hg-quiet">
               {lang === "ur"
                 ? "رجحان دیکھنے کے لیے کچھ دن لاگ کریں۔"
                 : "Log for a few days to see your trend."}
             </div>
           ) : (
             <svg
-              viewBox={`0 0 ${W} ${H + 20}`}
+              viewBox={`0 0 ${W} ${H + 24}`}
               className="w-full overflow-visible"
             >
               <defs>
                 <linearGradient id="weight-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#6c9e36" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#6c9e36" stopOpacity="0.02" />
+                  <stop offset="0%" stopColor={hg.green} stopOpacity="0.22" />
+                  <stop offset="100%" stopColor={hg.green} stopOpacity="0.02" />
                 </linearGradient>
               </defs>
               {[0, 0.25, 0.5, 0.75, 1].map((f) => (
@@ -272,7 +274,7 @@ export default function WeightScreen({
                   y1={f * H}
                   x2={W}
                   y2={f * H}
-                  stroke="#eadcc7"
+                  stroke={hg.lineSoft}
                   strokeWidth="1"
                 />
               ))}
@@ -280,7 +282,7 @@ export default function WeightScreen({
               <path
                 d={pathD}
                 fill="none"
-                stroke="#6c9e36"
+                stroke={hg.green}
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -291,8 +293,8 @@ export default function WeightScreen({
                   cx={xScale(i)}
                   cy={yScale(d.weight)}
                   r="3.5"
-                  fill="#6c9e36"
-                  stroke="#fff8ee"
+                  fill={hg.green}
+                  stroke={hg.cream}
                   strokeWidth="2"
                 />
               ))}
@@ -302,11 +304,11 @@ export default function WeightScreen({
                     <text
                       key={i}
                       x={xScale(i)}
-                      y={H + 16}
+                      y={H + 19}
                       textAnchor="middle"
                       style={{
-                        fontSize: 9,
-                        fill: "#6e5d4a",
+                        fontSize: 14,
+                        fill: hg.quiet,
                         fontFamily: "'Nunito', sans-serif",
                       }}
                     >

@@ -1,3 +1,5 @@
+import type { TargetExplanation } from "./targets"
+
 /**
  * Hand-authored row types mirroring `supabase/migrations` exactly (table
  * names, column names, nullability, and CHECK-constrained string unions).
@@ -38,13 +40,68 @@ export interface UserRow {
   workout_days_per_week: number
   workout_session_minutes: number
   equipment_access: EquipmentAccess
+  pregnancy_status?: "none" | "pregnant" | "breastfeeding" | null
+  diet_type?: "everything" | "vegetarian" | "eggetarian" | null
+  cooking_minutes?: number | null
+  meal_times?: string | null // e.g. "08:00,13:30,20:00"
+  ramadan_mode?: boolean
+  language?: "en" | "ur" | "roman_ur" | null
+  /** compute_targets() output: how the targets were made (0024). */
+  target_explanation?: TargetExplanation | null
   is_premium: boolean
   premium_started_at: string | null
   created_at: string
 }
 
-/** Columns a client may write via `PATCH /rest/v1/users` (RLS: own row only, UPDATE-only — see 0003_users.sql). */
-export type UserProfileUpdate = Partial<Pick<UserRow, "full_name" | "age" | "sex" | "height_cm" | "weight_kg" | "activity_level" | "goal" | "conditions" | "daily_calorie_target" | "daily_protein_target_g" | "daily_water_target_glasses" | "food_allergies" | "disliked_food_tags" | "daily_food_budget_pkr" | "meals_per_day" | "workout_days_per_week" | "workout_session_minutes" | "equipment_access">>
+/**
+ * The profile fields a client may set, through update_my_profile() (0024).
+ * Targets are not among them: the database computes those.
+ */
+export const PROFILE_FIELDS = [
+  "full_name",
+  "age",
+  "sex",
+  "height_cm",
+  "weight_kg",
+  "activity_level",
+  "goal",
+  "conditions",
+  "pregnancy_status",
+  "food_allergies",
+  "disliked_food_tags",
+  "diet_type",
+  "meals_per_day",
+  "meal_times",
+  "daily_food_budget_pkr",
+  "cooking_minutes",
+  "equipment_access",
+  "workout_days_per_week",
+  "workout_session_minutes",
+  "language",
+  "ramadan_mode",
+] as const
+export type ProfileField = typeof PROFILE_FIELDS[number]
+export type UserProfileUpdate = { [K in ProfileField]?: UserRow[K] | null }
+/** Where a profile fact came from (profile_facts, 0024). */
+export interface ProfileFactRow {
+  user_id: string
+  field: ProfileField
+  source: "onboarding" | "profile" | "chat" | "weight_log"
+  confirmed: boolean
+  updated_at: string
+}
+
+export interface UserPainRow {
+  id: number
+  user_id: string
+  body_part: "knee" | "back" | "neck" | "shoulder" | "hip" | "ankle" | "wrist" | "elbow" | "foot" | "other"
+  severity: 1 | 2 | 3
+  since: string | null
+  note: string | null
+  source: "onboarding" | "profile" | "chat"
+  confirmed: boolean
+  created_at: string
+}
 
 // ---------------------------------------------------------------------------
 // foods, recipes, exercises (0002_reference_tables.sql) — public read, no auth
@@ -64,6 +121,22 @@ export interface FoodRow {
   sugar_flag: "Y" | "N"
   verified: "Y" | "N"
   glycemic_index_category: "low" | "medium" | "high" | null
+  // Provenance and detail added with the rebuilt data (migration 0021).
+  source_key: string | null
+  aliases: string | null
+  category: string | null
+  kind: "raw" | "dish" | "bread" | "sweet" | "snack" | "beverage" | "packaged" | "condiment" | null
+  brand: string | null
+  kcal_100g: number | null
+  fibre_g: number | null
+  sugar_g: number | null
+  sodium_mg: number | null
+  source_1: string | null
+  source_2: string | null
+  source_tier: "lab_analysis_pk" | "government_database" | "national_databank" | "computed_from_recipe" | "product_label" | null
+  licence: string | null
+  confidence: "high" | "medium" | "low" | null
+  is_active: boolean
 }
 
 export interface RecipeRow {
@@ -72,7 +145,8 @@ export interface RecipeRow {
   urdu_name: string | null
   description: string | null
   ingredients: string
-  steps: string
+  // Databank recipes publish no method, and none is copied from elsewhere.
+  steps: string | null
   calories_per_serving: number | null
   protein_g: number | null
   carbs_g: number | null
@@ -80,6 +154,11 @@ export interface RecipeRow {
   sugar_flag: "Y" | "N"
   cost_pkr_per_serving: number | null
   condition_tags: string | null
+  source_key: string | null
+  serving_label: string | null
+  serving_grams: number | null
+  licence: string | null
+  is_active: boolean
 }
 
 export interface ExerciseRow {
@@ -90,6 +169,12 @@ export interface ExerciseRow {
   intensity_level: string | null
   met_value: number
   exclude_conditions: string | null
+  duration_assumption_min?: number
+  source?: string | null
+  notes?: string | null
+  source_key?: string | null
+  compendium_code?: string | null
+  is_active?: boolean
 }
 
 // ---------------------------------------------------------------------------
@@ -103,6 +188,7 @@ export interface FoodLogRow {
   id: number
   user_id: string
   food_id: number | null
+  recipe_id: number | null
   client_uuid: string
   log_date: string // DATE, 'YYYY-MM-DD'
   meal_slot: MealSlot | null
@@ -114,7 +200,7 @@ export interface FoodLogRow {
   created_at: string
 }
 
-export type FoodLogInsert = Pick<FoodLogRow, "client_uuid" | "log_date" | "quantity" | "calories_snapshot"> & Partial<Pick<FoodLogRow, "food_id" | "meal_slot" | "protein_g_snapshot" | "sugar_flag_snapshot" | "source">>
+export type FoodLogInsert = Pick<FoodLogRow, "client_uuid" | "log_date" | "quantity" | "calories_snapshot"> & Partial<Pick<FoodLogRow, "food_id" | "recipe_id" | "meal_slot" | "protein_g_snapshot" | "sugar_flag_snapshot" | "source">>
 
 export interface WorkoutLogRow {
   id: number

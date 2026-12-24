@@ -52,6 +52,12 @@ export function Turnstile({
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<string | null>(null)
+  // The widget is rendered once per site key; it calls whatever onToken is
+  // current, so a parent re-render never leaves it holding an old callback.
+  const onTokenRef = useRef(onToken)
+  useEffect(() => {
+    onTokenRef.current = onToken
+  }, [onToken])
 
   useEffect(() => {
     let cancelled = false
@@ -61,7 +67,7 @@ export function Turnstile({
         if (cancelled || !containerRef.current || !window.turnstile) return
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
-          callback: onToken,
+          callback: (token: string) => onTokenRef.current(token),
         })
       })
       .catch(() => {
@@ -75,9 +81,6 @@ export function Turnstile({
         window.turnstile.remove(widgetIdRef.current)
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- onToken is
-    // expected to be stable per mount; re-running on every parent render
-    // would tear down and re-render the widget needlessly.
   }, [siteKey])
 
   return <div ref={containerRef} />

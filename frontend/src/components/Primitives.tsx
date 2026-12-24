@@ -1,3 +1,4 @@
+import { hg } from "../design/tokens"
 import type { CSSProperties, ReactNode, SVGProps } from "react"
 
 export function cn(...parts: Array<string | false | undefined>) {
@@ -16,7 +17,7 @@ export function Shell({
       className={cn("screen-wrap min-h-screen pb-24", className)}
       style={{
         background:
-          "radial-gradient(circle at 12% 10%, rgba(217,109,32,0.10), transparent 28%), radial-gradient(circle at 84% 18%, rgba(59,143,159,0.10), transparent 26%), radial-gradient(circle at 72% 88%, rgba(227,171,37,0.12), transparent 28%), linear-gradient(180deg, #fbf4e8 0%, #f7eddc 100%)",
+          "radial-gradient(circle at 12% 10%, rgba(217,109,32,0.10), transparent 28%), radial-gradient(circle at 84% 18%, rgba(59,143,159,0.10), transparent 26%), radial-gradient(circle at 72% 88%, rgba(227,171,37,0.12), transparent 28%), linear-gradient(180deg, var(--color-hg-paper) 0%, var(--color-hg-linen) 100%)",
       }}
     >
       {children}
@@ -36,10 +37,10 @@ export function Panel({
   style?: CSSProperties
 }) {
   const tones = {
-    default: "bg-gradient-to-b from-[#fff5ea] to-[#fffaf3] border-[#e9d8bd]",
-    soft: "bg-gradient-to-b from-[#edf7fb] to-[#fffdf8] border-[#cfe5e8]",
-    warm: "bg-gradient-to-b from-[#fff0d6] to-[#fffdf6] border-[#f0d9aa]",
-    cool: "bg-gradient-to-b from-[#edf7f1] to-[#fffdf8] border-[#cfe5e0]",
+    default: "bg-gradient-to-b from-hg-paper to-hg-paper border-hg-line",
+    soft: "bg-gradient-to-b from-hg-water-tint to-hg-paper border-hg-water-light",
+    warm: "bg-gradient-to-b from-hg-sand to-hg-paper border-hg-gold-light",
+    cool: "bg-gradient-to-b from-hg-water-tint to-hg-paper border-hg-water-light",
   }[tone]
 
   return (
@@ -58,7 +59,7 @@ export function Panel({
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#8b6f46]">
+    <p className="mb-2 text-[14px] font-extrabold uppercase tracking-[0.2em] text-hg-quiet">
       {children}
     </p>
   )
@@ -79,17 +80,17 @@ export function PageTitle({
     <div className={align === "center" ? "text-center" : "text-left"}>
       {eyebrow && (
         <div className="mb-2 flex items-center gap-2">
-          <p className="text-[13px] font-bold text-[#d96d20]">{eyebrow}</p>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#d96d20]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[#3b8f9f]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[#e3ab25]" />
+          <p className="text-[14px] font-bold text-hg-clay">{eyebrow}</p>
+          <span className="h-1.5 w-1.5 rounded-full bg-hg-clay" />
+          <span className="h-1.5 w-1.5 rounded-full bg-hg-water" />
+          <span className="h-1.5 w-1.5 rounded-full bg-hg-gold" />
         </div>
       )}
-      <h1 className="font-heading text-[clamp(1.95rem,5.4vw,3.15rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-[#2c2418]">
+      <h1 className="font-heading text-[clamp(1.95rem,5.4vw,3.15rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-hg-ink">
         {title}
       </h1>
       {subtitle && (
-        <p className="mt-3 max-w-lg text-[14px] leading-[1.55] text-[#6e5d4a]">
+        <p className="mt-3 max-w-lg text-[14px] leading-[1.55] text-hg-quiet">
           {subtitle}
         </p>
       )}
@@ -111,9 +112,9 @@ export function IconButton({
   tone?: "default" | "soft" | "bright"
 }) {
   const toneClass = {
-    default: "bg-[#fff8ee] text-[#2c2418] border-[#e6d5ba]",
-    soft: "bg-[#fff3dd] text-[#2c2418] border-[#f0d9aa]",
-    bright: "bg-[#d96d20] text-white border-[#d96d20]",
+    default: "bg-hg-cream text-hg-ink border-hg-line",
+    soft: "bg-hg-sand text-hg-ink border-hg-gold-light",
+    bright: "bg-hg-clay text-white border-hg-clay",
   }[tone]
 
   return (
@@ -139,7 +140,7 @@ export function ProgressRing({
   color,
   size = 108,
   stroke = 8,
-  muted = "#efe3ce",
+  muted = hg.linen,
   caption,
 }: {
   value: number
@@ -182,11 +183,11 @@ export function ProgressRing({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <div className="text-[24px] font-black leading-none text-[#2c2418]">
+          <div className="text-[24px] font-black leading-none text-hg-ink">
             {label}
           </div>
           {caption && (
-            <div className="mt-1 text-[11px] font-semibold text-[#8b6f46]">
+            <div className="mt-1 text-[14px] font-semibold text-hg-quiet">
               {caption}
             </div>
           )}
@@ -228,10 +229,10 @@ export function StatTile({
           <div className="text-[20px] font-black leading-none text-white">
             {value}
           </div>
-          <div className="mt-0.5 text-[10px] text-white/85">{subtext}</div>
+          <div className="mt-0.5 text-[14px] text-white">{subtext}</div>
         </div>
       </div>
-      <div className="pt-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white/95">
+      <div className="pt-1.5 text-[14px] font-extrabold leading-tight text-white [overflow-wrap:anywhere]">
         {title}
       </div>
     </div>
@@ -268,12 +269,12 @@ export function ActionTile({
           <div className="text-[15px] font-extrabold leading-tight text-white">
             {title}
           </div>
-          <div className="mt-1 text-[13px] font-medium text-white/88">
+          <div className="mt-1 text-[14px] font-medium text-white/88">
             {subtitle}
           </div>
         </div>
       </div>
-      <ArrowRightIcon className="h-4 w-4 text-white/90" />
+      <ArrowRightIcon className="h-4 w-4 text-white/90 rtl:-scale-x-100" />
     </button>
   )
 }
@@ -287,8 +288,8 @@ export function MiniIconBadge({
 }) {
   return (
     <div
-      className="flex h-12 w-12 items-center justify-center rounded-full border border-[#f4e1c0] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]"
-      style={{ background: `linear-gradient(180deg, ${color}22, #fff8ee)` }}
+      className="flex h-12 w-12 items-center justify-center rounded-full border border-hg-gold-light shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]"
+      style={{ background: `linear-gradient(180deg, ${color}22, var(--color-hg-cream))` }}
     >
       {children}
     </div>
@@ -305,7 +306,7 @@ export function IconShell({
   return (
     <span
       className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]"
-      style={{ background: `linear-gradient(180deg, ${color}22, #fff8ee)` }}
+      style={{ background: `linear-gradient(180deg, ${color}22, var(--color-hg-cream))` }}
     >
       {children}
     </span>

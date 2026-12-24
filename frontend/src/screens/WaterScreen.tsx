@@ -1,15 +1,15 @@
+import { hg } from "../design/tokens"
 import { useEffect, useState } from "react"
 import type { NavProps, AppState } from "../types"
 import { t } from "../types"
 import {
-  addWaterGlass,
   removeLastWaterGlass,
   getWaterHistory,
 } from "../lib/api/logs"
-import { localDateDaysAgo, todayLocalDate } from "../lib/date"
+import { localDateDaysAgo } from "../lib/date"
 import { useToast } from "../hooks/useToast"
 import { track } from "../lib/analytics"
-import { enqueueWrite, isOfflineLikeError } from "../lib/offlineQueue"
+import { logOneGlass } from "../lib/waterGlass"
 import SyncBadge from "../components/SyncBadge"
 import { Spinner } from "../components/Loading"
 import {
@@ -62,7 +62,6 @@ export default function WaterScreen({
       .catch(() => {
         // Non-critical: the weekly chart just stays empty if this fails.
       })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, glasses])
 
   /** Queues offline like the other three logging screens (see
@@ -74,38 +73,24 @@ export default function WaterScreen({
   const addGlass = async () => {
     if (pending) return
     setPending(true)
-    const today = todayLocalDate()
-
-    if (!navigator.onLine) {
-      await enqueueWrite("water", { userId, date: today })
-      setState({
-        today: { ...state.today, waterGlasses: state.today.waterGlasses + 1 },
-        syncStatus: "pending",
-      })
-      setPending(false)
-      return
-    }
-
     try {
-      await addWaterGlass(userId)
-      track("log_created", { type: "water" })
-      await refetch()
-    } catch (err) {
-      if (isOfflineLikeError(err)) {
-        await enqueueWrite("water", { userId, date: today })
+      const result = await logOneGlass(userId)
+      if (result === "saved") {
+        track("log_created", { type: "water" })
+        await refetch()
+      } else {
         setState({
-          today: {
-            ...state.today,
-            waterGlasses: state.today.waterGlasses + 1,
-          },
+          today: { ...state.today, waterGlasses: state.today.waterGlasses + 1 },
           syncStatus: "pending",
         })
-      } else {
-        showToast(
-          err instanceof Error ? err.message : "Could not log that glass.",
-          "error",
-        )
       }
+    } catch (err) {
+      // Also covers a device that cannot store the glass offline (no
+      // IndexedDB in some private modes): the button never stays locked (L5).
+      showToast(
+        err instanceof Error ? err.message : "Could not log that glass.",
+        "error",
+      )
     } finally {
       setPending(false)
     }
@@ -119,6 +104,18 @@ export default function WaterScreen({
   // wait for a connection.
   const removeGlass = async () => {
     if (pending || glasses === 0) return
+    // With glasses still waiting to sync, the newest glass on screen is a
+    // queued one, and "remove" would delete an older, real glass instead
+    // (audit 2 F8). Wait for the sync first.
+    if (state.syncStatus === "pending") {
+      showToast(
+        lang === "ur"
+          ? "پہلے محفوظ گلاس سِنک ہونے دیں، پھر کم کریں۔"
+          : "Let your saved glasses sync first, then remove one.",
+        "info",
+      )
+      return
+    }
     setPending(true)
     try {
       await removeLastWaterGlass(userId)
@@ -141,7 +138,7 @@ export default function WaterScreen({
         <div className="flex items-center justify-between">
           <button
             onClick={() => navigate("home")}
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+            className="inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
           >
             <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
           </button>
@@ -160,21 +157,21 @@ export default function WaterScreen({
 
         <Panel tone="cool" className="mt-6 p-5 text-center">
           <div
-            className="mx-auto mb-3 flex h-[220px] w-[220px] items-center justify-center rounded-full border-[14px] border-[#d7ecf1] bg-white/75"
-            style={{ borderTopColor: "#3b8f9f", borderRightColor: "#8fd0df" }}
+            className="mx-auto mb-3 flex h-[220px] w-[220px] items-center justify-center rounded-full border-[14px] border-hg-water-light bg-white/75"
+            style={{ borderTopColor: hg.water, borderRightColor: hg.waterMid }}
           >
             <div className="text-center">
               <div
                 data-testid="water-glass-count"
-                className="text-[56px] font-black leading-none text-[#3b8f9f]"
+                className="text-[56px] font-black leading-none text-hg-water"
               >
                 {glasses}
               </div>
-              <div className="mt-1 text-sm font-bold text-[#6e5d4a]">
+              <div className="mt-1 text-sm font-bold text-hg-quiet">
                 {lang === "ur" ? `${goal} میں سے` : `of ${goal} glasses`}
               </div>
               {glasses >= goal && (
-                <div className="mt-2 text-xs font-extrabold text-[#6c9e36]">
+                <div className="mt-2 text-sm font-extrabold text-hg-green">
                   {lang === "ur" ? "ہدف پورا!" : "Goal reached!"}
                 </div>
               )}
@@ -187,8 +184,8 @@ export default function WaterScreen({
                 key={i}
                 className="h-3 w-3 rounded-full border"
                 style={{
-                  background: i < glasses ? "#3b8f9f" : "#fff",
-                  borderColor: i < glasses ? "#3b8f9f" : "#cde2e8",
+                  background: i < glasses ? hg.water : hg.white,
+                  borderColor: i < glasses ? hg.water : hg.waterLight,
                 }}
               />
             ))}
@@ -201,7 +198,7 @@ export default function WaterScreen({
               aria-label={
                 lang === "ur" ? "ایک گلاس کم کریں" : "Remove one glass"
               }
-              className="h-16 w-16 rounded-full bg-[#eadcc7] text-2xl font-black text-[#2c2418] disabled:opacity-50"
+              className="h-16 w-16 rounded-full bg-hg-line-soft text-2xl font-black text-hg-ink disabled:opacity-50"
             >
               −
             </button>
@@ -211,13 +208,13 @@ export default function WaterScreen({
               aria-label={
                 lang === "ur" ? "ایک گلاس شامل کریں" : "Add one glass"
               }
-              className="flex h-20 w-20 items-center justify-center rounded-full bg-[#3b8f9f] text-3xl font-black text-white shadow-[0_12px_24px_rgba(59,143,159,0.18)] disabled:opacity-70"
+              className="flex h-20 w-20 items-center justify-center rounded-full bg-hg-water text-3xl font-black text-white shadow-[0_12px_24px_rgba(59,143,159,0.18)] disabled:opacity-70"
             >
-              {pending ? <Spinner size={22} color="#fff" /> : "+"}
+              {pending ? <Spinner size={22} color={hg.white} /> : "+"}
             </button>
           </div>
 
-          <p className="mt-5 text-sm leading-7 text-[#6e5d4a]">
+          <p className="mt-5 text-sm leading-7 text-hg-quiet">
             {lang === "ur"
               ? "ایک ٹیپ سے ایک گلاس شامل کریں۔ روزانہ آٹھ گلاس ہدف ہے۔"
               : "One tap to add a glass. The daily goal is eight glasses."}
@@ -232,15 +229,15 @@ export default function WaterScreen({
                 const val = i === todayIndex ? glasses : (weekTotals[i] ?? 0)
                 return (
                   <div key={d + i} className="flex flex-col items-center gap-2">
-                    <div className="flex h-24 w-8 items-end rounded-full bg-[#f3ead7] p-1">
+                    <div className="flex h-24 w-8 items-end rounded-full bg-hg-linen p-1">
                       <div
-                        className="w-full rounded-full bg-[#3b8f9f]"
+                        className="w-full rounded-full bg-hg-water"
                         style={{
                           height: `${Math.max((val / goal) * 100, val > 0 ? 12 : 2)}%`,
                         }}
                       />
                     </div>
-                    <span className="text-[10px] font-bold text-[#7b6851]">
+                    <span className="text-[14px] font-bold text-hg-quiet">
                       {d}
                     </span>
                   </div>
@@ -250,13 +247,13 @@ export default function WaterScreen({
           </div>
         </Panel>
 
-        <div className="mt-6 rounded-[26px] border border-[#e6d5ba] bg-[#fff8ee] p-5">
-          <p className="text-[15px] font-bold text-[#2c2418]">
+        <div className="mt-6 rounded-[26px] border border-hg-line bg-hg-cream p-5">
+          <p className="text-[15px] font-bold text-hg-ink">
             {lang === "ur"
               ? "چھوٹی پیش رفت بھی اہم ہے۔"
               : "Small progress still counts."}
           </p>
-          <div className="mt-2 text-sm leading-7 text-[#6e5d4a]">
+          <div className="mt-2 text-sm leading-7 text-hg-quiet">
             {lang === "ur"
               ? "اپنے دن میں پانی کا ایک گلاس شامل کریں اور رفتار کو پرسکون رکھیں۔"
               : "Add one more glass and keep the pace calm."}

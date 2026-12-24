@@ -38,6 +38,7 @@ const SCREEN_TO_PATH: Record<Screen, string> = {
   "ai-plan": "/plan",
   premium: "/premium",
   profile: "/profile",
+  "about-me": "/profile/about-me",
   privacy: "/privacy",
   terms: "/terms",
   about: "/about",
@@ -57,4 +58,45 @@ export function pathForScreen(screen: Screen): string {
  * always booted to before any URL was meaningful, not a broken/blank state. */
 export function screenForPath(pathname: string): Screen {
   return PATH_TO_SCREEN[pathname] ?? "landing"
+}
+
+/** Screens for signed-out visitors; a signed-in user is sent on. */
+export const AUTH_SCREENS: Screen[] = [
+  "landing",
+  "login",
+  "signup",
+  "forgot-password",
+  "email-verify",
+  "pricing",
+]
+/** Screens that need a session. */
+export const APP_SCREENS: Screen[] = [
+  "home",
+  "food",
+  "workout",
+  "water",
+  "weight",
+  "garden",
+  "garden-history",
+  "ai-coach",
+  "ai-plan",
+  "premium",
+  "profile",
+  "about-me",
+]
+
+/**
+ * Where auth state sends the current screen, or null to stay. Signed out
+ * means no session, not "profile not loaded yet": on a reload of /food the
+ * session is restored a moment before the profile load starts.
+ */
+export function authRedirect(
+  screen: Screen,
+  s: { signedIn: boolean; profileLoaded: boolean; onboardingComplete: boolean },
+): Screen | null {
+  if (s.profileLoaded && AUTH_SCREENS.includes(screen)) {
+    return s.onboardingComplete ? "home" : "onboarding"
+  }
+  if (!s.signedIn && APP_SCREENS.includes(screen)) return "landing"
+  return null
 }

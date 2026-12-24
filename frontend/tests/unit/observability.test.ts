@@ -12,13 +12,15 @@ describe("lib/observability/redact", () => {
     })
     expect(out.email).toBe("[redacted]")
     expect(out.weight_kg).toBe("[redacted]")
-    expect(out.goal).toBe("general_health") // not sensitive -- passes through
+    // A weight goal is health data (audit FE-17): it used to pass through.
+    expect(out.goal).toBe("[redacted]")
   })
 
   it("redacts nested objects recursively, not just the top level", () => {
     const out = redact({ user: { full_name: "Jane Doe", age: 30 } })
     expect((out.user as Record<string, unknown>).full_name).toBe("[redacted]")
-    expect((out.user as Record<string, unknown>).age).toBe(30)
+    // Age is profile data the backend masks too (audit FE-17).
+    expect((out.user as Record<string, unknown>).age).toBe("[redacted]")
   })
 
   it("redacts sensitive keys inside array elements too", () => {
@@ -66,7 +68,8 @@ describe("lib/observability/posthog", () => {
     expect(body.event).toBe("onboarding_completed")
     expect(body.distinct_id).toBe("user-1")
     expect(body.properties.email).toBe("[redacted]")
-    expect(body.properties.goal).toBe("lose_weight")
+    // A weight goal is health data, so it never reaches analytics (FE-17).
+    expect(body.properties.goal).toBe("[redacted]")
   })
 })
 
@@ -124,5 +127,47 @@ describe("lib/observability/sentry", () => {
     expect(event.exception.values[0].value).toBe("save failed")
     expect(event.extra.weight).toBe("[redacted]")
     expect(event.extra.screen).toBe("weight")
+  })
+})
+
+describe("redaction of personal data hidden in text (audit FE-17)", () => {
+  it("scrubs emails, phone numbers and tokens out of free text", () => {
+    const out = redact({
+      message:
+        "Key (email)=(sana.k@example.com) exists; call 0301-2345678 or +923012345678; " +
+        "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc123def456 Bearer abc.def.ghi",
+    })
+    const msg = out.message as string
+    expect(msg).not.toContain("sana.k@example.com")
+    expect(msg).not.toContain("0301-2345678")
+    expect(msg).not.toContain("923012345678")
+    expect(msg).not.toContain("eyJhbGciOiJIUzI1NiJ9")
+    expect(msg).toContain("Key (email)")
+  })
+
+  it("masks short health keys exactly, without hitting words that contain them", () => {
+    const out = redact({ age: 30, sex: "female", daily_calorie_target: 1800, usage: 3, page: 2, message: "ok" })
+    expect(out.age).toBe("[redacted]")
+    expect(out.sex).toBe("[redacted]")
+    expect(out.daily_calorie_target).toBe("[redacted]")
+    expect(out.usage).toBe(3)
+    expect(out.page).toBe(2)
+    expect(out.message).toBe("ok")
+  })
+
+  it("Sentry gets the page path only, and a scrubbed error message", () => {
+    window.history.pushState({}, "", "/profile?code=one-time-code#access_token=secret-token")
+    const fetchImpl = vi.fn(() => Promise.resolve(new Response(null, { status: 200 })))
+    const reporter = createSentryReporter("https://publickey@o1.ingest.sentry.io/123", {
+      environment: "test",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    })
+    reporter.captureException(new Error("could not save for sana.k@example.com"), {})
+    const body = (fetchImpl.mock.calls[0] as unknown as [string, RequestInit])[1].body as string
+    expect(body).not.toContain("one-time-code")
+    expect(body).not.toContain("secret-token")
+    expect(body).not.toContain("sana.k@example.com")
+    expect(body).toContain("/profile")
+    window.history.pushState({}, "", "/")
   })
 })

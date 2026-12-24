@@ -36,11 +36,27 @@ const REDACTED_KEY_PATTERNS: readonly string[] = [
   "diagnosis",
   "bmr",
   "notes",
+  "calorie",
+  "allerg",
+  "dislike",
+  "protein",
   // Financial
   "card",
   "cvv",
   "account_number",
 ]
+
+/** Short field names matched exactly, since as substrings they would hit
+ * harmless keys ('age' inside 'message', 'usage', 'page'). */
+const REDACTED_EXACT_KEYS: ReadonlySet<string> = new Set([
+  "age",
+  "sex",
+  "goal",
+  "dob",
+  "reply",
+  "prompt",
+  "chat_message",
+])
 
 const REDACTED_PLACEHOLDER = "[redacted]"
 const MAX_REDACTION_DEPTH = 6
@@ -48,16 +64,35 @@ const MAX_STRING_LENGTH = 512
 
 function isSensitiveKey(key: string): boolean {
   const normalized = key.toLowerCase()
-  return REDACTED_KEY_PATTERNS.some((pattern) => normalized.includes(pattern))
+  return (
+    REDACTED_EXACT_KEYS.has(normalized) ||
+    REDACTED_KEY_PATTERNS.some((pattern) => normalized.includes(pattern))
+  )
+}
+
+/** Personal data that can hide inside free text such as an error message. */
+const VALUE_PATTERNS: readonly [RegExp, string][] = [
+  [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email]"],
+  [/\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]*/g, "[jwt]"],
+  [/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [token]"],
+  [/(?:\+?92|0)3\d{2}[\s-]?\d{7}\b/g, "[phone]"],
+  [/\b\d{10,}\b/g, "[number]"],
+]
+
+/** Replaces emails, phone numbers, tokens and long digit runs in text. */
+export function scrubText(value: string): string {
+  let out = value
+  for (const [pattern, replacement] of VALUE_PATTERNS) {
+    out = out.replace(pattern, replacement)
+  }
+  return out.length > MAX_STRING_LENGTH
+    ? `${out.slice(0, MAX_STRING_LENGTH)}…`
+    : out
 }
 
 function redactValue(value: unknown, depth: number): unknown {
   if (depth > MAX_REDACTION_DEPTH) return "[max depth]"
-  if (typeof value === "string") {
-    return value.length > MAX_STRING_LENGTH
-      ? `${value.slice(0, MAX_STRING_LENGTH)}…`
-      : value
-  }
+  if (typeof value === "string") return scrubText(value)
   if (Array.isArray(value)) {
     return value.map((item) => redactValue(item, depth + 1))
   }

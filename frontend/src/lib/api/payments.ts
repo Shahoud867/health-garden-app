@@ -3,6 +3,7 @@ import { normalizeError } from "../errors"
 import { invokeFunction } from "./client"
 import { withTimeout, QUERY_TIMEOUT_MS } from "../timeout"
 import type { PaymentMethod, SubscriptionRow } from "../database.types"
+import { todayInKarachi } from "../date"
 
 /**
  * `/functions/v1/payments-submit-intent` (§6.2, ADR-008) — the interim
@@ -10,15 +11,14 @@ import type { PaymentMethod, SubscriptionRow } from "../database.types"
  * the real-time alternative for JazzCash; this one remains the fallback for
  * Easypaisa and for a customer JazzCash's hosted checkout doesn't work for.
  * Requires a Cloudflare Turnstile token (§7.12) — see `components/Turnstile.tsx`.
+ * No amount is sent: the server always records the current price.
  */
 export async function submitPaymentIntent(
-  amountPkr: number,
   method: PaymentMethod,
   reference: string,
   turnstileToken: string,
 ): Promise<{ intentId: number; status: "pending_review" }> {
   return invokeFunction("payments-submit-intent", {
-    amountPkr,
     method,
     reference,
     turnstileToken,
@@ -73,16 +73,23 @@ export function submitJazzCashCheckout(
   form.submit()
 }
 
-/** Read-only (§6.1) — `subscriptions` is SELECT-only for the authenticated role (0006_commerce.sql). */
+/**
+ * The subscription that covers today (Pakistan time), if any. A row with
+ * status 'active' whose period has ended, or a prepaid renewal that has not
+ * started yet, is not "current".
+ */
 export async function getActiveSubscription(
   userId: string,
 ): Promise<SubscriptionRow | null> {
+  const today = todayInKarachi()
   const { data, error } = await withTimeout(
     supabase
       .from("subscriptions")
       .select("*")
       .eq("user_id", userId)
       .eq("status", "active")
+      .gte("current_period_end", today)
+      .lte("current_period_start", today)
       .order("current_period_end", { ascending: false })
       .limit(1)
       .maybeSingle(),
@@ -116,4 +123,23 @@ export async function getLatestPaymentIntent(
   )
   if (error) throw normalizeError(error)
   return data as PaymentIntentStatusRow | null
+}
+
+/**
+ * Whether the signed-in user is premium today, computed by the database from
+ * subscription dates (migration 0016's my_entitlement). Use this, not a
+ * cached flag, before telling a user that premium is active.
+ */
+export async function getMyEntitlement(): Promise<{
+  isPremium: boolean
+  currentPeriodEnd: string | null
+}> {
+  const { data, error } = await withTimeout(
+    supabase.rpc("my_entitlement"),
+    QUERY_TIMEOUT_MS,
+    "Could not check your subscription — please check your connection and try again.",
+  )
+  if (error) throw normalizeError(error)
+  const row = (data ?? {}) as { is_premium?: boolean; current_period_end?: string | null }
+  return { isPremium: row.is_premium === true, currentPeriodEnd: row.current_period_end ?? null }
 }

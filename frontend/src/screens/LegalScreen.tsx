@@ -14,7 +14,7 @@ interface Props
   backTo: "landing" | "profile"
 }
 
-const UPDATED = "August 2026"
+const UPDATED = "December 2026"
 
 /** A heading plus paragraphs. Body strings render one <p> each. */
 type Block = { h?: string; p: string[] }
@@ -25,14 +25,14 @@ function Doc({ blocks }: { blocks: Block[] }) {
       {blocks.map((b, i) => (
         <div key={i}>
           {b.h && (
-            <h2 className="font-heading mb-2 text-[17px] font-semibold text-[#241f15]">
+            <h2 className="font-heading mb-2 text-[17px] font-semibold text-hg-ink">
               {b.h}
             </h2>
           )}
           {b.p.map((para, j) => (
             <p
               key={j}
-              className="mb-2 text-[13.5px] leading-[1.75] text-[#5f523f] last:mb-0"
+              className="mb-2 text-[14px] leading-[1.75] text-hg-ink-soft last:mb-0"
             >
               {para}
             </p>
@@ -56,7 +56,7 @@ const PRIVACY: Block[] = [
       "Profile details you enter during setup: name, age, sex, height, weight, activity level, your goal, and any health conditions you choose to tell us about.",
       "What you log: meals and portions, water, workouts, and weight over time.",
       "If you subscribe: the payment method you chose and the transaction reference you enter. We never receive or store your card, wallet PIN, or bank credentials.",
-      "Basic technical data: error reports and anonymous usage statistics that tell us which screens are slow or broken.",
+      "Basic technical data: error reports and usage statistics that tell us which screens are slow or broken. These are linked to a random account ID, never to your name or email, and never include your health details (food, weight, conditions, goals or AI chats).",
     ],
   },
   {
@@ -77,17 +77,17 @@ const PRIVACY: Block[] = [
     h: "Who else processes your data",
     p: [
       "Supabase — hosts our database and handles sign-in.",
-      "Google Gemini — generates Premium AI replies and plans. Free users’ data is never sent to it.",
+      "Google Gemini — only when the AI helper is switched on and you have agreed, it writes some Premium coach replies and plan notes. Without both, nothing is sent to it. Free users’ data is never sent to it.",
       "Cloudflare Turnstile — checks that sign-ups and payment submissions come from a person, not a script.",
-      "Sentry and PostHog — when enabled, receive crash reports and anonymous usage statistics.",
+      "Sentry and PostHog (their servers may be in the United States) — when enabled, receive crash reports and usage statistics linked to a random account ID. Emails, phone numbers and health details are removed before anything is sent.",
       "Each receives only what it needs to do its job. None of them are permitted to sell your data.",
     ],
   },
   {
     h: "AI and your data",
     p: [
-      "This matters, so we are being direct about it. Premium AI features run on Google’s Gemini API. While we remain on its free tier, Google may retain and use the content sent to it to improve their models. That content can include your goal, your targets, the conditions you listed, and a summary of your recent activity.",
-      "If you would rather no health information reach an AI provider, do not use the AI coach or plan generation. Every other part of Health Garden works fully without them, and nothing is sent to Gemini unless you open those features.",
+      "This matters, so we are being direct about it. The coach and plans run on built-in rules. An optional AI helper can use Google’s Gemini API for some replies and plan notes, but only when it is switched on and you have agreed in the app. While we remain on its free tier, Google may retain and use the content sent to it to improve their models. That content can include your goal, your targets, the conditions you listed, and a summary of your recent activity.",
+      "If you would rather no health information reach an AI provider, choose “Rules only” when asked, or stop sharing from Profile. The coach, plans and every other part of Health Garden keep working, and nothing is sent to Gemini without your agreement.",
     ],
   },
   {
@@ -149,9 +149,9 @@ const TERMS: Block[] = [
   {
     h: "Premium subscription",
     p: [
-      "Premium costs PKR 299 per month and unlocks AI chat and AI-generated plans. Everything else — logging, your garden, weight tracking, and bilingual support — is free and stays free.",
+      "Premium costs PKR 299 per month and unlocks the coach chat and personal meal and workout plans. Everything else — logging, your garden, weight tracking, and bilingual support — is free and stays free.",
       "Payment is currently made by manual transfer through JazzCash or Easypaisa. You send the amount and enter your transaction reference; we verify it by hand. Verification is usually quick but is not instant, and Premium activates only once verified.",
-      "AI usage is capped daily to keep the service running for everyone. If you reach the cap, it resets the next day. We may also temporarily disable AI features if costs or provider limits require it — the rest of the app keeps working.",
+      "Coach chat is capped daily to keep the service running for everyone. If you reach the cap, it resets the next day. We may also switch the optional AI helper off if costs or provider limits require it — the coach and the rest of the app keep working.",
       "Refunds: if a payment is verified but Premium does not activate, contact us and we will fix it or refund that period. We do not refund partly-used months where the service worked as described.",
     ],
   },
@@ -216,6 +216,14 @@ const ABOUT: Block[] = [
     ],
   },
   {
+    h: "Where the numbers come from",
+    p: [
+      "Every food, recipe and exercise in the app records its source. Calories for 30 Pakistani dishes come from laboratory analysis (Khan et al., Progress in Nutrition). Other foods come from the Food Composition Table for Pakistan (2001), USDA FoodData Central (public domain) and the Indian Nutrient Databank (Jaacks et al., CC BY 4.0). Home-style recipes not covered by these were calculated from their ingredients. These calculations are typically within about 15% of a laboratory value.",
+      "Packaged-food data is from Open Food Facts (openfoodfacts.org), available under the Open Database Licence (ODbL). Exercise values are from the 2024 Adult Compendium of Physical Activities (Herrmann et al.). Meal-plan costs are estimates from the Pakistan Bureau of Statistics weekly Sensitive Price Indicator (national average prices).",
+      "All of these are estimates for everyday tracking. The same dish varies from kitchen to kitchen.",
+    ],
+  },
+  {
     h: "A word of caution",
     p: [
       "We are not doctors and Health Garden is not medical software. It can help you notice patterns and build habits, but it cannot examine you. For anything concerning your health, please see a qualified professional.",
@@ -243,7 +251,7 @@ export default function LegalScreen({ navigate, lang, doc, backTo }: Props) {
       <div className="mx-auto max-w-[460px]">
         <button
           onClick={() => navigate(backTo)}
-          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-[#7b6851]"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-hg-quiet"
         >
           <ChevronLeftIcon className="h-4 w-4" /> {t("back", lang)}
         </button>
@@ -253,13 +261,13 @@ export default function LegalScreen({ navigate, lang, doc, backTo }: Props) {
           title={t(doc, lang)}
         />
 
-        <p className="mt-3 text-xs font-bold uppercase tracking-[0.18em] text-[#8b6f46]">
+        <p className="mt-3 text-sm font-bold uppercase tracking-[0.18em] text-hg-quiet">
           {lang === "ur" ? "آخری تازہ کاری" : "Last updated"} — {UPDATED}
         </p>
 
         {lang === "ur" && (
           <Panel tone="warm" className="mt-4 p-4">
-            <p className="text-[13px] leading-[1.9] text-[#5f523f]">
+            <p className="text-[14px] leading-[1.9] text-hg-ink-soft">
               یہ صفحہ فی الحال صرف انگریزی میں دستیاب ہے۔ اردو ترجمہ جلد شامل
               کیا جائے گا۔
             </p>
