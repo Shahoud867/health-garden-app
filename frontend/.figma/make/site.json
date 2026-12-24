@@ -1,7 +1,9 @@
 {
-  "description": "This web application streamlines project management by allowing users to create and organize tasks based on custom instructions, enhancing productivity and collaboration.",
+  "title": "Health Garden — healthy habits that grow",
+  "description": "Log Pakistani meals in everyday units, water, workouts and weight, and watch your garden grow. English and Urdu.",
+  "language": "en",
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,
