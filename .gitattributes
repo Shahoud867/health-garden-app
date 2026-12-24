@@ -27,6 +27,8 @@ supabase/functions/_shared/database.types.ts linguist-generated=true -diff
 
 # Binary assets.
 *.png binary
+*.webp binary
+*.woff2 binary
 *.jpg binary
 *.pdf binary
 *.ttf binary

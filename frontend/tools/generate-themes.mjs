@@ -7,7 +7,7 @@
  * browser, load a theme's marker image, click its 25 planting spots in
  * reading order, then export.
  *
- * Field art is expected to already sit at public/themes/<slug>/field.png.
+ * Field art is expected to already sit at public/themes/<slug>/field.webp.
  * This script only writes coordinates -- it does not copy images, so the
  * repository never carries a second copy of the artwork.
  */
@@ -51,9 +51,9 @@ for (const [name, info] of Object.entries(data)) {
     throw new Error(`${name}: expected 25 slots, got ${info.slots.length}`)
   }
 
-  const field = path.join(ROOT, "public", "themes", s, "field.png")
+  const field = path.join(ROOT, "public", "themes", s, "field.webp")
   if (!fs.existsSync(field)) {
-    throw new Error(`${name}: no field art at public/themes/${s}/field.png`)
+    throw new Error(`${name}: no field art at public/themes/${s}/field.webp`)
   }
 
   const adj = ADJUSTMENTS[name] ?? {}
@@ -64,9 +64,9 @@ for (const [name, info] of Object.entries(data)) {
 
   const scale = PLANT_SCALE[s]
   entries.push(`  {
-    slug: '${s}',
-    name: '${title(name)}',
-    fieldImage: '/themes/${s}/field.png',
+    slug: "${s}",
+    name: "${title(name)}",
+    fieldImage: "/themes/${s}/field.webp",
     fieldWidth: ${info.width},
     fieldHeight: ${info.height},${scale ? `\n    plantScale: ${scale},` : ""}
     slots: [
@@ -80,18 +80,18 @@ const out = `// GENERATED FILE -- do not edit by hand.
 // Source data: tools/slots.json (captured via tools/marker-picker.html)
 
 export interface GardenTheme {
-  slug: string;
-  name: string;
-  fieldImage: string;
-  fieldWidth: number;
-  fieldHeight: number;
+  slug: string
+  name: string
+  fieldImage: string
+  fieldWidth: number
+  fieldHeight: number
   /**
    * Plant render size as a multiple of the default, for themes whose plot is
    * physically smaller in frame and would otherwise look overcrowded.
    */
-  plantScale?: number;
+  plantScale?: number
   /** 25 slot centers (5x5 isometric grid), as % of field image width/height. */
-  slots: { x: number; y: number }[];
+  slots: { x: number; y: number }[]
 }
 
 /**
@@ -100,13 +100,13 @@ export interface GardenTheme {
  */
 export const GARDEN_THEMES: GardenTheme[] = [
 ${entries.join("\n")}
-];
+]
 
 /** The theme the Garden screen shows. Swap the slug to change it. */
-export const DEFAULT_THEME_SLUG = 'main-garden';
+export const DEFAULT_THEME_SLUG = "main-garden"
 
 export function themeBySlug(slug: string): GardenTheme {
-  return GARDEN_THEMES.find((t) => t.slug === slug) ?? GARDEN_THEMES[0];
+  return GARDEN_THEMES.find((t) => t.slug === slug) ?? GARDEN_THEMES[0]
 }
 `
 
