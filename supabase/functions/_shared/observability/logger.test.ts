@@ -168,3 +168,43 @@ Deno.test('logger degrades gracefully when context cannot be serialised', () => 
   const record = JSON.parse(lines[0] as string);
   assertEquals(record.message, 'failed');
 });
+
+Deno.test('redact scrubs personal data hidden inside free text, e.g. error messages', () => {
+  const out = redact({
+    message:
+      'duplicate key: Key (email)=(sana.k@example.com) exists; call 0301-2345678 or +923012345678; ' +
+      'jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc123def456 Bearer abc.def.ghi',
+  }) as { message: string };
+  assertEquals(out.message.includes('sana.k@example.com'), false);
+  assertEquals(out.message.includes('0301-2345678'), false);
+  assertEquals(out.message.includes('923012345678'), false);
+  assertEquals(out.message.includes('eyJhbGciOiJIUzI1NiJ9'), false);
+  assertEquals(out.message.includes('duplicate key'), true); // the useful part stays
+});
+
+Deno.test('redact masks health and profile keys that are short words', () => {
+  const out = redact({
+    age: 31,
+    sex: 'female',
+    goal: 'lose_weight',
+    daily_calorie_target: 1500,
+    food_allergies: 'peanut',
+    disliked_food_tags: 'onion',
+    usage: 3,
+    page: 2,
+  }) as Record<string, unknown>;
+  for (
+    const k of [
+      'age',
+      'sex',
+      'goal',
+      'daily_calorie_target',
+      'food_allergies',
+      'disliked_food_tags',
+    ]
+  ) {
+    assertEquals(out[k], '[redacted]', k);
+  }
+  assertEquals(out.usage, 3); // 'age' is matched as a whole key only
+  assertEquals(out.page, 2);
+});

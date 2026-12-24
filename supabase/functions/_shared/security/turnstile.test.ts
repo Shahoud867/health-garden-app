@@ -86,4 +86,38 @@ Deno.test('verifyTurnstileToken', async (t) => {
 
     assertEquals(capturedBody?.includes('remoteip=203.0.113.7'), true);
   });
+
+  await t.step('rejects a token issued for another site', async () => {
+    const result = await verifyTurnstileToken({
+      secretKey: 'secret',
+      token: 'tok',
+      expectedHostnames: ['app.example.pk'],
+      fetchImpl: fakeFetch({ ok: true, body: { success: true, hostname: 'phish.example' } }),
+    });
+    assertEquals(result, { success: false, errorCodes: ['hostname-mismatch'] });
+  });
+
+  await t.step('accepts a token issued for our own site', async () => {
+    const result = await verifyTurnstileToken({
+      secretKey: 'secret',
+      token: 'tok',
+      expectedHostnames: ['app.example.pk'],
+      fetchImpl: fakeFetch({ ok: true, body: { success: true, hostname: 'app.example.pk' } }),
+    });
+    assertEquals(result.success, true);
+  });
+
+  await t.step('gives up on a hung request instead of hanging the payment', async () => {
+    const hanging = ((_u: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+      })) as unknown as typeof fetch;
+    const result = await verifyTurnstileToken({
+      secretKey: 'secret',
+      token: 'tok',
+      timeoutMs: 20,
+      fetchImpl: hanging,
+    });
+    assertEquals(result, { success: false, errorCodes: ['network-error'] });
+  });
 });

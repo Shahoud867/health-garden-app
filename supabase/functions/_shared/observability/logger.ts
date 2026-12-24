@@ -74,6 +74,10 @@ const REDACTED_KEY_PATTERNS: readonly string[] = [
   'diagnosis',
   'bmr',
   'notes',
+  'calorie',
+  'allerg',
+  'dislike',
+  'protein',
   // Financial
   'card',
   'cvv',
@@ -88,14 +92,46 @@ const MAX_REDACTION_DEPTH = 6;
 /** Strings longer than this are truncated to keep log lines bounded. */
 const MAX_STRING_LENGTH = 512;
 
+/** Short field names matched exactly, since as substrings they would hit
+ * harmless keys ('age' inside 'message', 'usage', 'page'). */
+const REDACTED_EXACT_KEYS: ReadonlySet<string> = new Set([
+  'age',
+  'sex',
+  'goal',
+  'dob',
+  'reply',
+  'prompt',
+  'chat_message',
+]);
+
 function isSensitiveKey(key: string): boolean {
   const normalized = key.toLowerCase();
-  return REDACTED_KEY_PATTERNS.some((pattern) => normalized.includes(pattern));
+  return REDACTED_EXACT_KEYS.has(normalized) ||
+    REDACTED_KEY_PATTERNS.some((pattern) => normalized.includes(pattern));
+}
+
+/**
+ * Personal data that can hide inside free text such as a database error
+ * message ("Key (email)=(...)"), replaced wherever it appears.
+ */
+const VALUE_PATTERNS: readonly [RegExp, string][] = [
+  [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]'],
+  [/\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]*/g, '[jwt]'],
+  [/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer [token]'],
+  [/(?:\+?92|0)3\d{2}[\s-]?\d{7}\b/g, '[phone]'],
+  [/\b\d{10,}\b/g, '[number]'],
+];
+
+function scrub(value: string): string {
+  let out = value;
+  for (const [pattern, replacement] of VALUE_PATTERNS) out = out.replace(pattern, replacement);
+  return out;
 }
 
 function truncate(value: string): string {
-  if (value.length <= MAX_STRING_LENGTH) return value;
-  return `${value.slice(0, MAX_STRING_LENGTH)}…[truncated ${value.length - MAX_STRING_LENGTH}]`;
+  const clean = scrub(value);
+  if (clean.length <= MAX_STRING_LENGTH) return clean;
+  return `${clean.slice(0, MAX_STRING_LENGTH)}…[truncated ${clean.length - MAX_STRING_LENGTH}]`;
 }
 
 /**

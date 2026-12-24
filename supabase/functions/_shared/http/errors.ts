@@ -36,6 +36,10 @@ export const ErrorCode = {
   PLAN_REGENERATION_CAP_REACHED: 'plan_regeneration_cap_reached',
   /** Feature disabled at runtime via `app_config` kill switch (ADR-010). */
   FEATURE_DISABLED: 'feature_disabled',
+  /** A sensitive action needs a fresh sign-in (password asked again). */
+  REAUTH_REQUIRED: 'reauth_required',
+  /** The user has not agreed to send their data to the AI provider. */
+  CONSENT_REQUIRED: 'consent_required',
   /** Requested resource does not exist or is not visible to this caller. */
   NOT_FOUND: 'not_found',
   /** HTTP method not permitted for this endpoint. */
@@ -61,6 +65,8 @@ const ERROR_STATUS: Readonly<Record<ErrorCode, number>> = Object.freeze({
   [ErrorCode.DAILY_CAP_REACHED]: 429,
   [ErrorCode.PLAN_REGENERATION_CAP_REACHED]: 409,
   [ErrorCode.FEATURE_DISABLED]: 503,
+  [ErrorCode.REAUTH_REQUIRED]: 401,
+  [ErrorCode.CONSENT_REQUIRED]: 403,
   [ErrorCode.NOT_FOUND]: 404,
   [ErrorCode.METHOD_NOT_ALLOWED]: 405,
   [ErrorCode.UNSUPPORTED_API_VERSION]: 400,
@@ -87,6 +93,9 @@ const DEFAULT_MESSAGE: Readonly<Record<ErrorCode, string>> = Object.freeze({
     "Your plan for this period is ready, and you've used up your regenerations. You can generate a new one next period.",
   [ErrorCode.FEATURE_DISABLED]:
     'This feature is temporarily unavailable. Everything else still works.',
+  [ErrorCode.REAUTH_REQUIRED]: 'Please enter your password again to continue.',
+  [ErrorCode.CONSENT_REQUIRED]:
+    'Please read and accept how the AI coach uses your information before starting.',
   [ErrorCode.NOT_FOUND]: 'We could not find what you were looking for.',
   [ErrorCode.METHOD_NOT_ALLOWED]: 'That action is not supported here.',
   [ErrorCode.UNSUPPORTED_API_VERSION]: 'Please update the app to continue.',
@@ -170,6 +179,10 @@ export const Errors = {
     new AppError(ErrorCode.PLAN_REGENERATION_CAP_REACHED, options),
   featureDisabled: (options?: ErrorOptions): AppError =>
     new AppError(ErrorCode.FEATURE_DISABLED, options),
+  reauthRequired: (options?: ErrorOptions): AppError =>
+    new AppError(ErrorCode.REAUTH_REQUIRED, options),
+  consentRequired: (options?: ErrorOptions): AppError =>
+    new AppError(ErrorCode.CONSENT_REQUIRED, options),
   notFound: (options?: ErrorOptions): AppError => new AppError(ErrorCode.NOT_FOUND, options),
   methodNotAllowed: (options?: ErrorOptions): AppError =>
     new AppError(ErrorCode.METHOD_NOT_ALLOWED, options),
