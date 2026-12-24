@@ -45,6 +45,28 @@ async function backdateCycle(userId: string, goalType: string, daysAgo: number):
   return newStart;
 }
 
+/**
+ * Targets are computed by the database from the profile (migration 0024), so
+ * a test cannot write them on the user row. It pins the targets it needs as
+ * the ones in force on every day instead, which is what the garden reads.
+ */
+async function pinTargets(
+  userId: string,
+  t: { goal?: string; kcal?: number; protein?: number; water?: number },
+): Promise<void> {
+  if (t.goal) await serviceRoleClient.from('users').update({ goal: t.goal }).eq('id', userId);
+  await serviceRoleClient.from('daily_targets').delete().eq('user_id', userId);
+  const { error } = await serviceRoleClient.from('daily_targets').insert({
+    user_id: userId,
+    effective_from: '2000-01-01',
+    goal: t.goal ?? null,
+    calorie_target: t.kcal ?? null,
+    protein_target_g: t.protein ?? null,
+    water_target_glasses: t.water ?? null,
+  });
+  if (error) throw new Error(`pinTargets: ${error.message}`);
+}
+
 async function insertFoodLog(
   userId: string,
   logDate: string,
@@ -88,10 +110,7 @@ describe('garden derivation engine v2 (garden mechanic v2, ADR-0026) — the hig
 
   it('advances one stage per qualifying day, idempotently, and follows edits/deletes', async () => {
     user = await createTestUser();
-    await serviceRoleClient
-      .from('users')
-      .update({ goal: 'build_muscle', daily_protein_target_g: 50 })
-      .eq('id', user.userId);
+    await pinTargets(user.userId, { goal: 'build_muscle', protein: 50 });
     const start = await backdateCycle(user.userId, 'protein', 10);
     const day = (offset: number) => addDays(start, offset);
 
@@ -135,10 +154,7 @@ describe('garden derivation engine v2 (garden mechanic v2, ADR-0026) — the hig
 
   it('graduates a plant into permanent_garden on the 3rd qualifying day and starts a fresh cycle', async () => {
     user = await createTestUser();
-    await serviceRoleClient
-      .from('users')
-      .update({ goal: 'build_muscle', daily_protein_target_g: 50 })
-      .eq('id', user.userId);
+    await pinTargets(user.userId, { goal: 'build_muscle', protein: 50 });
     const start = await backdateCycle(user.userId, 'protein', 10);
     const day = (offset: number) => addDays(start, offset);
 
@@ -190,10 +206,7 @@ describe('garden derivation engine v2 (garden mechanic v2, ADR-0026) — the hig
     const { error: seedError } = await serviceRoleClient.from('permanent_garden').insert(seedRows);
     expect(seedError).toBeNull();
 
-    await serviceRoleClient
-      .from('users')
-      .update({ goal: 'build_muscle', daily_protein_target_g: 50 })
-      .eq('id', user.userId);
+    await pinTargets(user.userId, { goal: 'build_muscle', protein: 50 });
     const start = await backdateCycle(user.userId, 'protein', 10);
     for (let offset = 0; offset < 3; offset += 1) {
       await insertFoodLog(user.userId, addDays(start, offset), { protein_g_snapshot: 60 });
@@ -254,10 +267,7 @@ describe('garden derivation engine v2 (garden mechanic v2, ADR-0026) — the hig
     // back below the new target and makes the plant regress to stage 0. Not
     // a bug: a plant only ever locks in a completed day at graduation
     // (§7.3's accepted idempotency stance), not before.
-    await serviceRoleClient
-      .from('users')
-      .update({ daily_water_target_glasses: 12 })
-      .eq('id', user.userId);
+    await pinTargets(user.userId, { water: 12 });
     const day1 = addDays(start, 1);
     await serviceRoleClient.from('water_logs').insert({
       user_id: user.userId,
@@ -280,10 +290,7 @@ describe('garden derivation engine v2 (garden mechanic v2, ADR-0026) — the hig
 
   it("branches the primary-goal plant on the user's own goal (lose_weight)", async () => {
     user = await createTestUser();
-    await serviceRoleClient
-      .from('users')
-      .update({ goal: 'lose_weight', daily_calorie_target: 1800 })
-      .eq('id', user.userId);
+    await pinTargets(user.userId, { goal: 'lose_weight', kcal: 1800 });
     const start = await backdateCycle(user.userId, 'protein', 10);
 
     // Over target -- must not qualify for a lose_weight user, even though
@@ -299,10 +306,7 @@ describe('garden derivation engine v2 (garden mechanic v2, ADR-0026) — the hig
 
   it("branches the primary-goal plant on the user's own goal (build_muscle, protein-based)", async () => {
     user = await createTestUser();
-    await serviceRoleClient
-      .from('users')
-      .update({ goal: 'build_muscle', daily_protein_target_g: 100 })
-      .eq('id', user.userId);
+    await pinTargets(user.userId, { goal: 'build_muscle', protein: 100 });
     const start = await backdateCycle(user.userId, 'protein', 10);
 
     await insertFoodLog(user.userId, start, { protein_g_snapshot: 50 }); // below target
@@ -323,10 +327,7 @@ describe('garden derivation engine v2 (garden mechanic v2, ADR-0026) — the hig
 
   it('requires all four other goals on the same day for consistency', async () => {
     user = await createTestUser();
-    await serviceRoleClient
-      .from('users')
-      .update({ goal: 'build_muscle', daily_protein_target_g: 50 })
-      .eq('id', user.userId);
+    await pinTargets(user.userId, { goal: 'build_muscle', protein: 50 });
     const start = await backdateCycle(user.userId, 'consistency', 10);
 
     // Hits hydration and movement, but not protein or sugar_free -- must not
@@ -368,10 +369,7 @@ describe('garden derivation engine v2 (garden mechanic v2, ADR-0026) — the hig
 
   it('marks is_dormant_today when today itself has not met the goal, without losing progress', async () => {
     user = await createTestUser();
-    await serviceRoleClient
-      .from('users')
-      .update({ goal: 'build_muscle', daily_protein_target_g: 50 })
-      .eq('id', user.userId);
+    await pinTargets(user.userId, { goal: 'build_muscle', protein: 50 });
     const start = await backdateCycle(user.userId, 'protein', 10);
     const today = karachiToday();
 
