@@ -35,7 +35,12 @@ describe('migrations on PGlite', () => {
       [u.userId],
     );
     expect(r.rows[0]).toEqual({
-      age: null, height_cm: null, weight_kg: null, name_len: 100, sex: null, activity_level: null,
+      age: null,
+      height_cm: null,
+      weight_kg: null,
+      name_len: 100,
+      sex: null,
+      activity_level: null,
     });
     // and the user can still save their profile afterwards
     await db.query('UPDATE users SET age = 30 WHERE id = $1', [u.userId]);

@@ -277,14 +277,19 @@ describe('garden derivation engine v2 (garden mechanic v2, ADR-0026) — the hig
     });
     expect((await readGardenRow(user.userId, 'hydration')).current_stage).toBe(0);
 
-    // Genuinely clearing the new target on a fresh day counts again.
+    // Genuinely clearing the new target on a fresh day counts again. One log
+    // holds at most 10 glasses (water_logs_glasses_max, 0027), so the 12 are
+    // logged in two entries, as a user would across the day.
     const day2 = addDays(start, 2);
-    await serviceRoleClient.from('water_logs').insert({
-      user_id: user.userId,
-      client_uuid: randomUUID(),
-      log_date: day2,
-      glasses_logged: 12,
-    });
+    for (const glasses of [6, 6]) {
+      const { error } = await serviceRoleClient.from('water_logs').insert({
+        user_id: user.userId,
+        client_uuid: randomUUID(),
+        log_date: day2,
+        glasses_logged: glasses,
+      });
+      expect(error).toBeNull();
+    }
     expect((await readGardenRow(user.userId, 'hydration')).current_stage).toBe(1);
   });
 

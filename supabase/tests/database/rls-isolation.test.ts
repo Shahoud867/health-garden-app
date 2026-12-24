@@ -87,9 +87,10 @@ describe('RLS isolation', () => {
       .update({ current_stage: 3 })
       .eq('id', before!.id);
 
-    // No UPDATE policy exists for the authenticated role at all -- RLS
-    // silently matches zero rows rather than raising.
-    expect(error).toBeNull();
+    // Since 0016 the authenticated role has no UPDATE privilege on
+    // garden_state, so the write is refused outright (42501) before RLS is
+    // consulted. The row check below is the real guarantee.
+    expect(error?.code).toBe('42501');
 
     const { data: after } = await userA.client
       .from('garden_state')

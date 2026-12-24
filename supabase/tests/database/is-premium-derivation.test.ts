@@ -40,21 +40,28 @@ describe('users.is_premium derivation (§5.5, ADR-0024)', () => {
   it("cannot be forged by the owning user's own PATCH of their profile", async () => {
     user = await createTestUser();
 
-    // No active subscription exists. Attempt to self-grant premium via the
-    // exact same UPDATE a legitimate profile edit would use.
+    // No active subscription exists. Since 0016 the client may update only
+    // profile columns, so naming is_premium refuses the whole write (42501).
+    const { error: forged } = await user.client
+      .from('users')
+      .update({ is_premium: true, full_name: 'Forged Name' })
+      .eq('id', user.userId);
+    expect(forged?.code).toBe('42501');
+
+    // A legitimate profile edit still works.
     const { error } = await user.client
       .from('users')
-      .update({ is_premium: true, full_name: 'Test User' })
+      .update({ full_name: 'Test User' })
       .eq('id', user.userId);
-    expect(error).toBeNull(); // the UPDATE itself is permitted (full_name is legitimate)
+    expect(error).toBeNull();
 
     const { data } = await user.client
       .from('users')
       .select('is_premium, full_name')
       .eq('id', user.userId)
       .single();
-    expect(data?.full_name).toBe('Test User'); // the legitimate field did change
-    expect(data?.is_premium).toBe(false); // is_premium was silently forced back to the truth
+    expect(data?.full_name).toBe('Test User'); // the legitimate edit landed, the forged one did not
+    expect(data?.is_premium).toBe(false);
   });
 
   it('reverts to false once the client-scoped RLS-visible subscription lapses', async () => {

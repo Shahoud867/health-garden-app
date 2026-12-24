@@ -223,18 +223,14 @@ describe('true streak', () => {
   }
   async function streak(u: PgUser) {
     return as(db, 'authenticated', u.authId, async (tx) => {
-      const r = await tx.query<
-        {
-          s: {
-            current: number;
-            rest_days: number;
-            today_logged: boolean;
-            week: { status: string }[];
-          };
-        }
-      >(
-        'SELECT my_streak() AS s',
-      );
+      const r = await tx.query<{
+        s: {
+          current: number;
+          rest_days: number;
+          today_logged: boolean;
+          week: { status: string }[];
+        };
+      }>('SELECT my_streak() AS s');
       return r.rows[0].s;
     });
   }
@@ -335,11 +331,8 @@ describe('reminders', () => {
   const at = (hhmm: string) => `(${today} + time '${hhmm}') AT TIME ZONE 'Asia/Karachi'`;
 
   async function subscribe(u: PgUser, time: string) {
-    await as(
-      db,
-      'authenticated',
-      u.authId,
-      (tx) => tx.query('SELECT set_my_reminder(true, $1)', [time]),
+    await as(db, 'authenticated', u.authId, (tx) =>
+      tx.query('SELECT set_my_reminder(true, $1)', [time]),
     );
     await db.query(
       "INSERT INTO push_tokens (user_id, endpoint, p256dh, auth) VALUES ($1, $2, 'p', 'a')",
